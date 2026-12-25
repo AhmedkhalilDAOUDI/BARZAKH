@@ -106,7 +106,7 @@ export function createRenderer(canvas, cfg) {
 
     // fixtures
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
-    both(props.seller[(T >> 5) & 1], NPC.x, G - 54, NPC.x > p.x, 37);
+    both(props.seller[(T >> 5) & 1], NPC.x, G - 54, false, 37);
     [[762, 352, 0], [1520, 302, 1], [2110, 400, 1], [1962, 214, 0]].forEach(([x, y, c], i) => put(props.cat[c][(T + i * 70) % 260 < 200 ? 0 : 1].img, x, y - 17, i % 2 === 1, 12));
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const im = q.id === 'burgundy' ? props.chest : props.ring; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
 
@@ -196,7 +196,7 @@ export function createRenderer(canvas, cfg) {
 
     // near silhouettes
     if (!s.locked && !o.look && H <= 330) { const w = bg.near.width, x = -Math.round((cx * 1.32 + 260) % w), y = Math.round(Math.min(0, H - 330 + Math.max(0, (G - H * bot - cy) * 1.3))); near += ((o.fight ? 0.16 : 0.94) - near) * 0.08; g.globalAlpha = near; for (let q = x; q < W; q += w) g.drawImage(bg.near, q, y); g.globalAlpha = 1; }
-    if (flash > 0) { g.globalAlpha = 0.09 * flash; g.fillStyle = flashC; g.fillRect(0, 0, W, H); g.globalAlpha = 1; flash--; }
+    if (flash > 0) { g.globalAlpha = 0.04 * flash; g.fillStyle = flashC; g.fillRect(0, 0, W, H); g.globalAlpha = 1; flash--; }
     if (o.hud) hud(s, pulse);
     if (o.fade) { g.globalAlpha = o.fade; g.fillStyle = '#070512'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   }

@@ -316,7 +316,7 @@ function boss(s) {
     });
     if (done && B.st === 'slam') { B.hands.forEach((h) => { h.struck = false; h.back = 0; }); end(); }
   } else if (B.st === 'sweep') {
-    const h = B.hands[0], x0 = B.dir > 0 ? ARENA.x0 + 40 : ARENA.x1 - 44; h.kind = 'blade'; h.dir = B.dir; h.due = B.due; idleHand(B.hands[1]);
+    const h = B.hands[0], x0 = B.dir > 0 ? ARENA.x0 + 50 : ARENA.x1 - 62; h.kind = 'blade'; h.dir = B.dir; h.due = B.due; idleHand(B.hands[1]);
     if (s.beat < B.due) { h.hot = 2; ease(h, x0, G - 15, 0.12, 12); h.struck = false; if (B.t > 6) h.live = false; }
     else {
       if (!h.live) { h.live = true; h.x = x0; h.y = G - 15; emit(s, 'scythe', { x: h.x, y: G }); }

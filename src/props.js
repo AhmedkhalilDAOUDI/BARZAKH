@@ -21,7 +21,7 @@ const seller = (fr) => {
   b.poly([[11, g - 14 + y], [13, g - 28 + y], [19, g - 34 + y], [25, g - 31 + y], [27, g - 22 + y], [18, g - 17 + y]], (i, j, u) => ((i + j) % 7 === 0 ? C.ochre[4] : tone(C.red, 0.4 + u * 0.4)));
   b.map(['...dddd...', '..dcccccd.', '.dcccccccd', '.dccbtuuv.', '.dcbbtkuk.', '.dccbtuuvv', '.dccbstuu.', '..dccbstt.', '..ddccccd.', '...dddcc..'], 14, g - 45 + y, { d: C.plaster[2], c: C.plaster[4], b: C.plaster[3], s: S[0], t: S[1], u: S[2], v: S[3], k: S[0] });
   b.poly([[24, g - 27 + y], [28, g - 25 + y], [39, g - 21 + y], [38, g - 17 + y], [25, g - 20 + y]], (i, j) => tone(C.red, 0.7 - (j - g + 26) * 0.06)); b.ell(39, g - 19 + y, 2, 2, S[2]);
-  b.rect(42, g - 11, 24, 2, C.brass[2]); b.rect(46, g - 9, 2, 9, C.brass[1]); b.rect(60, g - 9, 2, 9, C.brass[1]);
+  b.rect(42, g - 11, 24, 2, C.brass[2]); b.rect(42, g - 9, 3, 9, C.brass[1]); b.rect(63, g - 9, 3, 9, C.brass[1]); b.rect(45, g - 4, 18, 1, C.brass[0]);
   b.map(['.....g....', '....ggg...', '...ghhgg..', 'g.ghhhggg.', '.gghhggg.g', '..ghhggg.g', '..ggggggg.', '...ggggg..'], 43, g - 19, { g: C.steel[3], h: C.steel[4] });
   for (const q of [55, 60]) { b.rect(q, g - 15, 3, 4, hex('#c98b2f')); b.rect(q, g - 15, 3, 1, hex('#bfe0a0')); }
   b.rect(50, g - 5, 9, 5, C.brick[1]); b.rect(51, g - 6, 7, 2, hex('#ff9a3c')); f.rect(51, g - 6, 7, 2, hex('#c2561c'));

@@ -36,7 +36,7 @@ export const PICKUPS = [
 ];
 export const NPC = { x: 1130 };
 export const SPAWNS = [
-  { k: 'shardling', x: 610 }, { k: 'shardling', x: 900 },
+  { k: 'shardling', x: 610 }, { k: 'shardling', x: 850 },
   { k: 'moth', x: 1330, y: 300 }, { k: 'shardling', x: 1700 },
   { k: 'moth', x: 1700, y: 176 }, { k: 'shardling', x: 1880 },
   { k: 'shardling', x: 2200, twin: true }, { k: 'moth', x: 2270, y: 290 }, { k: 'shardling', x: 2400, twin: true },
