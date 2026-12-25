@@ -59,15 +59,15 @@ export const portrait = (blink, talk) => {
   B.poly([[34, 54], [57, 54], [60, 72], [46, 80], [32, 72]], (x, y, u) => tone(S, 0.22 + u * 0.4 - (y < 62 ? 0.12 : 0)));
   // hair, face in three-quarter light, broad cheekbones
   B.poly([[26, 40], [28, 24], [44, 18], [60, 24], [63, 40], [58, 52], [28, 54]], (x, y) => tone(HAIR, 0.45 + Math.sin(x * 0.9 + y * 0.2) * 0.35));
-  B.poly([[31, 30], [40, 24], [54, 24], [61, 31], [62, 43], [59, 52], [53, 60], [47, 63], [41, 60], [34, 51], [31, 42]], (x, y, u) => { const nx = (x - cx) / 17, ny = (y - cy) / 20; return tone(S, 0.62 + nx * 0.24 - ny * 0.1 - Math.max(0, -nx - 0.45) * 0.55 + Math.exp(-(((x - 56) / 5) ** 2 + ((y - 45) / 4) ** 2)) * 0.14 - Math.exp(-(((x - 37) / 4) ** 2 + ((y - 51) / 5) ** 2)) * 0.16, x, y, 0.35); });
+  B.poly([[31, 30], [40, 24], [54, 24], [61, 31], [62, 42], [59, 50], [53, 58], [48, 63], [44, 61], [35, 51], [31, 42]], (x, y, u) => { const nx = (x - cx) / 17, ny = (y - cy) / 20; return tone(S, 0.62 + nx * 0.24 - ny * 0.1 - Math.max(0, -nx - 0.45) * 0.55 + Math.exp(-(((x - 56) / 5) ** 2 + ((y - 45) / 4) ** 2)) * 0.14 - Math.exp(-(((x - 37) / 4) ** 2 + ((y - 51) / 5) ** 2)) * 0.16, x, y, 0.35); });
   // brow band of coins
   for (let x = 28; x < 63; x++) { const y = 26 - Math.round(Math.sin(((x - 28) / 35) * 3.14) * 4); B.rect(x, y - 2, 1, 4, x % 6 < 3 ? C.ochre[3] : C.red[1]); if (x % 5 === 0) { B.ell(x + 0.5, y + 4, 1.8, 1.8, SV[3]); B.set(x, y + 3, SV[4]); } }
   // brows, eyes, lids
-  const eye = (x, w) => { B.line(x - 1, 37, x + w, 35 + (x < 45 ? 0 : 1), HAIR[0], 2); if (blink) { B.line(x, 42, x + w - 1, 42, S[0]); B.line(x + 1, 43, x + w - 2, 43, S[1]); } else { B.rect(x, 40, w, 1, S[0]); B.rect(x, 41, w, 2, hex('#efe2cf')); B.rect(x + (w >> 1), 40, 3, 3, hex('#3a2119')); B.set(x + (w >> 1) + 1, 41, hex('#ffe6b0')); B.rect(x + 1, 43, w - 2, 1, S[1]); } B.line(x, 46, x + w - 2, 47, S[2]); };
+  const eye = (x, w) => { B.line(x, x < 45 ? 37 : 35, x + 3, 35, HAIR[1]); B.line(x + 3, 35, x + w - 1, x < 45 ? 35 : 37, HAIR[1]); if (!blink) { B.line(x - 1, 41, x, 39, S[0]); B.line(x, 39, x + w - 1, 39, S[0]); } if (blink) { B.line(x, 42, x + w - 1, 42, S[0]); B.line(x + 1, 43, x + w - 2, 43, S[1]); } else { B.rect(x, 40, w, 1, S[0]); B.rect(x, 41, w, 2, hex('#efe2cf')); B.rect(x + (w >> 1), 40, 3, 3, hex('#3a2119')); B.set(x + (w >> 1) + 1, 41, hex('#ffe6b0')); B.rect(x + 1, 43, w - 2, 1, S[1]); } };
   eye(35, 8); eye(50, 8);
   B.line(46, 39, 49, 48, S[3]); B.line(45, 40, 45, 48, S[2]); B.rect(45, 49, 5, 1, S[1]); B.set(44, 48, S[1]); B.set(50, 48, S[4]); B.rect(48, 45, 1, 3, S[5]);
-  B.line(40, 50, 38, 55, S[2]); B.line(54, 50, 56, 54, S[3]); B.line(33, 42, 31, 41, S[1]); B.line(59, 43, 61, 42, S[2]);
-  if (talk) { B.poly([[42, 54], [47, 53], [53, 54], [50, 58], [45, 58]], hex('#3a1018')); B.rect(45, 54, 5, 1, S[5]); B.line(43, 53, 52, 53, hex('#8e3a38')); B.rect(45, 58, 5, 1, hex('#b5524a')); } else { B.line(42, 55, 47, 54, hex('#7a2c30')); B.line(47, 54, 53, 54, hex('#8e3a38')); B.rect(45, 56, 5, 1, hex('#b5524a')); }
+  B.line(40, 51, 39, 54, S[2]);
+  if (talk) { B.poly([[42, 54], [47, 53], [53, 54], [50, 58], [45, 58]], hex('#3a1018')); B.rect(45, 54, 5, 1, S[5]); B.line(43, 53, 52, 53, hex('#8e3a38')); B.rect(45, 58, 5, 1, hex('#b5524a')); } else { B.rect(44, 53, 3, 1, hex('#a8433f')); B.rect(48, 53, 3, 1, hex('#a8433f')); B.rect(42, 54, 11, 1, hex('#6e2228')); B.rect(44, 55, 7, 2, hex('#c25a50')); B.rect(46, 55, 3, 1, hex('#e08a74')); B.rect(45, 57, 5, 1, hex('#a8433f')); }
   // indigo marks: chin line and dots, one between the brows
   const I = hex('#2c4660'); B.rect(47, 59, 1, 4, I); B.set(45, 60, I); B.set(49, 60, I); B.rect(46, 32, 1, 3, I); B.set(45, 33, I); B.set(47, 33, I);
   // earring, braid wrapped in thread, coral and silver

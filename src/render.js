@@ -163,7 +163,7 @@ export function createRenderer(canvas, cfg) {
     for (const q of s.shots) light(warm, q.x, q.y, 40, 0.9);
     for (const v of VEILS) if (!s.save.broken.includes(v.id)) light(jade, v.x + 5, v.y + 34, 80, 0.8);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) light(warm, q.x, q.y - 30, 56, 0.9);
-    for (const f of s.foes) if (f.st !== 'heap') light(f.k === 'caller' ? warm : cold, f.x, f.y - (f.k === 'caller' && f.st === 'wind' ? 84 : 36), f.st === 'wind' ? 58 : 44, 0.7);
+    for (const f of s.foes) if (f.st !== 'heap') light(f.k === 'caller' ? warm : cold, f.x, f.y - (f.k === 'caller' && f.st === 'wind' ? 84 : 36), f.st === 'wind' ? 58 : 44, 0.7), f.k === 'caller' && light(warm, f.x, f.y - 34, 56, 0.6);
     if (B && B.st !== 'sleep') { if (B.wave.live) light(rose, B.wave.x, G - 14, 70, 1); light(B.phase === 2 ? rose : warm, B.x, G - 92, 128, B.st === 'intro' ? clamp(B.t / 190, 0, 1) : 0.85); for (const h of B.hands) if (h.hot) light(h.hot === 2 ? rose : warm, h.x, h.y, 60, 0.8); }
     for (const w of waves) light(w.cold ? jade : warm, w.x, w.y, Math.min(w.r * 1.7 + 12, 190), 0.8 * (1 - w.r / w.max));
     g.globalCompositeOperation = 'multiply'; g.drawImage(lc, 0, 0); g.globalCompositeOperation = 'lighter';

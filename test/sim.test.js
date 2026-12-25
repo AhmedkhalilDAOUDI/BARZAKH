@@ -85,3 +85,6 @@ test('demons never leave the ground, whatever the player does', () => {
 test('the boss keeps both hands within reach of its shoulders', () => {
   const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); let far = 0; for (let i = 0; i < 60 * 60 && s.boss; i++) { s.p.hp = MAX_HP; s.p.inv = 2; s.run(1, { x: Math.sin(i / 90) }); if (s.boss) for (const h of s.boss.hands) far = Math.max(far, Math.abs(h.x - s.boss.x)); } assert.ok(far < 176, `reach ${far}`);
 });
+test('the tea court is out of the callers\' reach', () => {
+  for (const x of [1062, 1130, 1216]) { const s = createSim({ ...freshSave(), broken: ['gate'] }); s.p.x = x; const seen = []; for (let i = 0; i < 600; i++) { step(s, NONE, i / FPB); seen.push(...s.ev.splice(0).map((e) => e.t)); } assert.ok(!seen.includes('kindle') && !seen.includes('wind'), `at ${x}`); }
+});

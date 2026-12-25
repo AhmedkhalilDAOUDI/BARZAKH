@@ -232,10 +232,11 @@ function foes(s) {
       else if (f.st === 'daze') { f.vx *= 0.88; if (f.t > 80) { f.st = 'stalk'; f.t = 0; f.cd = 30; } }
     } else {
       f.face = Math.sign(dx) || 1; if (f.cd) f.cd--;
-      const aware = near && Math.abs(dy) < 190, far = Math.abs(dx);
+      const aware = near && Math.abs(dy) < 190 && Math.abs(p.x - f.hx) < 160, far = Math.abs(dx); // each one guards its own patch
       if (f.st === 'stand') {
         // keeps its distance on foot: gives ground when crowded, closes when out of range
-        f.vx = !aware ? 0 : far < 62 ? -f.face * 0.75 : far > 150 && far < 240 ? f.face * 0.6 : 0;
+        f.vx = !aware ? 0 : far < 62 ? -f.face * 0.75 : far > 120 ? f.face * 0.6 : 0;
+        if (Math.abs(f.x + f.vx - f.hx) > 40) f.vx = 0;
         if (aware && !f.cd && far < 185) { f.st = 'wind'; f.t = 0; f.due = claimBeat(s, 1.2, f); f.from = s.beat; emit(s, 'kindle', { x: f.x, y: f.y - 60 }); }
       } else if (f.st === 'wind') {
         f.vx = 0;
@@ -323,7 +324,8 @@ function boss(s) {
     if (s.beat < B.due) { h.hot = 2; ease(h, B.x - B.dir * 26, G - 74, 0.12, 12); w.live = false; w.struck = false; }
     else {
       if (!w.live) { w.live = true; w.x = B.x + B.dir * 24; h.hot = 0; emit(s, 'scythe', { x: w.x, y: G }); }
-      ease(h, B.x + B.dir * 118, G - 16, 0.3, 26); w.x += B.dir * 5.8;
+      // claws and fire arrive together until the arm runs out
+      w.x += B.dir * 5.8; h.x = B.x + B.dir * Math.min(118, Math.abs(w.x - B.x)); h.y += (G - 16 - h.y) * 0.5;
       if (!w.struck && overlap([w.x - 20, w.x + 20, G - 25, G], P)) { if (strikePlayer(s, { x: w.x - B.dir * 30 }) !== 'dodge') w.struck = true; }
       if (w.x < ARENA.x0 - 20 || w.x > ARENA.x1 + 10) end();
     }

@@ -39,7 +39,7 @@ export const NPC = { x: 1130 };
 export const FOLK = [{ id: 'maalem', x: 330 }, { id: 'guerrab', x: 1062 }, { id: 'rahma', x: 1216 }, { id: 'aghali', x: 2618 }];
 export const SPAWNS = [
   { k: 'ghoul', x: 610 }, { k: 'ghoul', x: 850 },
-  { k: 'caller', x: 1330 }, { k: 'ghoul', x: 1700 },
+  { k: 'caller', x: 1400 }, { k: 'ghoul', x: 1700 },
   { k: 'caller', x: 1700, y: 254 }, { k: 'ghoul', x: 1880, y: 254 },
   { k: 'ghoul', x: 2200, twin: true }, { k: 'caller', x: 2372, y: 338 }, { k: 'ghoul', x: 2400, twin: true },
 ];
@@ -49,7 +49,7 @@ export const HINTS = [
   { x0: 420, x1: 690, t: 'Hit: {strike}   Block as the ring closes: {parry}' },
   { x0: 690, x1: 840, t: 'Hold {jump} to climb higher' },
   { x0: 850, x1: 985, t: 'Low sweep: {down} + {strike}   Slip through a blow: {dodge}' },
-  { x0: 1230, x1: 1390, t: 'Parry a flame to send it back, or leap and strike' },
+  { x0: 1230, x1: 1390, t: 'Parry a flame to send it back, or close in and strike' },
   { x0: 1400, x1: 1560, t: 'Awnings and balconies lead to the roofs' },
   { x0: 1960, x1: 2030, t: 'Hold {strike} until the staff rings, then let go', need: 'resonance', veil: 'gate' },
   { x0: 1960, x1: 2030, t: 'A veil of cold light. Something on the roofs hums in answer', lack: 'resonance' },
