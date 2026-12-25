@@ -232,7 +232,7 @@ function frame(now) {
   let dt = Math.min(0.1, (now - last) / 1000); last = now; if (Math.abs(dt - 1 / 60) < 0.0025) dt = 1 / 60;
   pollPad();
   const p = sim.p, B = sim.boss, fighting = !!(B && B.st !== 'sleep') || sim.foes.some((f) => f.st !== 'heap' && Math.abs(f.x - p.x) < 260 && Math.abs(f.y - p.y) < 120);
-  const beat = audio.tick(dt, mode === 'play' && B && B.st !== 'sleep' && B.st !== 'dying' ? 2 : mode === 'play' && fighting ? 1 : 0);
+  const beat = audio.tick(dt, mode === 'menu' && ['title', 'end'].includes(stack[0]) ? -1 : mode === 'play' && B && B.st !== 'sleep' && B.st !== 'dying' ? 2 : mode === 'play' && fighting ? 1 : 0);
   if (mode === 'play') {
     acc += dt; const n = Math.min(6, Math.floor(acc * 60 + 1e-6)); acc = n === 6 ? 0 : acc - n / 60;
     for (let i = 0; i < n && mode === 'play'; i++) {

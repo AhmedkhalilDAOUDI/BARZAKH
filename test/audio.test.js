@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAudio } from '../src/audio.js';
 import { SPB } from '../src/sim.js';
-import { score } from '../src/music.js';
+import { TRACKS, mix } from '../src/music.js';
+import { readFileSync } from 'node:fs';
 
 class P { constructor() { this.value = 0; } setTargetAtTime(v) { this.value = v; } }
-const node = () => new Proxy({ gain: new P(), threshold: new P(), ratio: new P(), delayTime: new P(), frequency: new P(), pan: new P(), playbackRate: new P(), connect() {}, start(t) { starts.push(t); } }, {});
+const node = () => new Proxy({ gain: new P(), threshold: new P(), ratio: new P(), delayTime: new P(), frequency: new P(), pan: new P(), playbackRate: new P(), connect() {}, start(t) { starts.push(t); }, stop() {} }, {});
 let starts = [], bufs = [], gains = [];
 class FakeCtx {
   constructor() { this.sampleRate = 22050; this.currentTime = 0; this.state = 'running'; FakeCtx.it = this; }
@@ -16,7 +17,7 @@ class FakeCtx {
 }
 test('every synthesised sound is audible, finite and unclipped', () => {
   globalThis.AudioContext = FakeCtx; createAudio({ master: 1, music: 1, sfx: 1 }).unlock();
-  assert.ok(bufs.length > 30);
+  assert.equal(bufs.length, 19);
   bufs.forEach((d, i) => { let m = 0; for (const v of d) { assert.ok(Number.isFinite(v)); m = Math.max(m, Math.abs(v)); } assert.ok(m > 0.02 && m < 2.2, `sound ${i} peak ${m}`); });
 });
 test('beat keeps running muted and without audio, freezes on hold', async () => {
@@ -25,7 +26,8 @@ test('beat keeps running muted and without audio, freezes on hold', async () => 
   a.unlock(); await 0; const c = FakeCtx.it, b = a.beat; for (let i = 0; i < 60; i++) { c.currentTime += 1 / 60; a.tick(1 / 60, 1); }
   assert.ok(Math.abs(a.beat - b - 1 / SPB) < 0.05); a.hold(true); const h = a.beat; a.tick(1, 1); assert.equal(a.beat, h);
 });
-test('guembri leads at every intensity, with bendir on the beats enemies strike', () => {
-  for (const L of [0, 1, 2]) for (let bar = 0; bar < 32; bar++) { const b = [...Array(12)].map((_, k) => score(bar * 12 + k, L)); assert.ok(b.flat().some(([n]) => /^g\d$/.test(n)), `level ${L} bar ${bar}`); if (L) { assert.ok(b[0].some(([n]) => n === 'bendir') && b[6].some(([n]) => n === 'bendir')); assert.ok(b.every((q) => q.some(([n]) => n === 'qraq'))); } }
-  for (let i = -24; i < 384; i++) for (const L of [0, 1, 2]) for (const [n, g, r] of score(i, L)) assert.ok(n && g > 0 && r > 0, `step ${i}`);
+test('every music loop is a whole number of beats, and combat adds iron and skin under the guembri', () => {
+  for (const [k, { file, beats }] of Object.entries(TRACKS)) if (beats) { const b = readFileSync(new URL('../audio/' + file, import.meta.url)), sec = (b.length - 44) / 2 / b.readUInt32LE(24); assert.ok(Math.abs(sec - beats * SPB) < 1e-4, `${k} ${sec}`); }
+  assert.ok(mix('walk', 0) && !mix('iron', 0) && !mix('cafe', 0));
+  for (const L of [1, 2]) assert.ok(mix('fight', L) > mix('iron', L) && mix('iron', L) && mix('skin', L) && !mix('cafe', L));
 });

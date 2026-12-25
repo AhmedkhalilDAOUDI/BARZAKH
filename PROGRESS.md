@@ -5,7 +5,7 @@ Last updated 25 December 2026. Version 0.2.0, first vertical slice. Local only: 
 ## Implemented
 
 - **Old Medina**, about 3,100 px long: gate, fountain court, souk, roofs, trench road, arena. Painted parallax, lantern light and dust. The Hassan II Mosque and the Twin Center stand on the skyline as scenery; the mosque sits over the streets and roofs, not behind the boss (on very wide windows a sliver of its hall can show at the arena's edge).
-- **Combat**: three-hit combo, sweep, air strike, parry, barrier, dodge, charged shockwave. Runs on a 96 BPM beat clock that also drives the enemies and the percussion.
+- **Combat**: three-hit combo, sweep, air strike, parry, barrier, dodge, charged shockwave. Runs on a 90 BPM beat clock that also drives the enemies and keeps the music loops in step.
 - **Enemies**: horned humanoid demons that stay on their feet. The ghoul claws overhead, and the stronger pair follow up with a backhand. The ember-caller raises fire in both hands and throws it; the fire can be parried back.
 - **Boss**: the Doorkeeper, a giant wearing the arch it tore loose, with jointed arms. Slam, three knocks, a ground rake that sends out a wave of fire, and falling tiles. Three answered blows bring it to its knees, and it changes at half health.
 - **Progression**: resonance ring on the roofs opens the sealed street. Three lamps as checkpoints, two of them tram stops. A hidden alcove rewards going back.
@@ -13,7 +13,7 @@ Last updated 25 December 2026. Version 0.2.0, first vertical slice. Local only: 
 - **Outfits**: night and ivory djellaba from the start, burgundy gandoura (hidden), charcoal coat (from the boss). Cosmetic only.
 - **Screens**: title, pause, map with closed districts marked as not in this build, outfits, controls, settings, ending.
 - **Input**: keyboard, gamepad and touch. Landscape and portrait layouts.
-- **Music**: an original score led by a synthesised guembri, with qraqeb for the pulse and bendir for the weight. It has three intensities: walking, fighting and the boss. No recordings and no borrowed melodies.
+- **Music**: real recordings, listed in CREDITS.md. A guembri plays alone while walking; a denser guembri riff, qraqeb and bendir come in for fights and are louder for the boss. A live Marrakesh session plays on the title and ending screens.
 
 ## Tests
 
@@ -36,7 +36,6 @@ All run on 25 December 2026 against this build.
 
 - No blockers.
 - There is no audio delay calibration. The wider timing windows are the workaround.
-- The guembri is a synthesised imitation. A recording by a real player would sound better.
 - Only Lalla Zhor has a dialogue portrait.
 - The name is provisional.
 

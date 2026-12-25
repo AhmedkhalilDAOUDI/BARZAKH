@@ -1,7 +1,7 @@
 // Game rules at a fixed 60 Hz. No DOM, no audio: `beat` is handed in, events are handed out.
 import { G, WORLD_W, ARENA, SOLIDS, LEDGES, VEILS, LAMPS, PICKUPS, SPAWNS } from './level.js';
 
-export const BPM = 96, SPB = 60 / BPM, FPB = 60 * SPB;
+export const BPM = 90, SPB = 60 / BPM, FPB = 60 * SPB;
 export const MAX_HP = 6, SHOCK_COST = 40, BARRIER_COST = 22;
 export const WINDOWS = { standard: { parry: 11, beat: 0.1 }, wide: { parry: 17, beat: 0.15 }, widest: { parry: 25, beat: 0.21 } };
 
