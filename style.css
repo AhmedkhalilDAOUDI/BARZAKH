@@ -50,7 +50,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 #fits small { font-size: 20px; color: var(--dim); }
 
 #mapart { width: 100%; image-rendering: pixelated; }
-#districts { list-style: none; padding: 0; } #districts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 3px 0; color: #8f86a3; } #districts b { font-weight: normal; } #districts .open { color: var(--plaster); }
+#districts { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 28px; } #districts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 3px 0; color: #8f86a3; } #districts b { font-weight: normal; } #districts .open { color: var(--plaster); }
 #rides { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; } #rides button { padding: 8px 14px; min-height: 44px; background: var(--glaze); color: var(--night); } #rides p { margin: 0; }
 
 #talk { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(700px, 94%); min-height: 118px; padding: 16px 22px 14px; background: #11102cf2; border: 2px solid var(--line); }

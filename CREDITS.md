@@ -12,3 +12,7 @@ The music is made from these recordings. They were cut into loops, matched in te
 | `audio/cafe.mp3` | [Gnawa, Rahba Kedima, Marrakech](https://archive.org/details/aporee_21876_25420) | udo noll | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 
 The qraqeb recording also contains men chanting. Only the high ring of the iron was kept.
+
+## Protagonist
+
+The faqih's four outfits come from a sprite sheet supplied by Khalil (`assets/heroes-sheet.webp`). `tools/cut-heroes.py` cuts it into `assets/heroes.png`. The sheet's own author and licence are not recorded here yet.
