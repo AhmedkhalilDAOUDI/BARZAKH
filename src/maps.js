@@ -66,11 +66,32 @@ const atlas = {
     { x: 860, y: 356, w: 170, h: 44, art: 'rock' }, { x: 920, y: 312, w: 74, h: 44, art: 'rock' },
   ],
   ledges: [{ x: 690, y: 236, w: 66, art: 'shelf' }, { x: 796, y: 192, w: 96, art: 'shelf' }],
-  veils: [], lamps: [{ id: 'imilchil', x: 200, name: 'Imilchil road', stop: true }, { id: 'pass', x: 1112, name: 'The high pass' }],
+  veils: [], lamps: [{ id: 'imilchil', x: 200, name: 'Imilchil road', stop: true }, { id: 'pass', x: 1112, name: 'The high pass', stop: true }],
   picks: [{ id: 'fibula', x: 856, y: 192 }], folk: [{ id: 'bilmawen', x: 120 }, { id: 'itto', x: 290 }, { id: 'hammou', x: 1160 }],
   foes: [{ k: 'ghoul', x: 500, y: 320 }, { k: 'ghoul', x: 620, y: 280 }, { k: 'ghoul', x: 770, y: 360 }, { k: 'caller', x: 940, y: 312 }],
   hints: [{ x0: 310, x1: 420, t: 'The shelves above the hill hold: {jump}' }, { x0: 1185, x1: 1240, t: 'It runs. Meet it as the ring closes: {parry}' }],
 };
 
-export const MAPS = [casa, atlas];
+const desert = {
+  id: 'desert', w: 1760, arena: { x0: 1290, x1: 1740 }, tint: [214, 158, 128], rage: [204, 116, 104], weather: 'sand',
+  boss: { k: 'ghoula', x: 1560, hp: 130, w: 42, h: 112, gap: 100, sp: 1, reach: 96, moves: { 1: [['burst', 1], ['combo', 2], ['rake', 2]], 2: [['burst', 2], ['rake', 3], ['combo', 3], ['burst', 1]] } },
+  cats: [], solids: [...shell(1760), { x: 370, y: 352, w: 150, h: 48, art: 'roof' }, { x: 580, y: 346, w: 118, h: 54, art: 'roof' }, { x: 618, y: 300, w: 80, h: 46, art: 'roof' }],
+  ledges: [{ x: 740, y: 256, w: 84, art: 'beam' }, { x: 866, y: 208, w: 96, art: 'beam' }, { x: 1010, y: 346, w: 84, art: 'beam' }],
+  veils: [], lamps: [{ id: 'lastrail', x: 200, name: 'The last rail', stop: true }, { id: 'street', x: 1200, name: 'The uncovered street', stop: true }],
+  picks: [{ id: 'bone', x: 916, y: 208 }], folk: [{ id: 'moha', x: 118 }, { id: 'zineb', x: 290 }, { id: 'salem', x: 1250 }],
+  foes: [{ k: 'ghoul', x: 480, y: 352, sp: 1.25 }, { k: 'caller', x: 660, y: 300 }, { k: 'ghoul', x: 800, sp: 1.25 }, { k: 'ghoul', x: 940, twin: true, sp: 1.25 }],
+  hints: [{ x0: 310, x1: 372, t: 'The roofs are still solid: {jump}' }, { x0: 1262, x1: 1320, t: 'When she goes under, do not stay where you are' }],
+};
+const tangier = {
+  id: 'tangier', w: 1720, arena: { x0: 1250, x1: 1700 }, tint: [132, 164, 166], rage: [150, 150, 128], weather: 'spray',
+  boss: { k: 'antaeus', x: 1520, hp: 130, w: 44, h: 128, gap: 100, sp: 0.75, reach: 100, shock: 1, moves: { 1: [['combo', 2], ['leap'], ['shower', 2]], 2: [['leap', 2], ['combo', 3], ['shower', 3], ['rake', 2]] } },
+  cats: [[486, 300, 0], [92, 400, 1]], solids: [...shell(1720), { x: 340, y: 350, w: 90, h: 50, art: 'white' }, { x: 430, y: 300, w: 120, h: 100, art: 'white' }, { x: 550, y: 350, w: 84, h: 50, art: 'white' }],
+  ledges: [{ x: 700, y: 344, w: 74, art: 'plank' }, { x: 806, y: 294, w: 74, art: 'plank' }, { x: 912, y: 244, w: 92, art: 'plank' }],
+  veils: [], lamps: [{ id: 'kasbah', x: 200, name: 'The kasbah gate', stop: true }, { id: 'caves', x: 1158, name: 'The cave road', stop: true }],
+  picks: [{ id: 'clay', x: 968, y: 244 }], folk: [{ id: 'larbi', x: 112 }, { id: 'tamou', x: 286 }, { id: 'rachid', x: 1212 }],
+  foes: [{ k: 'ghoul', x: 490, y: 300, hp: 7, sp: 0.85 }, { k: 'ghoul', x: 690, hp: 7, sp: 0.85 }, { k: 'ghoul', x: 830, hp: 7, sp: 0.85, twin: true }, { k: 'caller', x: 940, y: 244 }],
+  hints: [{ x0: 646, x1: 712, t: 'Planks hang over the drop: {jump}' }, { x0: 1224, x1: 1290, t: 'The ground feeds him. Three answers lift him off it: {parry}' }],
+};
+
+export const MAPS = [casa, tangier, atlas, desert];
 export const mapOf = (lamp) => MAPS.find((m) => m.lamps.some((l) => l.id === lamp)) || casa;
