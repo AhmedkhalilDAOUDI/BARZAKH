@@ -3,7 +3,9 @@ import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { paintLogo } from './props.js';
 import { OUTFITS, HW, HH, HOX, HOY } from './hero.js';
-import { G, LAMPS, NPC, FOLK, HINTS, LEDGES, SOLIDS, VEILS, WORLD_W, ARENA } from './level.js';
+import { G, MAP, LAMPS, NPC, FOLK, HINTS, LEDGES, SOLIDS, VEILS, WORLD_W, ARENA } from './level.js';
+import { MAPS, mapOf } from './maps.js';
+import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
 import { portrait } from './folk.js';
 import { hex, Buf } from './pix.js';
 
@@ -15,11 +17,13 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const known = (v, like) => Object.fromEntries(Object.entries(like).map(([k, d]) => [k, v && typeof v[k] === typeof d && Array.isArray(v[k]) === Array.isArray(d) ? v[k] : d]));
 Object.assign(cfg, known(load(KEY + ':cfg'), cfg));
 
-let save = load(KEY) ? known(load(KEY), freshSave()) : null, sim, R, mode = 'load', stack = [], look = null, fade = 1, fadeTo = 0, sit = true, near = null;
+const old = load(KEY);
+let trial = false, save = old ? known(old, freshSave()) : null, sim, R, mode = 'load', stack = [], look = null, fade = 1, fadeTo = 0, sit = true, near = null;
+if (old?.bossDead && !save.beaten.includes('casa')) save.beaten.push('casa'); // saves from before the night line
 if (save && !OUTFITS[save.outfit]) save.outfit = 'night';
 const audio = createAudio(cfg);
 const newSim = (sv) => { sim = createSim(sv, { window: cfg.window, assist: cfg.assist }); };
-const persist = () => { if (save) store(KEY, save); };
+const persist = () => { if (save && !trial) store(KEY, save); };
 
 // ---- input: every device writes to the same held set; presses are edges ----
 const held = {}, src = { key: new Set(), pad: new Set(), touch: new Set() }; let edges = {}, device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'key';
@@ -89,12 +93,12 @@ function openMenu(name) {
 function back() { if (stack.length > 1) { stack.pop(); if (top() === 'rest') drawRest(); show(); } else if (top() !== 'title') resume(); }
 const escape = () => { if (mode === 'play') openMenu('pause'); else if (mode === 'menu') back(); };
 function resume() { stack = []; mode = 'play'; sit = false; audio.hold(false); show(); persist(); }
-function toTitle() { persist(); stack = []; look = [1610, 172]; sit = true; newSim(save || freshSave()); if (save) sim.save = structuredClone(save); sim.save.outfit = (save || pending).outfit; sim.foes = []; sim.p.x = 1712; sim.p.y = 254; R.clear(); fade = 1; fadeTo = 0; $('b-continue').hidden = !save?.intro; $('b-new').textContent = 'New game'; mode = 'menu'; stack = ['title']; audio.hold(false); R.cam.set = false; show(); }
+function toTitle() { persist(); stack = []; look = [1610, 172]; sit = true; newSim({ ...structuredClone(save || freshSave()), lamp: 'gatestop' }); sim.boss = null; sim.save.outfit = (save || pending).outfit; sim.foes = []; sim.p.x = 1712; sim.p.y = 254; R.load(); R.clear(); fade = 1; fadeTo = 0; $('b-continue').hidden = !save?.intro; $('b-new').textContent = 'New game'; mode = 'menu'; stack = ['title']; audio.hold(false); R.cam.set = false; show(); }
 const pending = { outfit: save?.outfit || 'night' };
 
 const GO = {
   resume, back, title: toTitle, map: () => openMenu('map'), outfit: () => openMenu('outfit'), controls: () => openMenu('controls'), settings: () => openMenu('settings'),
-  continue() { newSim(save); R.clear(); look = null; R.cam.set = false; fade = 1; resume(); },
+  continue() { newSim(save); enter(); },
   new() {
     // starting over erases a real save, so it takes a second press
     if (save?.intro && $('b-new').textContent === 'New game') { $('b-new').textContent = 'Erase progress and start again'; return; }
@@ -103,6 +107,17 @@ const GO = {
   lamp() { spawn(sim); R.clear(); R.cam.set = false; fade = 1; resume(); },
 };
 document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-go]')?.dataset.go; if (g) { audio.play('choose'); GO[g](); } });
+// Painting a new place takes a moment, so it happens behind a black screen with a line of text.
+function enter(then = resume) {
+  R.clear(); look = null; R.cam.set = false; fade = 1; if (R.art.id === MAP.id) return then();
+  stack = []; mode = 'load'; show(); $('loading').textContent = 'On the way to ' + TALES[MAP.id].name + '…'; $('loading').hidden = false;
+  setTimeout(() => { R.load(); $('loading').hidden = true; last = performance.now(); then(); }, 60);
+}
+function ride(l) {
+  const from = MAP.id, en = sim.p.en; if (!save.lit.includes(l.id)) save.lit.push(l.id); save.lamp = l.id; spawn(sim); sim.p.en = en; audio.play('charged');
+  const T = TALES[MAP.id], first = MAP.id !== from && T.arrive && !save.met.includes(MAP.id);
+  enter(() => { if (!first) { resume(); if (MAP.id !== from) toast(T.name); return; } save.met.push(MAP.id); say(T.arrive, () => { look = null; resume(); toast(T.name); }); });
+}
 $('b-pause').addEventListener('click', () => openMenu('pause'));
 
 for (const k in cfg) { const el = $('s-' + k), chk = el.type === 'checkbox'; if (chk) el.checked = cfg[k]; else el.value = cfg[k]; el.addEventListener('input', () => { cfg[k] = chk ? el.checked : el.type === 'range' ? +el.value : el.value; store(KEY + ':cfg', cfg); audio.apply(); if (sim) { sim.opts.window = cfg.window; sim.opts.assist = cfg.assist; } if (k === 'sfx' || k === 'master') audio.play('parry', { g: 0.6 }); }); }
@@ -117,24 +132,25 @@ function buildFits() {
     b.addEventListener('click', () => { pending.outfit = k; if (save) save.outfit = k; sim.save.outfit = k; persist(); audio.play('choose'); buildFits(); $('fits').querySelector(`[data-fit=${k}]`).focus(); }); $('fits').append(b);
   }
 }
+const ICON = { casa: (b, x, c) => { for (const q of [-5, 2]) b.rect(x + q, 1, 4, 11, c); }, rabat: (b, x, c) => { b.rect(x - 4, 3, 9, 9, c); b.rect(x - 6, 6, 13, 6, c); }, tangier: (b, x, c) => { b.rect(x - 2, 3, 5, 9, c); b.rect(x - 4, 1, 9, 2, c); }, chaouen: (b, x, c) => { for (let i = 0; i < 4; i++) b.rect(x - 7 + i * 4, 9 - i * 3, 4, 3 + i * 3, c); }, fes: (b, x, c) => { for (const q of [-5, 1, 7]) b.ell(x + q, 8, 2.8, 3.8, c); }, atlas: (b, x, c) => b.poly([[x - 9, 12], [x - 2, 1], [x + 2, 6], [x + 5, 3], [x + 10, 12]], c), desert: (b, x, c) => b.poly([[x - 10, 12], [x + 2, 3], [x + 5, 7], [x + 11, 12]], c) };
 function buildMap() {
-  const b = new Buf(330, 120), L = hex('#4b4676'), P = hex('#f3e3bf'), D = hex('#6b6488'), Y = hex('#e2a53a'), T = hex('#3d9f98');
-  // the line: one lit stop, three dark ones
-  b.rect(22, 21, 70, 3, T); for (let x = 92; x < 306; x += 7) b.rect(x, 21, 4, 3, L);
-  [[22, 1], [116, 0], [210, 0], [304, 0]].forEach(([x, on]) => { b.ell(x + 0.5, 22.5, 7, 7, on ? P : D); b.ell(x + 0.5, 22.5, 4.4, 4.4, on ? hex('#cf5f4a') : hex('#11102c')); });
-  b.poly([[14, 12], [14, 6], [22, 1], [30, 6], [30, 12]], hex('#a66a5a')); b.rect(20, 6, 5, 6, hex('#2f1f3d')); for (const [x, h] of [[108, 9], [114, 12], [120, 7]]) b.rect(x, 12 - h, 5, h, D); for (const [x, h] of [[202, 8], [208, 12], [215, 10]]) b.poly([[x, 12], [x, 14 - h], [x + 5, 11 - h], [x + 5, 12]], D); b.poly([[292, 12], [300, 1], [305, 7], [309, 3], [317, 12]], D);
+  const b = new Buf(330, 120), L = hex('#4b4676'), P = hex('#f3e3bf'), D = hex('#6b6488'), Y = hex('#e2a53a'), T = hex('#3d9f98'), open = save.beaten.includes('casa');
+  // the night line: a red heart where you are, a star of light where the door is shut again
+  const sx = (i) => 24 + i * 47; for (let x = 24; x < 306; x += open ? 1 : 7) b.rect(x, 21, open ? 1 : 4, 3, open ? T : L);
+  MAPS.forEach((m, i) => { const x = sx(i), here = m === MAP, done = save.beaten.includes(m.id), on = open || here; b.ell(x + 0.5, 22.5, 7, 7, on ? P : D); b.ell(x + 0.5, 22.5, 4.4, 4.4, here ? hex('#cf5f4a') : done ? Y : hex('#11102c')); ICON[m.id](b, x, on ? hex(done ? '#e2a53a' : '#b3a5b4') : D); });
   // the walked street, to scale
-  const X = (x) => 8 + x / 10, Yy = (y) => 112 - (G - y) / 5; b.rect(8, 112, 314, 2, P);
-  for (const s of SOLIDS) if (s.art) b.rect(X(s.x), Yy(s.y), Math.max(2, s.w / 10), s.h / 5, D); for (const l of LEDGES) b.rect(X(l.x), Yy(l.y), l.w / 10, 2, D);
+  const k = 314 / WORLD_W, X = (x) => 8 + x * k, Yy = (y) => 112 - (G - y) / 5; b.rect(8, 112, 314, 2, P);
+  for (const s of SOLIDS) if (s.art) b.rect(X(s.x), Yy(s.y), Math.max(2, s.w * k), s.h / 5, D); for (const l of LEDGES) b.rect(X(l.x), Yy(l.y), l.w * k, 2, D);
   for (const v of VEILS) if (!sim.save.broken.includes(v.id)) b.rect(X(v.x), Yy(v.y), 2, v.h / 5, hex('#8ff0dc'));
   for (const l of LAMPS) { const on = sim.save.lit.includes(l.id); b.rect(X(l.x), 103, 1, 9, on ? Y : D); b.ell(X(l.x) + 0.5, 101, 3, 3, on ? hex('#ffe08a') : D); }
   b.rect(X(ARENA.x0), 88, 1, 24, hex('#cf5f4a')); b.rect(X(ARENA.x1), 88, 1, 24, hex('#cf5f4a'));
   const px = X(sim.p.x), py = Yy(sim.p.y); b.poly([[px - 4, py - 13], [px + 5, py - 13], [px + 0.5, py - 7]], hex('#ffffff'));
   $('mapart').getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer), 330, 120), 0, 0);
-  const at = LAMPS.find((l) => Math.abs(l.x - sim.p.x) < 60 && sim.p.y > G - 5), box = $('rides'); box.replaceChildren(); $('here').textContent = at ? 'You are at ' + at.name : 'You are here';
-  const stops = LAMPS.filter((l) => l.stop && sim.save.lit.includes(l.id));
-  if (at?.stop && !sim.locked && stops.length > 1) for (const l of stops) { if (l === at) continue; const r = document.createElement('button'); r.textContent = 'Ride the tram to ' + l.name; r.addEventListener('click', () => { save.lamp = l.id; const en = sim.p.en; spawn(sim); sim.p.en = en; R.clear(); R.cam.set = false; fade = 1; audio.play('charged'); resume(); }); box.append(r); }
-  else { const p = document.createElement('p'); p.textContent = stops.length < 2 ? 'Light the lamp at a second tram stop to ride between them.' : 'Stand at a lit tram stop to ride.'; box.append(p); }
+  const at = LAMPS.find((l) => Math.abs(l.x - sim.p.x) < 60 && sim.p.y > G - 5 && sim.save.lit.includes(l.id)), box = $('rides'); box.replaceChildren();
+  $('districts').replaceChildren(...MAPS.map((m) => { const li = document.createElement('li'), n = document.createElement('b'), t = document.createElement('span'), done = save.beaten.includes(m.id); n.textContent = TALES[m.id].name; t.textContent = [m === MAP ? 'You are here' : '', done ? 'Door closed' : m === MAP || open ? 'Door open' : 'The line is not running'].filter(Boolean).join('. '); li.classList.toggle('open', m === MAP || open); li.append(n, t); return li; }));
+  const go = at?.stop && !sim.locked ? [...LAMPS.filter((l) => l.stop && l !== at && save.lit.includes(l.id)).map((l) => [l, l.name]), ...(open ? MAPS.filter((m) => m !== MAP).map((m) => [m.lamps[0], TALES[m.id].name]) : [])] : [];
+  for (const [l, t] of go) { const r = document.createElement('button'); r.textContent = 'Ride to ' + t; r.addEventListener('click', () => ride(l)); box.append(r); }
+  if (!go.length) { const p = document.createElement('p'); p.textContent = LAMPS.filter((l) => l.stop && save.lit.includes(l.id)).length < 2 && !open ? 'Light the lamp at a second tram stop to ride between them.' : 'Stand at a lit tram stop to ride.'; box.append(p); }
 }
 const drawRest = () => { $('lampname').textContent = LAMPS.find((l) => l.id === save.lamp).name; };
 
@@ -149,21 +165,14 @@ function tickTalk(dt) {
   // commas and full stops breathe
   shown = Math.min(l.t.length, shown + dt * (/[.?!]/.test(l.t[Math.floor(shown) - 1] || '') ? 4 : /,/.test(l.t[Math.floor(shown) - 1] || '') ? 9 : 42)); $('line').textContent = l.t.slice(0, Math.floor(shown));
 }
-const F = 'The faqih', Z = 'Lalla Zhor';
 const faces = {};
 function drawFace(name, talking) {
   const c = $('face'), on = name === Z; if (c.hidden === on) c.hidden = !on; if (!on) return;
   const n = performance.now(), blink = n % 3700 < 130, open = talking && Math.floor(n / 110) % 2 === 1, k = +blink + 2 * open; if (drawFace.k === k) return; drawFace.k = k;
   const g = c.getContext('2d'); g.clearRect(0, 0, 84, 88); g.drawImage((faces[k] ||= portrait(blink, open)), 0, 0);
 }
-const PEOPLE = {
-  maalem: { name: 'Maalem Barka', first: ['Hear that? The iron, then the skin, then the string underneath. They walk on it too.', 'When the ring closes, they strike. So do I. Answer on the beat and it will hold you up.'], again: ['My guembri is with a friend tonight. You can still hear it, no?'], done: ['The street is keeping its own time again. Listen to it.'] },
-  guerrab: { name: 'Ba Hmad', first: ['Thirty years I carry water here. This month nobody crosses the court after dark.', 'The robed ones never come close. They throw their fire and step back. Send it home to them.'], again: ['Rest by the lamp. The dark does not like it.'], done: ['Tomorrow I will need a bigger skin. Everybody will be out.'] },
-  rahma: { name: 'Mi Rahma', first: ['Mint. Forty bundles, and no one to sell it to but Lalla Zhor.', 'One of them stands in the lane ahead with fire in its hands. I am old. I am not walking past that.'], again: ['Go on. I will wait for the lane to clear.'], done: ['Quiet. Good. The mint will not keep until morning.'] },
-  aghali: { name: 'Aghali', first: ['I have slept in empty places all my life. None of them breathed.', 'It wears the arch it broke. Three times it can be answered. After the third it kneels.'], again: ['It is awake. It has been listening to your steps.'], done: ['So. It knelt. I will sleep here tonight, then.'] },
-};
 function talkFolk(q) {
-  const w = PEOPLE[q.id], m = save.met, ls = save.bossDead ? w.done : m.includes(q.id) ? w.again : w.first; if (!m.includes(q.id)) m.push(q.id);
+  const w = TALES[MAP.id].people[q.id], m = save.met, ls = save.beaten.includes(MAP.id) ? w.done : m.includes(q.id) ? w.again : w.first; if (!m.includes(q.id)) m.push(q.id);
   sim.p.face = q.x > sim.p.x ? 1 : -1; say(ls.map((t) => ({ who: w.name, t })), resume);
 }
 function intro() {
@@ -181,12 +190,13 @@ function endIntro() { if (mode !== 'intro') return; lines = []; $('talk').hidden
 $('skip').addEventListener('click', endIntro);
 function talkZhor() {
   const m = save.met, res = save.picks.includes('resonance');
-  const ls = save.bossDead ? [{ who: Z, t: 'Listen. Do you hear that?' }, { who: Z, t: 'No. Neither do I. Sit, the tea is still hot.' }]
+  if (save.beaten.length === MAPS.length && !m.includes('finale')) { m.push('finale'); sim.p.face = NPC > sim.p.x ? 1 : -1; say(FINALE, () => closing('Seven doors', ['The tea lasts until morning. She corrects him twice.', 'All seven doors are closed, and somebody knows why.'])); return; }
+  const ls = save.beaten.includes('casa') ? [{ who: Z, t: 'Listen. Do you hear that?' }, { who: Z, t: 'No. Neither do I. Sit, the tea is still hot.' }]
     : res && !m.includes('ring') ? [{ who: Z, t: 'So that was the humming. An old ring, off an old staff.' }, { who: Z, t: 'Let it ring at the veil by the wall. And at the one near the tram, if you are curious.' }]
     : m.includes('zhor') ? [{ who: Z, t: res ? 'Three knocks. Answer all three. It is only good manners.' : 'The roofs, past the red awning. Mind my laundry.' }]
     : [{ who: Z, t: 'You came off the last tram. Nobody gets off here at night. Not this month.' }, { who: F, t: 'I was told the street knocks.' }, { who: Z, t: 'It does. Three times, then it waits. As if it had been taught.' }, { who: Z, t: 'They opened that wall, and now there are things in the alleys with horns on their heads and our washing on their backs.' }, { who: F, t: 'Then something is asking to be let in.' }, { who: Z, t: 'Or to be shut out, properly this time. The way there is veiled, past the souk wall.' }, { who: Z, t: 'Something hums up on the roofs, though. By my laundry. Take the red awning.' }, { who: Z, t: 'And when it knocks, answer. Three answers, and any door must open. It is only good manners.' }];
   if (!m.includes('zhor')) m.push('zhor'); else if (res && !m.includes('ring')) m.push('ring');
-  sim.p.face = NPC.x > sim.p.x ? 1 : -1; say(ls, resume);
+  sim.p.face = NPC > sim.p.x ? 1 : -1; say(ls, resume);
 }
 let toastT = 0; const toast = (t, s = 3) => { $('toast').textContent = t; $('toast').classList.add('on'); toastT = s; };
 
@@ -199,16 +209,19 @@ function onEvent(e) {
     case 'lamp': audio.play('charged', { r: 0.8 }); toast(LAMPS.find((l) => l.id === e.id).name + ' lamp lit'); persist(); break;
     case 'saved': case 'veil': persist(); break;
     case 'respawn': fadeTo = 1; break;
-    case 'bosswake': toast('The Doorkeeper', 3.4); break;
-    case 'daze': toast('It is on its knees. Strike!', 2.4); break;
-    case 'pickup': persist(); audio.play('charged'); if (e.id === 'resonance') say([{ t: 'A brass ring, still humming. It fits the staff as if it had been cast for it.' }, { t: words('Resonance: hold {strike} until the staff rings, then let go. The shockwave spends stored light and breaks veils.') }], resume); else { toast('Burgundy gandoura found. Change in Outfits', 4); } break;
-    case 'bossdead': if (!save.outfits.includes('charcoal')) save.outfits.push('charcoal'); persist(); setTimeout(ending, 1900); break;
+    case 'bosswake': $('bossname').textContent = TALES[MAP.id].boss; toast(TALES[MAP.id].boss, 3.4); break;
+    case 'daze': toast(MAP.boss.k === 'antaeus' ? 'He has left the ground. Strike!' : 'It is on its knees. Strike!', 2.4); break;
+    case 'pickup': persist(); audio.play('charged'); if (e.id === 'resonance') say([{ t: 'A brass ring, still humming. It fits the staff as if it had been cast for it.' }, { t: words('Resonance: hold {strike} until the staff rings, then let go. The shockwave spends stored light and breaks veils.') }], resume); else if (KEEPS[e.id]) say([{ t: KEEPS[e.id][0] + '.' }, { t: KEEPS[e.id][1] }], resume); else toast('Burgundy gandoura found. Change in Outfits', 4); break;
+    case 'bossdead': if (MAP.id === 'casa' && !save.outfits.includes('charcoal')) save.outfits.push('charcoal'); persist(); setTimeout(ending, 1900); break;
   }
 }
+const clock = () => { const m = Math.floor(save.time / 3600), s = Math.floor(save.time / 60) % 60; return `Time ${m}:${String(s).padStart(2, '0')}. Falls: ${save.falls}. Doors closed: ${save.beaten.length} of ${MAPS.length}. Keepsakes: ${Object.keys(KEEPS).filter((k) => save.picks.includes(k)).length} of ${Object.keys(KEEPS).length}.`; };
+function closing(head, text) { persist(); $('endhead').textContent = head; $('endtext').replaceChildren(...text.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); $('stats').textContent = clock(); $('b-coat').hidden = MAP.id !== 'casa'; openMenu('end'); }
 function ending() {
-  if (mode !== 'play' || !sim.save.bossDead) { if (mode === 'menu' && stack[0] !== 'title') setTimeout(ending, 600); return; }
+  if (mode !== 'play' || !save.beaten.includes(MAP.id)) { if (mode === 'menu' && stack[0] !== 'title') setTimeout(ending, 600); return; }
   if (!sim.p.ground) { setTimeout(ending, 30); return; } // let a jump land before the scene freezes
-  say([{ who: F, t: 'It never wanted to come in. It wanted to be closed.' }, { who: F, t: 'But those bricks were laid from this side. Someone here knew what it was, and forgot to tell anyone.' }, { t: 'Far off, a tram bell rings. The board at the stop shows a line that has not run for sixty years.' }], () => { const m = Math.floor(save.time / 3600), s = Math.floor(save.time / 60) % 60; $('stats').textContent = `Time ${m}:${String(s).padStart(2, '0')}. Falls: ${save.falls}. Veils broken: ${save.broken.length} of ${VEILS.length}.`; openMenu('end'); });
+  const T = TALES[MAP.id], all = save.beaten.length === MAPS.length;
+  say(all ? [...T.end, { t: LAST }] : T.end, () => (T.after ? closing(T.after[0], T.after.slice(1)) : closing('The door is shut', [all ? 'That was the last of them. Go back to Lalla Zhor in the Old Medina.' : 'The night line is still running. Take it from any lit stop.'])));
 }
 
 // ---- picture size: whole device pixels per art pixel, so nothing blurs ----
@@ -228,7 +241,7 @@ addEventListener('resize', layout);
 let last = 0, acc = 0, lastBeat = 0;
 const boxed = (el, prop, v) => { if (el[prop] !== v) el[prop] = v; };
 function frame(now) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); if (mode === 'load') { last = now; return; }
   let dt = Math.min(0.1, (now - last) / 1000); last = now; if (Math.abs(dt - 1 / 60) < 0.0025) dt = 1 / 60;
   pollPad();
   const p = sim.p, B = sim.boss, fighting = !!(B && B.st !== 'sleep') || sim.foes.some((f) => f.st !== 'heap' && Math.abs(f.x - p.x) < 260 && Math.abs(f.y - p.y) < 120);
@@ -241,8 +254,8 @@ function frame(now) {
       edges = {}; const ev = sim.ev.splice(0); for (const e of ev) onEvent(e);
     }
     const lamp = LAMPS.find((l) => Math.abs(l.x - p.x) < 20 && sim.save.lit.includes(l.id)), calm = p.ground && !sim.locked && p.y > G - 4;
-    near = !calm ? null : Math.abs(NPC.x - p.x) < 40 ? { t: 'Talk', go: talkZhor } : FOLK.some((q) => Math.abs(q.x - p.x) < 24) ? { t: 'Talk', go: () => talkFolk(FOLK.find((q) => Math.abs(q.x - p.x) < 24)) } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : null;
-    let h = near ? (device === 'touch' ? '' : words(`{up}: ${near.t.toLowerCase()}`)) : ''; if (!h && !sim.locked) { const q = HINTS.find((q) => p.x > q.x0 && p.x < q.x1 && (!q.need || save.picks.includes(q.need)) && (!q.lack || !save.picks.includes(q.lack)) && (!q.veil || !save.broken.includes(q.veil)) && !(q.x0 < 1400 && q.x0 > 200 && save.picks.includes('resonance'))); if (q) h = words(q.t); }
+    near = !calm ? null : Math.abs(NPC - p.x) < 40 ? { t: 'Talk', go: talkZhor } : FOLK.some((q) => Math.abs(q.x - p.x) < 24) ? { t: 'Talk', go: () => talkFolk(FOLK.find((q) => Math.abs(q.x - p.x) < 24)) } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : null;
+    let h = near ? (device === 'touch' ? '' : words(`{up}: ${near.t.toLowerCase()}`)) : ''; if (!h && !sim.locked) { const q = HINTS.find((q) => p.x > q.x0 && p.x < q.x1 && (!q.need || save.picks.includes(q.need)) && (!q.lack || !save.picks.includes(q.lack)) && (!q.veil || !save.broken.includes(q.veil))); if (q) h = words(q.t); }
     $('hint').classList.toggle('on', !!h); if (h) boxed($('hint'), 'textContent', h); boxed($('t-act'), 'hidden', !near); if (near) boxed($('t-act'), 'textContent', near.t);
   } else { acc = 0; edges = {}; near = null; $('hint').classList.remove('on'); if (mode === 'talk' || mode === 'intro') tickTalk(dt); sim.beat = beat; if (mode !== 'menu' || stack[0] === 'title') sim.tick++; }
   lastBeat = beat;
@@ -262,7 +275,10 @@ async function boot() {
   await document.fonts.load('20px "Medina Pixel"').catch(() => {}); await new Promise((r) => setTimeout(r, 30));
   R = createRenderer($('game'), cfg); $('logo').getContext('2d').drawImage(paintLogo(), 0, 0);
   const c = document.createElement('canvas'), f = R.art.props.frieze; c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); body.style.setProperty('--frieze', `url(${c.toDataURL()})`);
-  R.hero((save || pending).outfit); $('loading').hidden = true; toTitle(); last = performance.now(); requestAnimationFrame(frame);
-  if (new URLSearchParams(location.search).has('debug')) globalThis.__casa = { get sim() { return sim; }, get mode() { return mode; }, get stack() { return stack; }, get held() { return held; }, get beat() { return audio.beat; }, get audio() { return audio.running; }, R, cfg };
+  R.hero((save || pending).outfit); $('loading').hidden = true; const ask = new URLSearchParams(location.search), jump = ask.has('debug') && MAPS.find((m) => m.id === ask.get('map'));
+  // ?debug&map=fes drops you straight into a place with the ring in hand. Nothing is saved.
+  if (jump) { trial = true; save = { ...freshSave(), intro: true, beaten: ask.get('beaten')?.split(',') || ['casa'], picks: ['resonance'], broken: ['gate'], lamp: jump.lamps[+ask.get('lamp') || 0].id, lit: jump.lamps.map((l) => l.id) }; }
+  toTitle(); if (jump) GO.continue(); last = performance.now(); requestAnimationFrame(frame);
+  if (ask.has('debug')) globalThis.__casa = { get sim() { return sim; }, get mode() { return mode; }, get stack() { return stack; }, get held() { return held; }, get beat() { return audio.beat; }, get audio() { return audio.running; }, R, cfg };
 }
 boot().catch((e) => { console.error(e); $('loading').hidden = false; $('loading').textContent = 'The game could not start in this browser. ' + e.message; });

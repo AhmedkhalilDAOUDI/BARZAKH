@@ -11,7 +11,7 @@
 </head>
 <body>
 <main id="stage">
-  <canvas id="game" role="img" aria-label="Side view of the Old Medina at night"></canvas>
+  <canvas id="game" role="img" aria-label="Side view of the street"></canvas>
   <div id="bars" aria-hidden="true"></div>
 
   <div id="bossbar" hidden><span id="bossname">The Doorkeeper</span><div class="track"><i id="bosshp"></i></div><div class="track thin"><i id="bossposture"></i></div></div>
@@ -53,14 +53,9 @@
 
   <section id="map" class="panel wide" role="dialog" aria-label="Map" hidden>
     <h2>Map</h2>
-    <canvas id="mapart" width="330" height="120" role="img" aria-label="Tram line with the Old Medina open and three districts closed"></canvas>
+    <canvas id="mapart" width="330" height="120" role="img" aria-label="The night line and its seven stops, above a plan of this place"></canvas>
     <div id="rides"></div>
-    <ul id="districts">
-      <li class="open"><b>Old Medina</b><span id="here"></span></li>
-      <li><b>Downtown</b><span>Trams, neon and rain. Not in this build</span></li>
-      <li><b>Finance City</b><span>Glass towers. Not in this build</span></li>
-      <li><b>Atlas road</b><span>Mountain villages. Not in this build</span></li>
-    </ul>
+    <ul id="districts"></ul>
     <button class="back" data-go="back">Back</button>
   </section>
 
@@ -114,13 +109,13 @@
     </nav>
   </section>
 
-  <section id="end" class="panel" role="dialog" aria-label="End of the first chapter" hidden>
-    <h2>The knocking has stopped</h2>
-    <p>This is where the first chapter ends. The other districts are not built yet.</p>
+  <section id="end" class="panel" role="dialog" aria-label="A door is shut" hidden>
+    <h2 id="endhead"></h2>
+    <div id="endtext"></div>
     <p id="stats"></p>
     <nav class="menu">
       <button data-go="resume">Keep exploring</button>
-      <button data-go="outfit">Try the charcoal coat</button>
+      <button data-go="outfit" id="b-coat">Try the charcoal coat</button>
       <button data-go="title">Return to title</button>
     </nav>
   </section>

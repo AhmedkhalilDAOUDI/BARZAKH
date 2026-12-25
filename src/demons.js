@@ -4,19 +4,27 @@ import { zellige } from './world.js';
 
 // Demons with bodies: jointed, heavy, always on their feet. Only their fire flies.
 const OUT = hex('#0a0716'), COOL = hex('#8b9df0'), WARM = hex('#ffc67a');
-const BONE = ramp('#3a2a30 #6e5548 #a88a68 #dcc294 #f6e8c0'), DARK = hex('#120a14');
-const EMBER = hex('#ff7a3c'), HOT = hex('#ffe2a0');
-const ASH = ramp('#1a1a26 #333a42 #56635f #84917c #b9bd98'), CHAR = ramp('#17101a #33202a #573440 #80504c #b07c60'), HIDE = ramp('#1c0f1c #3d1c2a #6a2d35 #96483f #c67652');
-const RAG = ramp('#2a0f1e #571b2c #8a2f35 #b9543f'), INK = ramp('#14142e #23264e #394076 #5c66a0'), SACK = ramp('#2e2026 #57403a #86664c #b39268');
+let BONE = ramp('#3a2a30 #6e5548 #a88a68 #dcc294 #f6e8c0'), DARK = hex('#120a14');
+let EMBER = hex('#ff7a3c'), HOT = hex('#ffe2a0');
+let ASH = ramp('#1a1a26 #333a42 #56635f #84917c #b9bd98');
+let CHAR = ramp('#17101a #33202a #573440 #80504c #b07c60');
+const HIDE = ramp('#1c0f1c #3d1c2a #6a2d35 #96483f #c67652');
+let RAG = ramp('#2a0f1e #571b2c #8a2f35 #b9543f'), INK = ramp('#14142e #23264e #394076 #5c66a0');
+let SACK = ramp('#2e2026 #57403a #86664c #b39268');
+
+let FIRE = ['#fff4cc', '#ffb347', '#b8431f', '#a8501c', '#e2762f'], SKIN = {};
+const OWN = { ash: ASH, rag: RAG, bone: BONE, char: CHAR, ink: INK, sack: SACK, ember: EMBER, fire: FIRE };
+// A place dresses its demons: same bodies and moves, its own hide, horns, cloth and fire.
+const wear = (k = {}) => { SKIN = k; ({ ash: ASH, rag: RAG, bone: BONE, char: CHAR, ink: INK, sack: SACK, ember: EMBER, fire: FIRE } = { ...OWN, ...k }); };
 
 // A horn: a bezier that thins to a point, ringed with ridges.
-const horn = (B, a, b, c, w, dim = 0) => {
+export const horn = (B, a, b, c, w, dim = 0) => {
   for (let i = 0; i <= 46; i++) {
     const t = i / 46, q = 1 - t, x = q * q * a[0] + 2 * q * t * b[0] + t * t * c[0], y = q * q * a[1] + 2 * q * t * b[1] + t * t * c[1], r = Math.max(0.6, w * (1 - t * 0.9));
     B.ell(x, y, r, r, (X, Y, u, v) => tone(BONE, 0.58 + t * 0.2 - dim + u * 0.22 - v * 0.26 - (i % 7 < 2 && t < 0.75 ? 0.22 : 0)));
   }
 };
-const claws = (B, x, y, a, l, n = 3, c = BONE[3]) => { for (let i = 0; i < n; i++) { const q = a + (i - (n - 1) / 2) * 0.42; B.line(x, y, x + Math.cos(q) * l, y + Math.sin(q) * l, (X, Y, t) => (t > 0.55 ? c : BONE[1]), 2); } };
+export const claws = (B, x, y, a, l, n = 3, c = BONE[3]) => { for (let i = 0; i < n; i++) { const q = a + (i - (n - 1) / 2) * 0.42; B.line(x, y, x + Math.cos(q) * l, y + Math.sin(q) * l, (X, Y, t) => (t > 0.55 ? c : BONE[1]), 2); } };
 // Goat-jointed leg: thigh, reversed shin, long cannon bone, split hoof.
 const leg = (B, hip, ft, r, w, bias, k = 1) => {
   const hock = [ft[0] - 6 * k, ft[1] - 11 * k], [kn] = ik(hip, hock, 13 * k, 12 * k, -1);
@@ -61,13 +69,15 @@ const ghoul = (p) => {
   B.line(c[0] - 6, c[1] - 1, h[0] + 6, h[1] - 3, (x, y, t, k) => RAG[k ? 1 : 2], 4);
   for (let i = -9; i < 9; i++) { const l = 8 + hash(i, 4) * 15 + (i % 5 === 0 ? 5 : 0); for (let j = -3; j < l; j++) if (noise(i * 0.4, j * 0.22, 3) > 0.24 || j < 3) B.set(h[0] + i - (j / l) * p.q, h[1] + j, tone(RAG, 0.4 + i * 0.035 + Math.sin(i * 1.3) * 0.18 - j * 0.012)); }
   const hx = c[0] + p.d[0] - 1, hy = c[1] + p.d[1] - 13;
-  horn(B, [hx + 7, hy + 2], [hx - 5, hy - 12], [hx + 8, hy - 21], 2.6, 0.24);
+  if (SKIN.far) SKIN.far(B, hx, hy, p); else horn(B, [hx + 7, hy + 2], [hx - 5, hy - 12], [hx + 8, hy - 21], 2.6, 0.24);
   limb(B, [c[0] - 1, c[1] + 2], [hx + 5, hy + 9], 9, 7, ASH, -0.1);
   headSide(B, F, hx, hy, ASH, p.j); B.poly([[hx + 1, hy + 4], [hx - 8, hy], [hx - 1, hy + 9]], ASH[2]);
-  horn(B, [hx + 4, hy + 2], [hx - 12, hy - 10], [hx - 1, hy - 24], 3.3);
+  if (SKIN.near) SKIN.near(B, hx, hy, p); else horn(B, [hx + 4, hy + 2], [hx - 12, hy - 10], [hx - 1, hy - 24], 3.3);
+  SKIN.back?.(B, F, { c, h, hx, hy }, p);
   limb(B, [c[0] - 4, c[1] + 5], eN, 9, 6, ASH, 0.06); limb(B, eN, n, 6, 5, ASH, 0.1); B.ell(c[0] - 4, c[1] + 4, 5, 5, (x, y, u, v) => tone(ASH, 0.6 + u * 0.2 - v * 0.3));
   B.line(lerp(eN[0], n[0], 0.4), lerp(eN[1], n[1], 0.4), lerp(eN[0], n[0], 0.7), lerp(eN[1], n[1], 0.7), SACK[3], 5); claws(B, n[0], n[1], p.a, 13, 4);
-  if (p.sm) smear(F, c[0], c[1] + 8, 54, p.sm, ['#fff0c8', '#e8703c', '#5e1f35']);
+  SKIN.front?.(B, F, { c, h, hx, hy, n, r }, p);
+  if (p.sm) smear(F, c[0], c[1] + 8, 54, p.sm, SKIN.smear || ['#fff0c8', '#e8703c', '#5e1f35']);
   return { body: B.finish(OUT, COOL, WARM, 0.45), fx: F };
 };
 const GHOUL = {
@@ -105,7 +115,8 @@ const caller = (p) => {
   // hood rag and near arm
   B.poly([[hx - 5, hy + 1], [hx - 2, hy + 9], [c[0] + 4, c[1] + 4], [c[0] - 9, c[1] + 7], [c[0] - 9 - p.q, c[1] + 15]], (x, y) => tone(RAG, 0.35 + ((x + y) % 5 === 0 ? 0.3 : 0.12)));
   limb(B, [c[0] - 4, c[1] + 4], eN, 8, 9, INK, 0.12); limb(B, eN, n, 4, 4, CHAR, 0.15); claws(B, n[0], n[1], p.a, 9, 4);
-  if (p.fire) { const R = p.fire, fy = Math.min(n[1], r[1]) - R - 1, fx = (n[0] + r[0]) / 2; const col = (x, y, u, v) => { const d = Math.hypot(u, v) + (noise(x * 0.5, y * 0.5, R) - 0.5) * 0.4; return hex(d < 0.35 ? '#fff4cc' : d < 0.7 ? '#ffb347' : '#b8431f'); }; B.ell(fx, fy, R, R * 1.2, col); F.ell(fx, fy, R * 0.8, R, hex('#a8501c')); for (let i = 0; i < 3; i++) B.line(fx - 3 + i * 3, fy - R, fx - 4 + i * 3 + p.fk, fy - R - 4 - ((i + p.fk + 3) % 3) * 2, hex('#e2762f'), 2); }
+  SKIN.robe?.(B, F, { c, h, hx, hy }, p);
+  if (p.fire) { const R = p.fire, fy = Math.min(n[1], r[1]) - R - 1, fx = (n[0] + r[0]) / 2; const col = (x, y, u, v) => { const d = Math.hypot(u, v) + (noise(x * 0.5, y * 0.5, R) - 0.5) * 0.4; return hex(FIRE[d < 0.35 ? 0 : d < 0.7 ? 1 : 2]); }; B.ell(fx, fy, R, R * 1.2, col); F.ell(fx, fy, R * 0.8, R, hex(FIRE[3])); for (let i = 0; i < 3; i++) B.line(fx - 3 + i * 3, fy - R, fx - 4 + i * 3 + p.fk, fy - R - 4 - ((i + p.fk + 3) % 3) * 2, hex(FIRE[4]), 2); }
   return { body: B.finish(OUT, COOL, WARM, 0.45), fx: F };
 };
 const K = (o) => S({ h: [-1, -30], c: [2, -52], f: [6, 0], b: [-6, 0], n: [11, -31], r: [13, -34], a: 1.2, fk: 0, fire: 0, ...o });
@@ -191,15 +202,15 @@ export const drawArms = (hands, bx, G, dy) => {
   }
   return B.finish(OUT, COOL, WARM, 0.4);
 };
-const wave = (fr) => {
+export const fireWave = (fr, cols = ['#fff0c8', '#ff7a45', '#7a1f38']) => {
   const F = new Buf(52, 38);
-  for (let y = 0; y < 38; y++) for (let x = 0; x < 52; x++) { const h = (x < 40 ? (x / 40) ** 1.6 : 1 - ((x - 40) / 12) ** 2) * 30 + noise(x * 0.3 + fr * 2, 1, 4) * 5 - 2, v = (37 - y) / (h + 1); if (v < 1 && noise(x * 0.2 - fr, y * 0.2 + fr * 3, 6) > v * 0.45) F.set(x, y, hex(v < 0.4 && x > 26 ? '#fff0c8' : v < 0.72 ? '#ff7a45' : '#7a1f38')); }
+  for (let y = 0; y < 38; y++) for (let x = 0; x < 52; x++) { const h = (x < 40 ? (x / 40) ** 1.6 : 1 - ((x - 40) / 12) ** 2) * 30 + noise(x * 0.3 + fr * 2, 1, 4) * 5 - 2, v = (37 - y) / (h + 1); if (v < 1 && noise(x * 0.2 - fr, y * 0.2 + fr * 3, 6) > v * 0.45) F.set(x, y, hex(cols[v < 0.4 && x > 26 ? 0 : v < 0.72 ? 1 : 2])); }
   return F.canvas();
 };
 
 const cv = (f) => ({ img: f.body.canvas(), fx: f.fx.canvas() }), set = (A, f) => Object.fromEntries(Object.keys(A).map((k) => [k, A[k].map((p) => cv(f(p)))]));
-export const bakeDemons = () => ({
-  ghoul: set(GHOUL, ghoul), caller: set(CALLER, caller),
+export const bakeFoes = (skin) => { wear(skin); const a = { ghoul: set(GHOUL, ghoul), caller: set(CALLER, caller) }; wear(); return a; };
+export const bakeKeeper = () => ({
   keeper: { calm: [0, 1, 2, 3].map((i) => cv(keeper(i, { rage: 0 }))), roar: [cv(keeper(0, { rage: 0, jaw: 9 }))], rage: [0, 1, 2, 3].map((i) => cv(keeper(i, { rage: 1, jaw: 3 }))), howl: [cv(keeper(0, { rage: 1, jaw: 11 }))], daze: [0, 1].map((i) => cv(keeper(0, { rage: 0, open: 1, y: 17 + i, hd: 7, jaw: 5 }))) },
-  hand: Object.fromEntries(['palm', 'fist', 'blade'].map((k) => [k, [0, 1, 2].map((h) => cv(hand(k, h)))])), wave: [0, 1, 2].map(wave),
+  hand: Object.fromEntries(['palm', 'fist', 'blade'].map((k) => [k, [0, 1, 2].map((h) => cv(hand(k, h)))])), wave: [0, 1, 2].map((i) => fireWave(i)),
 });

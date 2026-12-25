@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim, step, freshSave, FPB, MAX_HP, spawn, SHOCK_COST } from '../src/sim.js';
 import { G, ARENA, VEILS } from '../src/level.js';
+import { MAPS } from '../src/maps.js';
 
 const NONE = { x: 0 };
 const rig = (o = {}) => {
@@ -71,7 +72,7 @@ const fight = (s) => s.run(60 * 240, () => {
 test('the boss is beatable by reading its telegraphs, and turns at half strength', () => {
   const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); assert.ok(s.locked); fight(s); const end = s.log.lastIndexOf('bossdead');
 
-  assert.ok(s.save.bossDead, `boss hp ${s.boss?.hp}, player ${s.p.hp}`); assert.ok(s.log.includes('turn') && s.log.includes('daze')); assert.equal(s.locked, false);
+  assert.ok(s.save.beaten.includes('casa'), `boss hp ${s.boss?.hp}, player ${s.p.hp}`); assert.ok(s.log.includes('turn') && s.log.includes('daze')); assert.equal(s.locked, false);
   console.log('boss cleared in', s.log.slice(0, end).filter((e) => e === 'bosstell').length, 'attacks, within', Math.round(s.tick / 60), 's budget;', s.p.hp, 'hp;', s.log.filter((e) => e === 'parry').length, 'parries');
 });
 test('an idle player loses to the boss', () => { const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); s.run(60 * 60); assert.ok(s.log.includes('down')); });
@@ -88,3 +89,42 @@ test('the boss keeps both hands within reach of its shoulders', () => {
 test('the tea court is out of the callers\' reach', () => {
   for (const x of [1062, 1130, 1216]) { const s = createSim({ ...freshSave(), broken: ['gate'] }); s.p.x = x; const seen = []; for (let i = 0; i < 600; i++) { step(s, NONE, i / FPB); seen.push(...s.ev.splice(0).map((e) => e.t)); } assert.ok(!seen.includes('kindle') && !seen.includes('wind'), `at ${x}`); }
 });
+
+// ---- every place ----
+const SIX = MAPS.filter((m) => m.id !== 'casa'), at = (m, i = 0) => ({ save: { lamp: m.lamps[i].id, lit: [m.lamps[i].id], beaten: ['casa'], picks: ['resonance'] } });
+// Reads only what the screen shows: closing rings, diamonds, waves and marked lanes.
+const legend = (s) => s.run(60 * 240, () => {
+  const B = s.boss, p = s.p, i = { x: 0 }; if (!B) return NONE;
+  if (B.waves.some((w) => (p.x - w.x) * w.dir > -8 && Math.abs(w.x - p.x) < 58)) return { x: 0, jump: true, jumpP: p.ground };
+  if (!p.ground) i.jump = true;
+  const ring = B.blows.find((b) => b.kind === 0 && s.beat > b.due - 0.13 && s.beat < b.due), shot = s.shots.some((q) => q.own === 'foe' && Math.hypot(q.x - p.x, q.y - p.y + 26) < 34);
+  if (ring || shot) return { x: 0, parryP: p.st !== 'parry' };
+  const mark = B.blows.find((b) => b.kind === 1 && B.st === 'burst' && Math.abs(b.x - p.x) < 60) || B.cols.filter((c) => !c.hit && c.due === Math.min(...B.cols.filter((q) => !q.hit).map((q) => q.due))).find((c) => Math.abs(c.x - p.x) < 30);
+  if (mark) return { x: p.x < mark.x !== (p.x < ARENA.x0 + 40 || p.x > ARENA.x1 - 40) ? -1 : 1 };
+  if (B.cols.some((c) => !c.hit) || B.hide > 0.4 || B.blows.some((b) => b.due - s.beat < 0.5)) return i;
+  const d = B.x - p.x; if (Math.abs(d) > 66) i.x = Math.sign(d); else if (s.tick % 11 === 0) { i.atkP = 1; if (Math.sign(d) !== p.face) i.x = Math.sign(d); }
+  return i;
+});
+test('ids are unique across the whole game', () => {
+  const ids = MAPS.flatMap((m) => [...m.lamps, ...m.veils, ...m.picks, ...m.folk].map((q) => q.id)); assert.equal(new Set(ids).size, ids.length);
+});
+for (const m of SIX) {
+  test(`${m.id}: ground plan holds together`, () => {
+    const tops = [{ x: 0, y: G, w: m.w }, ...m.solids.slice(3), ...m.ledges], solid = (x, y) => m.solids.some((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
+    // each platform has a neighbour a full jump can cross from
+    for (const l of [...m.solids.slice(3), ...m.ledges]) assert.ok(tops.some((q) => q !== l && q.y > l.y && q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62), `out of reach: ${JSON.stringify(l)}`);
+    for (const q of [...m.lamps, ...m.folk]) assert.ok(!solid(q.x, G - 10), `${q.id} is inside a wall`);
+    for (const q of [...m.picks, ...m.foes]) assert.ok(tops.some((r) => r.y === (q.y || G) && q.x > r.x && q.x < r.x + r.w), `nothing under ${q.id || q.k} at ${q.x}`);
+    assert.equal(m.arena.x1, m.w - 20); assert.ok(m.arena.x0 > m.lamps[1].x + 40);
+  });
+  test(`${m.id}: people stand out of reach of the demons`, () => {
+    for (const q of [...m.folk, ...m.lamps]) { const s = createSim({ ...freshSave(), ...at(m).save, broken: m.veils.map((v) => v.id) }); s.p.x = q.x; const seen = []; for (let i = 0; i < 300; i++) { step(s, NONE, i / FPB); seen.push(...s.ev.splice(0).map((e) => e.t)); } assert.ok(!seen.includes('kindle') && !seen.includes('wind') && !seen.includes('rouse'), `${q.id || 'lamp'} at ${q.x}`); }
+  });
+  test(`${m.id}: the boss can be read and beaten, and beats someone who does nothing`, () => {
+    const go = (f) => { const s = rig(at(m, 1)); s.p.x = m.arena.x0 + 50; s.p.inv = 0; s.run(20, { x: 1 }); assert.ok(s.locked); f(s); return s; };
+    const s = go(legend), end = s.log.lastIndexOf('bossdead'); assert.ok(s.save.beaten.includes(m.id), `boss hp ${s.boss?.hp}, falls ${s.save.falls}`);
+    for (const k of ['turn', 'daze', 'parry']) assert.ok(s.log.includes(k), k);
+    const all = new Set([...m.boss.moves[1], ...m.boss.moves[2]].map((q) => q[0])), used = new Set(); const w = go((q) => { q.run(60 * 60, () => { if (q.boss) used.add(q.boss.st); return NONE; }); }); assert.ok(w.log.includes('down'));
+    console.log(m.id, 'cleared with', s.p.hp, 'hp,', s.save.falls, 'falls,', s.log.slice(0, end).filter((e) => e === 'parry').length, 'parries,', s.log.slice(0, end).filter((e) => e === 'bosstell').length, 'attacks; moves', [...all].join(' '));
+  });
+}

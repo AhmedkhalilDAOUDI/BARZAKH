@@ -1,9 +1,11 @@
-import { paintLevel, paintBackdrops, glowSprite } from './world.js';
+import { glowSprite } from './world.js';
+import { LANDS } from './lands/index.js';
+import { bakeTitan } from './titans.js';
 import { bakeHero, HOX, HOY } from './hero.js';
-import { bakeDemons, drawArms, SOX, SOY, BOX, BOY, GOX, GOY, AOX, AOY } from './demons.js';
+import { bakeFoes, bakeKeeper, drawArms, SOX, SOY, BOX, BOY, GOX, GOY, AOX, AOY } from './demons.js';
 import { bakeFolk, POX, POY } from './folk.js';
-import { bakeProps } from './props.js';
-import { G, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
+import { bakeProps, bolt } from './props.js';
+import { G, MAP, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
 import { MOVES, MAX_HP, SHOCK_COST } from './sim.js';
 import { clamp, hash } from './pix.js';
 
@@ -13,7 +15,15 @@ export function createRenderer(canvas, cfg) {
   const out = canvas.getContext('2d', { alpha: false });
   let W = 480, H = 270, lc, lg, bot = 0.76;
   const heroes = {}, hero = (k) => (heroes[k] ||= bakeHero(k));
-  const art = { level: paintLevel(), bg: paintBackdrops(), foes: bakeDemons(), folk: bakeFolk(), props: bakeProps() };
+  const art = { props: bakeProps() };
+  // Only the place being walked is held in memory.
+  const load = () => {
+    if (art.id === MAP.id) return; const land = LANDS[MAP.id], skin = land.skin || {};
+    Object.assign(art, { id: null, level: null, bg: null, foes: null, folk: null, titan: null });
+    Object.assign(art, { level: land.level(), bg: land.back(), foes: bakeFoes(skin), folk: bakeFolk(FOLK.map((q) => q.id)), bolt: bolt(skin.bolt || ['#fff6d8', '#ffb347', '#a8402a']), id: MAP.id });
+    if (MAP.boss.k === 'keeper') Object.assign(art.foes, bakeKeeper()); else art.titan = bakeTitan(MAP.boss.k);
+  };
+  load();
   const warm = glowSprite(128, [206, 128, 42]), cold = glowSprite(128, [92, 128, 150]), jade = glowSprite(128, [50, 150, 140]), rose = glowSprite(128, [180, 50, 62]);
   const cam = { x: 0, y: 130, sh: 0, set: false }, parts = [], bursts = [], waves = [], ghosts = [];
   let armC, runD = 0, flash = 0, flashC = '#fff', T = 0, near = 0.94;
@@ -56,6 +66,30 @@ export function createRenderer(canvas, cfg) {
     }
   }
 
+  // what the air carries, place by place
+  const fall = (n, f) => { if (T % n === 0) part({ glow: 1, ...f() }); }, R = Math.random;
+  const WEATHER = {
+    snow: (x, y) => { fall(2, () => ({ x: x + R() * (W + 80) - 20, y: y - 4, vx: -0.35 - R() * 0.5, vy: 0.7 + R() * 0.7, life: 260, c: R() > 0.4 ? '#8f8bb4' : '#d6cfe6', z: R() > 0.75 ? 2 : 1 })); },
+    sand: (x, y) => { fall(1, () => ({ x: x + W + 6, y: y + R() * H, vx: -3.2 - R() * 3, vy: (R() - 0.4) * 0.5, life: 160, c: R() > 0.5 ? '#7a3f22' : '#a8632e' })); },
+    spray: (x, y) => { fall(1, () => ({ x: x + R() * (W + 160), y: y - 4, vx: -2.2, vy: 6 + R() * 2, life: 60, c: R() > 0.5 ? '#3d5f66' : '#557f84' })); },
+    motes: (x, y) => { fall(5, () => ({ x: x + R() * W, y: y + H * (0.3 + R() * 0.6), vx: (R() - 0.5) * 0.3, vy: -0.25 - R() * 0.3, life: 170, c: ['#8a5a1c', '#a8762c', '#6e3a1a'][Math.floor(R() * 3)] })); },
+    drops: (x, y) => { fall(7, () => ({ x: x + R() * W, y: y + H * (0.2 + R() * 0.6), vx: 0.1, vy: 0.12, life: 170, c: R() > 0.5 ? '#46709a' : '#7fa6c4' })); },
+    flies: (x, y) => { fall(8, () => ({ x: x + R() * W, y: y + H * (0.45 + R() * 0.45), vx: (R() - 0.5) * 0.7, vy: (R() - 0.5) * 0.4, life: 120, c: R() > 0.4 ? '#a8b84a' : '#e0dc7a', z: 2 })); },
+  };
+  // One of the six legends. Its art comes as named poses; the fight picks between them.
+  function titan(B, s, both, put, glows, hz) {
+    const A = art.titan, o = B.o, sleep = B.st === 'sleep'; if (sleep) return;
+    const intro = B.st === 'intro' ? clamp(1 - B.t / 100, 0, 1) : 0, gone = Math.max(intro, B.hide, B.st === 'dying' ? (B.t / 210) ** 2 : 0), moving = Math.abs(B.x - (B.px ?? B.x)) > 0.2; B.px = B.x;
+    const cyc = (k, n) => A[k][Math.floor(n) % A[k].length], step = B.walk / (o.pace || 11), live = B.live && B.age < 14;
+    const f = B.st === 'daze' || B.st === 'dying' ? cyc('daze', T / 16) : B.st === 'turn' || B.st === 'shower' || (B.st === 'intro' && B.t > 110) ? cyc('roar', T / 9)
+      : B.st === 'charge' ? (B.run ? cyc('run', B.walk / 16) : A.low[0]) : B.st === 'leap' ? (B.y ? A.up[0] : A.low[0]) : B.st === 'combo' ? (live ? cyc('hit', B.hits) : B.live ? cyc('idle', T / 16) : cyc('wind', B.hits)) : B.st === 'rake' ? (live ? A.hit[0] : A.low[0]) : B.st === 'spit' ? (live ? A.hit[0] : A.wind[0]) : moving ? cyc('walk', step) : cyc('idle', T / 16);
+    const lifted = B.k === 'antaeus' && B.st === 'daze' ? 22 + Math.sin(T * 0.06) * 3 : 0, x = B.x + (B.st === 'turn' || B.st === 'dying' ? Math.sin(T * 1.7) * 2 : 0), y = G - A.oy - B.y - lifted + (o.enter === 'fade' ? 0 : gone * (A.oy + 12)), g = out;
+    g.save(); g.beginPath(); g.rect(0, 0, W, hz + 3); g.clip(); g.globalAlpha = o.enter === 'fade' ? 1 - gone : 1;
+    put(f.img, x, y, B.face < 0, A.ox); if (B.flash) { g.globalCompositeOperation = 'lighter'; put(f.img, x, y, B.face < 0, A.ox); }
+    g.restore(); if (gone < 0.6) glows.push([f.fx, x, y, B.face < 0, A.ox]);
+    for (const w of B.waves) glows.push([A.wave[(T >> 2) % 3], w.x, G - 37, w.dir < 0, 32]);
+    if (B.st === 'burst' && B.hide > 0.4 && T % 2) dust(B.tx, G, 2);
+  }
   const heroFrame = (s) => {
     const p = s.p, A = hero(s.save.outfit), t = p.t, m = MOVES[p.st];
     const pick = (k, i) => A[k][clamp(i, 0, A[k].length - 1)];
@@ -109,15 +143,16 @@ export function createRenderer(canvas, cfg) {
 
     // fixtures
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
-    both(props.seller[(T >> 5) & 1], NPC.x, G - 54, false, 37);
+    if (NPC) both(props.seller[(T >> 5) & 1], NPC, G - 54, false, 37);
     // the musician keeps the same beat everything else does
     FOLK.forEach((q) => { const A = art.folk[q.id]; both(A[q.id === 'maalem' ? (beatF < 0.18 || (beatF > 0.33 && beatF < 0.5) || (beatF > 0.66 && beatF < 0.82) ? 1 : 0) : (T >> 5) % A.length], q.x, G - POY, q.x > p.x, POX); });
-    [[762, 352, 0], [1520, 302, 1], [2110, 400, 1], [1962, 214, 0]].forEach(([x, y, c], i) => put(props.cat[c][(T + i * 70) % 260 < 200 ? 0 : 1].img, x, y - 17, i % 2 === 1, 12));
-    for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const im = q.id === 'burgundy' ? props.chest : props.ring; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
+    MAP.cats.forEach(([x, y, c], i) => put(props.cat[c][(T + i * 70) % 260 < 200 ? 0 : 1].img, x, y - 17, i % 2 === 1, 12));
+    for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const im = props[{ burgundy: 'chest', resonance: 'ring' }[q.id] || 'charm']; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
 
     // boss
     const B = s.boss;
-    if (B) {
+    if (B && art.titan) titan(B, s, both, put, glows, hz);
+    else if (B) {
       const sleep = B.st === 'sleep', rise = sleep ? 1 : B.st === 'intro' ? clamp(1 - B.t / 110, 0, 1) : 0, dy = B.st === 'dying' ? (B.t / 210) ** 2 * 120 : 0;
       const up = B.st === 'intro' ? B.t > 110 : (B.st === 'turn' && B.t > 20) || B.st === 'rain', K = F.keeper, leg = (B.walk / 11 | 0) % 4;
       const set = B.st === 'daze' || B.st === 'dying' ? K.daze[(T >> 4) & 1] : B.phase === 2 && !(B.st === 'turn' && B.t < 50) ? (up ? K.howl[0] : K.rage[leg]) : up ? K.roar[0] : K.calm[leg];
@@ -151,20 +186,21 @@ export function createRenderer(canvas, cfg) {
       const blink = p.inv > 0 && p.st !== 'parry' && p.st !== 'shock' && p.st !== 'hurt' && p.st !== 'down' && s.p.hp < MAX_HP && !B?.dying && (T >> 2) % 2 && p.inv < 72;
       g.globalAlpha = p.st === 'down' ? clamp(1 - (p.t - 60) / 60, 0, 1) : blink ? 0.45 : 1; both(hf, p.x, p.y - HOY, flip, HOX); g.globalAlpha = 1;
     }
-    for (const q of s.shots) put(props.bolt, q.x, q.y - 7, false, 7);
+    for (const q of s.shots) put(art.bolt, q.x, q.y - 7, false, 7);
 
     // light: indigo night multiplied over the frame, then pools of lamp glow
-    lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1; const dim = B && B.phase === 2 ? 1 : 0; lg.fillStyle = dim ? 'rgb(118,96,150)' : 'rgb(122,120,172)'; lg.fillRect(0, 0, W, H); lg.globalCompositeOperation = 'lighter';
+    lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1; lg.fillStyle = `rgb(${B && B.phase === 2 ? MAP.rage : MAP.tint})`; lg.fillRect(0, 0, W, H); lg.globalCompositeOperation = 'lighter';
     const light = (im, x, y, r, a) => { x -= cx; y -= cy; if (x < -r || x > W + r || y < -r || y > H + r) return; lg.globalAlpha = clamp(a, 0, 1); lg.drawImage(im, Math.round(x - r), Math.round(y - r), r * 2, r * 2); };
     for (const l of level.lights) light(l.cold ? cold : warm, l.x, l.y, l.r, l.k * (l.beat ? 0.86 + (calm ? 0.07 : pulse * 0.14) + hash((T / 5) | 0, l.x | 0) * 0.05 : 1));
     LAMPS.forEach((l) => s.save.lit.includes(l.id) && light(warm, l.x, G - 64, 118, 0.9 + (calm ? 0 : pulse * 0.1)));
-    light(warm, NPC.x + 18, G - 8, 50, 0.6); for (const q of FOLK) light(warm, q.x, G - 34, 46, 0.4);
+    if (NPC) light(warm, NPC + 18, G - 8, 50, 0.6); for (const q of FOLK) light(warm, q.x, G - 34, 46, 0.4);
     if (!o.hideHero) { const tipx = p.x + hf.tip[0] * p.face, tipy = p.y + hf.tip[1]; light(warm, tipx, tipy, p.st === 'charge' ? 70 + p.t : 62, 0.55 + (calm ? 0 : pulse * 0.12) + p.en / 400); light(cold, p.x, p.y - 28, 58, 0.34); }
     for (const q of s.shots) light(warm, q.x, q.y, 40, 0.9);
     for (const v of VEILS) if (!s.save.broken.includes(v.id)) light(jade, v.x + 5, v.y + 34, 80, 0.8);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) light(warm, q.x, q.y - 30, 56, 0.9);
     for (const f of s.foes) if (f.st !== 'heap') light(f.k === 'caller' ? warm : cold, f.x, f.y - (f.k === 'caller' && f.st === 'wind' ? 84 : 36), f.st === 'wind' ? 58 : 44, 0.7), f.k === 'caller' && light(warm, f.x, f.y - 34, 56, 0.6);
-    if (B && B.st !== 'sleep') { if (B.wave.live) light(rose, B.wave.x, G - 14, 70, 1); light(B.phase === 2 ? rose : warm, B.x, G - 92, 128, B.st === 'intro' ? clamp(B.t / 190, 0, 1) : 0.85); for (const h of B.hands) if (h.hot) light(h.hot === 2 ? rose : warm, h.x, h.y, 60, 0.8); }
+    if (B && art.titan && B.st !== 'sleep') { const k = 1 - B.hide; light(art.titan.cold ? jade : warm, B.x, G - 70 - B.y, 120, 0.8 * k * (B.st === 'intro' ? clamp(B.t / 190, 0, 1) : 1)); for (const w of B.waves) light(art.titan.cold ? jade : rose, w.x, G - 14, 60, 1); }
+    else if (B && B.st !== 'sleep') { if (B.wave.live) light(rose, B.wave.x, G - 14, 70, 1); light(B.phase === 2 ? rose : warm, B.x, G - 92, 128, B.st === 'intro' ? clamp(B.t / 190, 0, 1) : 0.85); for (const h of B.hands) if (h.hot) light(h.hot === 2 ? rose : warm, h.x, h.y, 60, 0.8); }
     for (const w of waves) light(w.cold ? jade : warm, w.x, w.y, Math.min(w.r * 1.7 + 12, 190), 0.8 * (1 - w.r / w.max));
     g.globalCompositeOperation = 'multiply'; g.drawImage(lc, 0, 0); g.globalCompositeOperation = 'lighter';
 
@@ -173,9 +209,10 @@ export function createRenderer(canvas, cfg) {
     for (const [f, x, y, fl, ox] of glows) if (f) put(f, x, y, fl, ox);
     for (const v of VEILS) if (!s.save.broken.includes(v.id)) put(props.veil[(T >> 3) % 6], v.x + 5, v.y - 6, false, 20);
     if (p.st === 'guard') put(props.barrier[(T >> 2) % 3], p.x, p.y - 66, false, 40);
-    for (const q of s.shots) { put(props.bolt, q.x, q.y - 7, false, 7); if (T % 2) part({ x: q.x, y: q.y, vx: -q.vx * 0.2, vy: -q.vy * 0.2, life: 14, c: q.own === 'p' ? '#ffd27a' : '#e2762f', glow: 1, z: 2 }); }
+    for (const q of s.shots) { put(art.bolt, q.x, q.y - 7, false, 7); if (T % 2) part({ x: q.x, y: q.y, vx: -q.vx * 0.2, vy: -q.vy * 0.2, life: 14, c: q.own === 'p' ? '#ffd27a' : '#e2762f', glow: 1, z: 2 }); }
     // drifting embers and dust keep the air alive
-    if (T % 9 === 0) part({ x: cx + Math.random() * W, y: cy + H * (0.3 + Math.random() * 0.6), vx: 0.12 + Math.random() * 0.2, vy: -0.08 - Math.random() * 0.15, life: 150, c: Math.random() > 0.5 ? '#6a5a4a' : '#4a5078', glow: 1 });
+    if (WEATHER[MAP.weather]) WEATHER[MAP.weather](cx, cy);
+    else if (T % 9 === 0) part({ x: cx + Math.random() * W, y: cy + H * (0.3 + Math.random() * 0.6), vx: 0.12 + Math.random() * 0.2, vy: -0.08 - Math.random() * 0.15, life: 150, c: Math.random() > 0.5 ? '#6a5a4a' : '#4a5078', glow: 1 });
     if (p.st === 'charge' && T % 2) { const a = Math.random() * 6.28, r = 30 + Math.random() * 24; part({ x: p.x + p.face * 11 + Math.cos(a) * r, y: p.y - 68 + Math.sin(a) * r, vx: -Math.cos(a) * r / 16, vy: -Math.sin(a) * r / 16, life: 16, c: p.t >= 36 ? '#fff2c8' : '#e59a35', glow: 1, z: p.t >= 36 ? 2 : 1 }); }
     if (T % 7 === 0) for (const w of level.fires) part({ x: w.x + (Math.random() - 0.5) * 2, y: w.y, vy: 0.5, g: 0.06, life: 18, c: '#7cc6cc', glow: 1 });
     if (B?.st === 'dying' && T % 2) spray(2, B.x + (Math.random() - 0.5) * 80, G - Math.random() * 120, SPIRIT, { v: 1, g: -0.05, glow: 1, l: 50 });
@@ -194,13 +231,14 @@ export function createRenderer(canvas, cfg) {
     const tele = (x, y, due, kind) => { const u = due - s.beat; if (!(u >= -0.12 && u <= 1.6)) return; const r = clamp(Math.round(4 + u * 22), 3, 34), im = props.rings[kind][r - 3]; g.drawImage(im, Math.round(x - cx - im.width / 2), Math.round(y - cy - im.height / 2)); if (u < 0.35) { const c = props.rings[kind][1]; g.drawImage(c, Math.round(x - cx - c.width / 2), Math.round(y - cy - c.height / 2)); } };
     for (const f of s.foes) if (f.st === 'wind') tele(f.x + f.face * 14, f.y - 36, f.due, 0);
     if (B) {
+      for (const b of B.blows) tele(b.x, b.y, b.due, b.kind);
       if (B.st === 'slam') B.hands.forEach((h) => h.due && h.hot === 1 && tele(h.lx ?? h.x, G - 26, h.due, 0));
       if (B.st === 'knock') tele(B.hands[0].x, B.hands[0].y, B.hands[0].due, 0);
       if (B.st === 'sweep' && !B.wave.live) { tele(B.x + B.dir * 40, G - 15, B.due, 1); const n = Math.floor((s.beat - B.from) * 9); g.fillStyle = '#7a2434'; for (let i = 0; i < 30; i++) if ((i - n) % 5 === 0) for (let q = 0; q < 5; q++) { const X = B.x + B.dir * (62 + i * 13 + (q > 2 ? 4 - q : q) * 2); g.fillRect(Math.round(X - cx), hz - 12 + q * 2, 2, 2); } }
       for (const c of B.cols) if (!c.hit) { const u = c.due - s.beat; if (u > 1.5) continue; const x = Math.round(c.x - cx); g.fillStyle = u < 0.5 ? '#ff5a5f' : '#7a2434'; g.fillRect(x - 17, hz - 2, 34, 2); g.fillRect(x - 17, hz - 6, 2, 4); g.fillRect(x + 15, hz - 6, 2, 4); for (let q = 0; q < 5; q++) g.fillRect(x - q, hz - 14 + q, q * 2 + 1, 1); }
     }
     g.globalCompositeOperation = 'source-over';
-    if (B) for (const c of B.cols) { const u = c.due - s.beat; if (!c.hit && u < 0.5) { const y = hz - 16 - u * 460; g.drawImage(props.slab, Math.round(c.x - cx - 17), Math.round(y - 22)); } }
+    if (B) for (const c of B.cols) { const u = c.due - s.beat; if (!c.hit && u < 0.5) { const y = hz - 16 - u * 460; g.drawImage(art.titan?.drop || props.slab, Math.round(c.x - cx - 17), Math.round(y - 22)); } }
 
     // near silhouettes
     if (!s.locked && !o.look && H <= 330) { const w = bg.near.width, x = -Math.round((cx * 1.32 + 260) % w), y = Math.round(Math.min(0, H - 330 + Math.max(0, (G - H * bot - cy) * 1.3))); near += ((o.fight ? 0.16 : 0.94) - near) * 0.08; g.globalAlpha = near; for (let q = x; q < W; q += w) g.drawImage(bg.near, q, y); g.globalAlpha = 1; }
@@ -218,5 +256,5 @@ export function createRenderer(canvas, cfg) {
     g.fillStyle = '#0d0b1a'; g.fillRect(50, top + 22, 66, 5); g.fillStyle = '#3a2440'; g.fillRect(51, top + 23, 64, 3); g.fillStyle = full ? '#ffd27a' : '#d98632'; g.fillRect(51, top + 23, Math.round((p.en / 100) * 64), 3);
     if (s.save.picks.includes('resonance')) { g.fillStyle = '#fff6d8'; g.fillRect(51 + Math.round((SHOCK_COST / 100) * 64), top + 22, 1, 5); }
   }
-  return { draw, layout, onEvent, hero, art, cam, get size() { return [W, H]; }, clear() { parts.length = bursts.length = waves.length = ghosts.length = 0; } };
+  return { draw, load, layout, onEvent, hero, art, cam, get size() { return [W, H]; }, clear() { parts.length = bursts.length = waves.length = ghosts.length = 0; } };
 }

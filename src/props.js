@@ -52,18 +52,20 @@ const ringSprite = (r, kind) => {
 };
 const khatim = (r, fill) => { const b = new Buf(r * 2 + 3, r * 2 + 3), c = r + 1; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const u = Math.abs(x - c), v = Math.abs(y - c), d = Math.min(Math.max(u, v) * 1.36, (u + v) * 0.98); if (d <= r) b.set(x, y, d > r - 1.4 ? C.brass[2] : fill(x, y, d / r)); } return b; };
 
+export const bolt = ([a, b, c]) => { const q = new Buf(15, 15); q.ell(7.5, 7.5, 6, 6, (x, y, u, v) => { const d = Math.hypot(u, v); return hex(d < 0.4 ? a : d < 0.72 ? b : c); }); return q.canvas(); };
 export function bakeProps() {
   const flame = (on) => { const b = new Buf(9, 13); b.map(on ? ['....w....', '...wW....', '...wWw...', '..wWWww..', '..wWWWw..', '.owWWWwo.', '.oowWwoo.', '..ooooo..', '.bbbbbbb.', '..bBBBb..', '...bbb...'] : ['.........', '.........', '.........', '.........', '.........', '.........', '.........', '..ddddd..', '.bbbbbbb.', '..bbbbb..', '...bbb...'], 0, 1, { w: hex('#ffc25a'), W: hex('#fff3c4'), o: hex('#e2762f'), b: on ? C.brass[1] : C.iron[2], B: C.brass[3], d: C.iron[1] }); return b.finish(OUT).canvas(); };
   const mote = new Buf(9, 9); mote.map(['....a....', '....b....', '..a.b.a..', '...bwb...', 'abbwwwbba', '...bwb...', '..a.b.a..', '....b....', '....a....'], 0, 0, { a: hex('#8a4f1e'), b: hex('#e59a35'), w: hex('#fff2c8') });
-  const bolt = new Buf(15, 15); bolt.ell(7.5, 7.5, 6, 6, (x, y, u, v) => { const d = Math.hypot(u, v); return hex(d < 0.4 ? '#fff6d8' : d < 0.72 ? '#ffb347' : '#a8402a'); });
   const chest = new Buf(24, 34); // folded gandoura on a carved stand
   chest.rect(4, 22, 16, 12, (x, y) => tone(C.wood, y < 24 ? 0.95 : (x + y) % 4 ? 0.55 : 0.2)); chest.rect(5, 15, 14, 7, (x, y) => tone(C.red, 0.75 - (y - 15) * 0.05 - (y % 3 === 0 ? 0.2 : 0))); chest.rect(11, 15, 2, 7, C.brass[3]);
   const ring = new Buf(28, 28); // the tuning ring
   for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) { const d = Math.hypot(x - 13.5, y - 13.5); if (d < 10 && d > 6.2) ring.set(x, y, tone(C.brass, 0.6 + (x - y) * 0.025 + (Math.floor(Math.atan2(y - 13.5, x - 13.5) * 4) % 2 ? 0.12 : 0))); } star(ring, 13.5, 13.5, 6, 0.4, C.brass[3]);
+  const charm = new Buf(24, 26); // a keepsake: something small, wrapped in light
+  star(charm, 11.5, 13, 9, 0.2, C.brass[2]); charm.ell(12, 13.5, 4.5, 4.5, (x, y, u, v) => tone(C.steel, 0.75 + u * 0.2 - v * 0.3)); charm.ell(12, 13.5, 1.8, 1.8, C.red[3]);
   const slab = new Buf(34, 34); slab.poly([[4, 12], [14, 2], [28, 6], [31, 19], [20, 32], [7, 25]], (x, y) => zellige(x, y, 14, 1)); slab.poly([[7, 25], [20, 32], [31, 19], [29, 15], [19, 27], [6, 20]], (x, y) => tone(C.stone, 0.55 - (y - 20) * 0.02));
   const frieze = new Buf(48, 12); frieze.rect(0, 0, 48, 12, (x, y) => (y === 0 || y === 11 ? C.brass[1] : zellige(x, y - 1, 12, 0)));
   const orbs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => khatim(17, (x, y, d) => (y > 35 - k * 3.4 ? hex(d < 0.35 ? '#fff0c0' : (x + y) % 5 ? '#d98632' : '#ffc25a') : hex((x + y) % 5 ? '#17142e' : '#272148'))).canvas());
-  return { lamp: [lamp(0), lamp(1)], seller: [seller(0), seller(1)], cat: ['#2b2530', '#c98a4a'].map((c) => [cat(0, c), cat(1, c)]), barrier: [0, 1, 2].map(barrier), veil: [0, 1, 2, 3, 4, 5].map(veil), rings: [0, 1].map((k) => [...Array(34)].map((_, r) => ringSprite(r + 3, k))), flame: [flame(0), flame(1)], mote: mote.canvas(), bolt: bolt.canvas(), chest: chest.finish(OUT, COOL, WARM, 0.4).canvas(), ring: ring.finish(OUT, 0, WARM, 0.4).canvas(), slab: slab.finish(OUT, COOL, WARM, 0.45).canvas(), frieze: frieze.canvas(), orbs };
+  return { lamp: [lamp(0), lamp(1)], seller: [seller(0), seller(1)], cat: ['#2b2530', '#c98a4a'].map((c) => [cat(0, c), cat(1, c)]), barrier: [0, 1, 2].map(barrier), veil: [0, 1, 2, 3, 4, 5].map(veil), rings: [0, 1].map((k) => [...Array(34)].map((_, r) => ringSprite(r + 3, k))), flame: [flame(0), flame(1)], mote: mote.canvas(), chest: chest.finish(OUT, COOL, WARM, 0.4).canvas(), ring: ring.finish(OUT, 0, WARM, 0.4).canvas(), charm: charm.finish(OUT, 0, WARM, 0.4).canvas(), slab: slab.finish(OUT, COOL, WARM, 0.45).canvas(), frieze: frieze.canvas(), orbs };
 }
 
 // Title: Latin letters cut the way square Kufic is, one even stroke on a grid, coming apart below.

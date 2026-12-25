@@ -273,8 +273,14 @@ const trench = () => {
   for (let p = 0; p < 2; p++) for (let y = G - 74; y < G; y++) for (let i = 0; i < 34; i++) { const x = 2606 + p * 36 + i; B.set(x, y, i < 2 || i > 31 ? C.steel[2] : tone(C.teal, 0.42 + (i % 6 < 1 ? -0.16 : 0) + noise(x * 0.1, y * 0.05) * 0.25)); if (y > G - 62 && y < G - 52) B.set(x, y, (i + y) % 12 < 6 ? C.ochre[4] : C.iron[1]); }
 };
 
-export function paintLevel() {
-  B = new Buf(WORLD_W, WORLD_H); lights.length = glow.length = fires.length = 0;
+// Paints one place: `fn` gets the buffer, and the brushes below draw into the same one.
+export function paint(fn) {
+  B = new Buf(WORLD_W, WORLD_H); lights.length = glow.length = fires.length = 0; fn(B);
+  const img = B.canvas(), F = new Buf(WORLD_W, WORLD_H); for (const [x, y, c] of glow) F.set(x, y, hex(c));
+  B = null; return { img, fx: F.canvas(), lights: lights.slice(), fires: fires.slice() };
+}
+export const kit = { wall, building, cornice, parapet, archAt, door, shutter, grille, lantern, rug, pot, sack, crate, mashrabiya, cable, laundry, lights, glow, fires };
+export const paintLevel = () => paint(() => {
   // facades, west to east
   building(0, 176, 196, C.rose, { dado: 44, dc: C.red });
   building(176, 254, 224, C.plaster, { dado: 38, flat: 1 });
@@ -336,12 +342,9 @@ export function paintLevel() {
     } else for (let i = 0; i < l.w; i++) for (let j = 0; j < 4; j++) B.set(l.x + i, l.y + j, tone(C.stone, j ? 0.6 : 0.99));
   }
   ground();
-  const img = B.canvas(), F = new Buf(WORLD_W, WORLD_H);
-  for (const [x, y, c] of glow) F.set(x, y, hex(c));
-  B = null;
-  return { img, fx: F.canvas(), lights: lights.slice(), fires: fires.slice() };
-}
+});
 
+export const lift = (list, [r, g, b]) => { for (const [q, k] of list) for (let i = 0; i < q.d.length; i++) { const c = q.d[i]; if (c) q.d[i] = (0xff000000 | (Math.min(255, ((c >>> 16) & 255) * k * b) << 16) | (Math.min(255, ((c >>> 8) & 255) * k * g) << 8) | Math.min(255, (c & 255) * k * r)) >>> 0; } };
 // ---- backdrops: sky, modern skyline, medina roofs, near shadow layer ----
 export function paintBackdrops() {
   const W = 900, H = 340, sky = new Buf(W, H), far = new Buf(1100, 260), mid = new Buf(1200, 240), near = new Buf(1500, 330);
@@ -393,7 +396,7 @@ export function paintBackdrops() {
   for (const x of [330, 1180]) { near.rect(x, 0, 1, 46, N); near.poly([[x - 6, 48], [x, 40], [x + 7, 48], [x + 5, 62], [x, 68], [x - 5, 62]], N); near.rect(x - 2, 50, 5, 9, hex('#6b3a1c')); }
   for (const x of [480, 1330]) for (let f = 0; f < 9; f++) { const a = Math.PI * (0.08 + f * 0.105); for (let t = 0; t < 72; t++) { const px = x + Math.cos(a) * t, py = 330 - Math.sin(a) * t * 0.75 + t * t * 0.007; near.rect(px, py, 2, 2 + Math.round(6 * Math.sin((t / 72) * 3.14)), N); } }
   // the whole frame is multiplied by night light later, so lift the backdrops to compensate
-  for (const [b, k] of [[sky, 1.5], [far, 1.3], [mid, 1.4]]) for (let i = 0; i < b.d.length; i++) { const c = b.d[i]; if (c) b.d[i] = (0xff000000 | (Math.min(255, ((c >>> 16) & 255) * k * 0.86) << 16) | (Math.min(255, ((c >>> 8) & 255) * k) << 8) | Math.min(255, (c & 255) * k)) >>> 0; }
+  lift([[sky, 1.5], [far, 1.3], [mid, 1.4]], [1, 1, 0.86]);
   return { sky: sky.canvas(), far: far.canvas(), mid: mid.canvas(), near: near.canvas() };
 }
 

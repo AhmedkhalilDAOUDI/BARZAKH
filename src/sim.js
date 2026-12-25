@@ -1,5 +1,7 @@
 // Game rules at a fixed 60 Hz. No DOM, no audio: `beat` is handed in, events are handed out.
-import { G, WORLD_W, ARENA, SOLIDS, LEDGES, VEILS, LAMPS, PICKUPS, SPAWNS } from './level.js';
+import { G, MAP, WORLD_W, ARENA, SOLIDS, LEDGES, VEILS, LAMPS, PICKUPS, SPAWNS, useMap } from './level.js';
+import { mapOf } from './maps.js';
+import { act, bossY } from './bosses.js';
 
 export const BPM = 90, SPB = 60 / BPM, FPB = 60 * SPB;
 export const MAX_HP = 6, SHOCK_COST = 40, BARRIER_COST = 22;
@@ -13,10 +15,10 @@ export const MOVES = {
   sweep: { dur: 24, at: [0, 3, 6, 9, 13, 19], hit: [6, 10], next: 15, dmg: 1, box: [-22, 62, -22, 2], push: 1.6, heavy: 1, then: 'atk1' },
   air: { dur: 20, at: [0, 4, 8, 13], hit: [4, 10], next: 14, dmg: 1, box: [-12, 58, -78, 12], push: 0, then: 'air' },
 };
-const PW = 7, PH = 46, clampv = (v, a, b) => Math.max(a, Math.min(b, v));
-const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
+export const PW = 7, PH = 46, clampv = (v, a, b) => Math.max(a, Math.min(b, v));
+export const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
 
-export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], bossDead: false, outfit: 'night', outfits: ['night', 'ivory'], met: [], intro: false, time: 0, falls: 0 });
+export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'night', outfits: ['night', 'ivory'], met: [], intro: false, time: 0, falls: 0 });
 
 export function createSim(save, opts = {}) {
   const s = { save, opts: { window: 'standard', assist: false, ...opts }, tick: 0, beat: 0, stop: 0, ev: [], foes: [], shots: [], boss: null, locked: false, over: false };
@@ -25,18 +27,19 @@ export function createSim(save, opts = {}) {
   return s;
 }
 export function spawn(s) {
+  useMap(mapOf(s.save.lamp));
   const l = LAMPS.find((q) => q.id === s.save.lamp) || LAMPS[0], p = s.p;
   Object.assign(p, { x: l.x + 22, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: MAX_HP, en: Math.max(p.en, 40), inv: 60, buf: null, hold: 0, ground: true });
   resetFoes(s); s.locked = false; s.stop = 0;
-  s.boss = s.save.bossDead ? null : makeBoss();
+  s.boss = s.save.beaten.includes(MAP.id) ? null : makeBoss(MAP.boss);
 }
 export function resetFoes(s) {
   s.shots = [];
-  s.foes = SPAWNS.map((q, i) => ({ id: i, k: q.k, twin: q.twin, x: q.x, y: q.y || G, hx: q.x, hy: q.y || G, vx: 0, vy: 0, face: -1, hp: q.k === 'caller' ? 3 : 6, st: q.k === 'caller' ? 'stand' : 'heap', t: 0, flash: 0, due: 0, n: 0, cd: 60 }));
+  s.foes = SPAWNS.map((q, i) => ({ id: i, k: q.k, sp: q.sp || 1, twin: q.twin, x: q.x, y: q.y || G, hx: q.x, hy: q.y || G, vx: 0, vy: 0, face: -1, hp: q.hp || (q.k === 'caller' ? 3 : 6), st: q.k === 'caller' ? 'stand' : 'heap', t: 0, flash: 0, due: 0, n: 0, cd: 60 }));
 }
-const makeBoss = () => ({ x: 2930, st: 'sleep', t: 0, hp: 100, max: 100, phase: 1, posture: 0, face: -1, flash: 0, i: 0, due: 0, hits: 0, cols: [], walk: 0, wave: { x: 0, live: false }, hands: [0, 1].map((n) => ({ n, x: 2930 + (n ? 60 : -60), y: G - 40, kind: 'palm', hot: 0, down: 0, live: false })) });
+const makeBoss = (o) => ({ k: o.k, o, x: o.x, y: 0, vy: 0, hide: 0, blows: [], waves: [], st: 'sleep', t: 0, hp: o.hp, max: o.hp, phase: 1, posture: 0, face: -1, flash: 0, i: 0, due: 0, hits: 0, cols: [], walk: 0, plate: !!o.plate, wave: { x: 0, live: false }, hands: o.k !== 'keeper' ? [] : [0, 1].map((n) => ({ n, x: o.x + (n ? 60 : -60), y: G - 40, kind: 'palm', hot: 0, down: 0, live: false })) });
 
-const emit = (s, t, o = {}) => s.ev.push({ t, ...o });
+export const emit = (s, t, o = {}) => s.ev.push({ t, ...o });
 const solids = (s) => {
   const a = SOLIDS.concat(VEILS.filter((v) => !s.save.broken.includes(v.id)));
   if (s.locked) a.push({ x: ARENA.x0 - 16, y: -400, w: 12, h: 900 });
@@ -170,8 +173,8 @@ function playerHits(s, mv) {
   for (const f of s.foes) if (f.hp > 0 && !p.hitSet.has(f) && overlap(a, foeBox(f))) { p.hitSet.add(f); hurtFoe(s, f, mv.dmg, mv.heavy, p.face); hit = true; }
   for (const q of s.shots) if (q.own === 'foe' && !q.dead && overlap(a, [q.x - 5, q.x + 5, q.y - 5, q.y + 5])) { q.dead = true; emit(s, 'snuff', { x: q.x, y: q.y }); }
   const B = s.boss;
-  if (B && B.hp > 0 && B.st !== 'sleep' && B.st !== 'turn' && B.st !== 'intro') for (const t of [B, ...B.hands.filter((h) => h.down)]) {
-    const bx = t === B ? [B.x - 40, B.x + 40, G - 136, G] : [t.x - 24, t.x + 24, t.y - 22, t.y + 22];
+  if (B && B.hp > 0 && B.st !== 'sleep' && B.st !== 'turn' && B.st !== 'intro' && B.hide < 0.5) for (const t of [B, ...B.hands.filter((h) => h.down)]) {
+    const bx = t === B ? [B.x - (B.o.w || 40), B.x + (B.o.w || 40), G - B.y - (B.o.h || 136), G - B.y] : [t.x - 24, t.x + 24, t.y - 22, t.y + 22];
     if (!p.hitSet.has('boss') && overlap(a, bx)) { p.hitSet.add('boss'); hurtBoss(s, mv.dmg, clampv(p.x + p.face * 40, bx[0], bx[1]), t === B ? p.y - 36 : t.y); hit = true; }
   }
   if (hit) { gain(s, p.on ? 11 : 5); s.stop = mv.heavy ? 6 : 3; if (p.st === 'air') p.vy = Math.min(p.vy, -2.2); if (p.on) emit(s, 'onbeat', { x: p.x + p.face * 44, y: p.y - 32 }); }
@@ -185,7 +188,8 @@ function hurtFoe(s, f, dmg, heavy, dir) {
 }
 export function hurtBoss(s, dmg, x, y) {
   const B = s.boss; if (B.st === 'dying') return;
-  B.hp -= B.st === 'daze' ? dmg * 2 : dmg; B.flash = 5; emit(s, 'hit', { x, y, dir: s.p.face, stone: true, heavy: dmg > 1 });
+  if (B.plate && B.st !== 'daze') dmg /= 2; // gilded: only a dazed Warden takes full blows
+  B.hp -= B.st === 'daze' ? dmg * 2 : dmg; B.flash = 5; B.hurtAt = s.tick; emit(s, 'hit', { x, y, dir: s.p.face, stone: true, heavy: dmg > 1 });
   if (B.hp <= 0) { B.hp = 0; B.st = 'dying'; B.t = 0; s.shots = []; s.p.inv = 400; emit(s, 'bossfall', { x: B.x, y: G - 70 }); } else if (B.phase === 1 && B.hp <= B.max / 2) { B.phase = 2; B.st = 'turn'; B.t = 0; B.posture = 0; B.i = 0; rest(B); emit(s, 'turn', { x: B.x, y: G - 70 }); }
 }
 function shockwave(s) {
@@ -204,11 +208,11 @@ export function claimBeat(s, lead, self) {
   return d;
 }
 function foes(s) {
-  const p = s.p, gate = VEILS.find((v) => v.id === 'gate'), shut = !s.save.broken.includes('gate');
+  const p = s.p, shut = VEILS.filter((v) => !s.save.broken.includes(v.id));
   for (const f of s.foes) {
     if (f.hp <= 0) continue;
     f.t++; if (f.flash) f.flash--;
-    const dx = p.x - f.x, dy = p.y - f.y, near = Math.abs(dx) < 280 && p.st !== 'down' && !(shut && (f.x > gate.x) !== (p.x > gate.x));
+    const dx = p.x - f.x, dy = p.y - f.y, near = Math.abs(dx) < 280 && p.st !== 'down' && !shut.some((v) => (f.x > v.x) !== (p.x > v.x));
     if (f.k === 'ghoul') {
       const aware = near && Math.abs(dy) < 70;
       if (f.st === 'heap') { if (aware && Math.abs(dx) < 150) { f.st = 'rouse'; f.t = 0; emit(s, 'rouse', { x: f.x, y: f.y }); } }
@@ -217,7 +221,7 @@ function foes(s) {
         if (f.cd) f.cd--;
         if (Math.abs(dx) > 6) f.face = Math.sign(dx);
         const crowd = s.foes.some((o) => o !== f && o.hp > 0 && o.k === f.k && (o.st === 'wind' || o.st === 'strike') && Math.abs(o.x - f.x) < 160), want = !aware ? 0 : crowd ? 92 : 44;
-        f.vx = !aware ? 0 : Math.abs(dx) > want + 6 ? f.face * 1.15 : Math.abs(dx) < want - 14 ? -f.face * 0.7 : 0;
+        f.vx = !aware ? 0 : Math.abs(dx) > want + 6 ? f.face * 1.15 * f.sp : Math.abs(dx) < want - 14 ? -f.face * 0.7 : 0;
         if (aware && !crowd && !f.cd && Math.abs(dx) < 58) { f.st = 'wind'; f.t = 0; f.n = f.twin ? 2 : 1; f.alt = 0; f.due = claimBeat(s, 1.1, f); f.from = s.beat; emit(s, 'wind', { x: f.x, y: f.y }); }
       } else if (f.st === 'wind') { f.vx = 0; if (s.beat < f.due - 0.35 && Math.abs(dx) > 6) f.face = Math.sign(dx); if (s.beat >= f.due) { f.st = 'strike'; f.t = 0; f.struck = false; f.vx = f.face * 3.4; emit(s, 'slash', { x: f.x, y: f.y - 24 }); } }
       else if (f.st === 'strike') {
@@ -255,7 +259,7 @@ function shots(s) {
   const p = s.p;
   for (const q of s.shots) {
     q.life--; 
-    if (q.own === 'p') { const f = q.from; if (f.hp > 0) { const fy = f.y - 36, a = Math.atan2(fy - q.y, f.x - q.x); q.vx = Math.cos(a) * 6.4; q.vy = Math.sin(a) * 6.4; if (Math.hypot(f.x - q.x, fy - q.y) < 14) { q.dead = true; hurtFoe(s, f, 3, true, Math.sign(q.vx)); } } }
+    if (q.own === 'p') { const f = q.from; if (f === s.boss && f.hp > 0) { const by = bossY(f) - 50, a = Math.atan2(by - q.y, f.x - q.x); q.vx = Math.cos(a) * 6.4; q.vy = Math.sin(a) * 6.4; if (Math.hypot(f.x - q.x, by - q.y) < 24) { q.dead = true; hurtBoss(s, 3, q.x, q.y); posture(s, 1); } } else if (f.hp > 0) { const fy = f.y - 36, a = Math.atan2(fy - q.y, f.x - q.x); q.vx = Math.cos(a) * 6.4; q.vy = Math.sin(a) * 6.4; if (Math.hypot(f.x - q.x, fy - q.y) < 14) { q.dead = true; hurtFoe(s, f, 3, true, Math.sign(q.vx)); } } }
     q.x += q.vx; q.y += q.vy;
     if (q.own === 'foe' && overlap([q.x - 4, q.x + 4, q.y - 4, q.y + 4], [p.x - PW - 2, p.x + PW + 2, p.y - PH, p.y])) {
       const r = strikePlayer(s, { x: q.x, parry: true });
@@ -268,7 +272,7 @@ function shots(s) {
 
 // ---- The Doorkeeper ----
 export const PATTERN = { 1: ['slam', 'sweep', 'knock'], 2: ['slam', 'rain', 'knock', 'sweep'] };
-const rest = (B) => { B.wave.live = false; B.hands.forEach((h) => { h.live = false; h.down = 0; h.hot = 0; h.kind = 'palm'; }); };
+export const rest = (B) => { B.wave.live = false; B.blows = []; B.waves = []; B.cols = []; B.y = 0; B.hide = 0; B.hands.forEach((h) => { h.live = false; h.down = 0; h.hot = 0; h.kind = 'palm'; }); };
 export function posture(s, n) {
   const B = s.boss; if (['daze', 'turn', 'dying', 'sleep', 'intro'].includes(B.st)) return;
   B.posture += n; if (B.posture >= 3) { B.posture = 0; B.st = 'daze'; B.t = 0; rest(B); emit(s, 'daze', { x: B.x, y: G - 80 }); }
@@ -285,8 +289,9 @@ function boss(s) {
   if (B.st === 'intro') { B.hands.forEach(idleHand); if (B.t >= 190) { B.st = 'idle'; B.t = 0; } return; }
   if (B.st === 'turn') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 96 : -96), G - 130, 0.08)); if (B.t === 60) { p.hp = Math.min(MAX_HP, p.hp + 2); emit(s, 'mend', { x: p.x, y: p.y - 30 }); } if (B.t > 150) { B.st = 'idle'; B.t = 0; } return; }
   if (B.st === 'daze') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 62 : -62), G - 18, 0.1)); if (B.t > 210) { B.st = 'idle'; B.t = 0; } return; }
-  if (B.st === 'dying') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 70 : -70), G - 14, 0.05)); if (B.t % 14 === 0 && B.t < 190) emit(s, 'crumble', { x: B.x + Math.sin(B.t * 7) * 40, y: G - 20 - ((B.t * 5) % 110) }); if (B.t === 210) { s.save.bossDead = true; s.locked = false; s.boss = null; emit(s, 'bossdead', { x: B.x, y: G - 60 }); } return; }
+  if (B.st === 'dying') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 70 : -70), G - 14, 0.05)); if (B.t % 14 === 0 && B.t < 190) emit(s, 'crumble', { x: B.x + Math.sin(B.t * 7) * 40, y: G - 20 - ((B.t * 5) % 110) }); if (B.t === 210) { s.save.beaten.push(MAP.id); s.locked = false; s.boss = null; emit(s, 'bossdead', { x: B.x, y: G - 60 }); } return; }
 
+  if (B.k !== 'keeper') return act(s, B);
   if (B.st === 'idle') {
     const tx = clampv(p.x + (B.x < p.x ? -112 : 112), ARENA.x0 + 70, ARENA.x1 - 70); const dxb = clampv(tx - B.x, -0.8, 0.8); B.x += dxb; B.walk += Math.abs(dxb); B.hands.forEach(idleHand);
     if (B.t > (B.phase === 2 ? 34 : 54)) {
