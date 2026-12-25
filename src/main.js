@@ -233,7 +233,9 @@ function frame(now) {
   fade += Math.sign(fadeTo - fade) * Math.min(Math.abs(fadeTo - fade), dt * (fadeTo ? 2.2 : 1.3));
   if (fadeTo === 1 && fade >= 1) { spawn(sim); R.clear(); R.cam.set = false; persist(); fadeTo = 0; }
   if (mode === 'menu' && stack[0] !== 'title' && !fade && frame.still === sig()) return; frame.still = sig();
-  R.draw(sim, { beat, look, fade, sit: sit && mode !== 'play', hud: mode === 'play' || mode === 'talk', hideHero: false, fight: mode === 'play' && fighting });
+  // on narrow screens the title camera slides over to keep the seated hero in view
+  const view = stack[0] === 'title' ? [Math.max(look[0], sim.p.x + 34 - R.size[0] / 2), look[1]] : look;
+  R.draw(sim, { beat, look: view, fade, sit: sit && mode !== 'play', hud: mode === 'play' || mode === 'talk', hideHero: false, fight: mode === 'play' && fighting });
 }
 // a paused picture only needs repainting when the outfit or the window changes
 const sig = () => layout.sig + sim.save.outfit + stack.length;
