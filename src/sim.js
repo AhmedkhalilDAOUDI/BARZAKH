@@ -18,7 +18,7 @@ export const MOVES = {
 export const PW = 7, PH = 46, clampv = (v, a, b) => Math.max(a, Math.min(b, v));
 export const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
 
-export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'night', outfits: ['night', 'ivory'], met: [], intro: false, time: 0, falls: 0 });
+export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'alim', outfits: ['alim', 'medersa'], met: [], intro: false, time: 0, falls: 0 });
 
 export function createSim(save, opts = {}) {
   const s = { save, opts: { window: 'standard', assist: false, ...opts }, tick: 0, beat: 0, stop: 0, ev: [], foes: [], shots: [], boss: null, locked: false, over: false };
@@ -363,7 +363,7 @@ function places(s) {
   }
   for (const k of PICKUPS) if (!s.save.picks.includes(k.id) && Math.abs(p.x - k.x) < 16 && Math.abs(p.y - k.y) < 20) {
     s.save.picks.push(k.id); p.en = 100; emit(s, 'pickup', { x: k.x, y: k.y - 30, id: k.id });
-    if (k.id === 'burgundy') s.save.outfits.push('burgundy');
+    if (k.id === 'burgundy') s.save.outfits.push('guerab');
   }
 }
 export function restAt(s) { s.p.hp = MAX_HP; s.p.en = Math.max(s.p.en, 60); resetFoes(s); emit(s, 'rest', { x: s.p.x, y: s.p.y }); }

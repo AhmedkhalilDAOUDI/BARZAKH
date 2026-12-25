@@ -75,7 +75,7 @@ export function createAudio(cfg) {
       return beat;
     },
     play(k, o = {}) { const m = MAP[k]; if (!m || !A.running) return; shot(m[0], m[1] * (o.g || 1), m[2] * (o.r || 1) * (0.96 + Math.random() * 0.08), ctx.currentTime, bus.sfx, o.pan); },
-    // A staff blow that lands on the beat gets a dry tap back.
+    // A blow that lands on the beat gets a dry tap back.
     answer(big) { A.play('tek', { g: big ? 1.6 : 1 }); },
   };
   function sync() { if (!ctx) return; t0 = ctx.currentTime - (ctx.outputLatency || 0) - beat * SPB; for (const k in tape) roll(k); }

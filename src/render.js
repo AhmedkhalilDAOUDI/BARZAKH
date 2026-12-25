@@ -95,7 +95,7 @@ export function createRenderer(canvas, cfg) {
     const pick = (k, i) => A[k][clamp(i, 0, A[k].length - 1)];
     if (m) { let i = 0; while (i + 1 < m.at.length && t >= m.at[i + 1]) i++; return pick(p.st, i); }
     switch (p.st) {
-      case 'run': return A.run[Math.floor(runD / 9.5) % 8];
+      case 'run': return A.run[Math.floor(runD / 9.5) % 6];
       case 'rise': return pick('rise', t > 6 ? 1 : 0);
       case 'fall': return A.fall[(t >> 3) & 1];
       case 'land': return pick('land', t >> 2);

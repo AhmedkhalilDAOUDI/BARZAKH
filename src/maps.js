@@ -52,9 +52,9 @@ const casa = {
     { x0: 850, x1: 985, t: 'Low sweep: {down} + {strike}   Slip through a blow: {dodge}', lack: 'resonance' },
     { x0: 1230, x1: 1390, t: 'Parry a flame to send it back, or close in and strike', lack: 'resonance' },
     { x0: 1400, x1: 1560, t: 'Awnings and balconies lead to the roofs' },
-    { x0: 1960, x1: 2030, t: 'Hold {strike} until the staff rings, then let go', need: 'resonance', veil: 'gate' },
+    { x0: 1960, x1: 2030, t: 'Hold {strike} until the ring sings, then let go', need: 'resonance', veil: 'gate' },
     { x0: 1960, x1: 2030, t: 'A veil of cold light. Something on the roofs hums in answer', lack: 'resonance' },
-    { x0: 96, x1: 190, t: 'A veil hides this alcove. The staff has no answer to it yet', lack: 'resonance' },
+    { x0: 96, x1: 190, t: 'A veil hides this alcove. Nothing you carry has an answer to it yet', lack: 'resonance' },
   ],
 };
 
