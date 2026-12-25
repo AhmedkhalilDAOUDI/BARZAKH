@@ -20,7 +20,7 @@ Last updated 25 December 2026. Version 0.1.0, first vertical slice. Local only: 
 All run on 25 December 2026 against this build, except the speed measurement, which was taken shortly before the last small position and flash tweaks.
 
 - **Rules** (`npm test`): 13 of 13 pass. They cover movement, combo, parry, dodge, assist, shockwave, checkpoints, sound output and a scripted boss clear.
-- **Whole game in a real browser** (headless Chromium, real key events, no debug placement): title to ending in one run. In-game time 1:06, no falls, one of two veils broken, no page errors. The first attempt on this build stalled because the test script would not jump the crates near the start. The script was fixed; the game was not changed.
+- **Whole game in a real browser** (headless Chromium, real key events, no debug placement): title to ending in one run. In-game time 1:06, no falls, one of two veils broken, no page errors. An earlier attempt stalled because the test script would not jump the crates near the start. The script was fixed; the game was not changed.
 - **Screens and devices** in the browser: 62 of 62 checks pass, no page errors. They cover pause, death and restart, menus, tram travel, outfits, saved settings, touch (landscape and portrait) and a simulated gamepad. Some start from a prepared save or position.
 - **Speed**: 60 frames per second at 1280x720 (median 16.7 ms, slowest frame 16.8 ms).
 

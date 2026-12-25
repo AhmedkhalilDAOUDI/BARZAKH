@@ -190,6 +190,7 @@ function onEvent(e) {
 }
 function ending() {
   if (mode !== 'play' || !sim.save.bossDead) { if (mode === 'menu' && stack[0] !== 'title') setTimeout(ending, 600); return; }
+  if (!sim.p.ground) { setTimeout(ending, 30); return; } // let a jump land before the scene freezes
   say([{ who: F, t: 'It never wanted to come in. It wanted to be closed.' }, { who: F, t: 'But those bricks were laid from this side. Someone here knew what it was, and forgot to tell anyone.' }, { t: 'Far off, a tram bell rings. The board at the stop shows a line that has not run for sixty years.' }], () => { const m = Math.floor(save.time / 3600), s = Math.floor(save.time / 60) % 60; $('stats').textContent = `Time ${m}:${String(s).padStart(2, '0')}. Falls: ${save.falls}. Veils broken: ${save.broken.length} of ${VEILS.length}.`; openMenu('end'); });
 }
 
