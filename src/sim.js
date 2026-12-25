@@ -1,9 +1,10 @@
 // Game rules at a fixed 60 Hz. No DOM, no audio: `beat` is handed in, events are handed out.
-import { G, MAP, WORLD_W, ARENA, SOLIDS, LEDGES, VEILS, LAMPS, PICKUPS, SPAWNS, useMap } from './level.js';
-import { mapOf } from './maps.js';
+import { G, MAP, LAND, WORLD_W, ARENA, SOLIDS, LEDGES, VEILS, LAMPS, PICKUPS, SPAWNS, useMap } from './level.js';
+import { mapOf, doorAt, nodeAt } from './rooms.js';
 import { act, bossY } from './bosses.js';
 
 export const BPM = 90, SPB = 60 / BPM, FPB = 60 * SPB;
+export const maxHp = (s) => MAX_HP + (s.save.flags.includes('flame') ? 1 : 0);
 export const MAX_HP = 6, SHOCK_COST = 40, BARRIER_COST = 22;
 export const WINDOWS = { standard: { parry: 11, beat: 0.1 }, wide: { parry: 17, beat: 0.15 }, widest: { parry: 25, beat: 0.21 } };
 
@@ -18,7 +19,7 @@ export const MOVES = {
 export const PW = 7, PH = 46, clampv = (v, a, b) => Math.max(a, Math.min(b, v));
 export const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
 
-export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'alim', outfits: ['alim', 'medersa'], met: [], intro: false, time: 0, falls: 0 });
+export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'alim', outfits: ['alim', 'medersa'], met: [], rooms: [], flags: [], intro: false, time: 0, falls: 0 });
 
 export function createSim(save, opts = {}) {
   const s = { save, opts: { window: 'standard', assist: false, ...opts }, tick: 0, beat: 0, stop: 0, ev: [], foes: [], shots: [], boss: null, locked: false, over: false };
@@ -29,9 +30,17 @@ export function createSim(save, opts = {}) {
 export function spawn(s) {
   useMap(mapOf(s.save.lamp));
   const l = LAMPS.find((q) => q.id === s.save.lamp) || LAMPS[0], p = s.p;
-  Object.assign(p, { x: l.x + 22, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: MAX_HP, en: Math.max(p.en, 40), inv: 60, buf: null, hold: 0, ground: true });
-  resetFoes(s); s.locked = false; s.stop = 0;
-  s.boss = s.save.beaten.includes(MAP.id) ? null : makeBoss(MAP.boss);
+  Object.assign(p, { x: l.x + 22, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: maxHp(s), en: Math.max(p.en, 40), inv: 60, buf: null, hold: 0, ground: true });
+  wake(s);
+}
+function wake(s) { resetFoes(s); s.locked = false; s.stop = 0; s.boss = !MAP.boss || s.save.beaten.includes(MAP.id) ? null : makeBoss(MAP.boss); }
+// Through a door and out of its partner. Answers false when it is locked.
+export function useDoor(s, d) {
+  const h = s.save.flags; if (d.lock && !h.includes(d.lock)) return false;
+  if (d.sets && !h.includes(d.sets)) h.push(d.sets);
+  const [m, e] = doorAt(d.to); useMap(m);
+  Object.assign(s.p, { x: e.x, y: e.y || G, vx: 0, vy: 0, st: 'idle', t: 0, buf: null, hold: 0, ground: true, drop: 0, inv: Math.max(s.p.inv, 45) });
+  wake(s); return true;
 }
 export function resetFoes(s) {
   s.shots = [];
@@ -42,6 +51,7 @@ const makeBoss = (o) => ({ k: o.k, o, x: o.x, y: 0, vy: 0, hide: 0, blows: [], w
 export const emit = (s, t, o = {}) => s.ev.push({ t, ...o });
 const solids = (s) => {
   const a = SOLIDS.concat(VEILS.filter((v) => !s.save.broken.includes(v.id)));
+  for (const g of MAP.gates) if (!s.save.flags.includes(g.id)) a.push(g);
   if (s.locked) a.push({ x: ARENA.x0 - 16, y: -400, w: 12, h: 900 });
   return a;
 };
@@ -82,6 +92,15 @@ export function strikePlayer(s, o) {
   return 'hit';
 }
 const set = (p, st) => { p.st = st; p.t = 0; };
+// Ladders, ropes and rough brick. A climb is a line from y down to y1, and its top always meets a ledge.
+export const climbAt = (s) => { const p = s.p; return MAP.climbs.find((c) => Math.abs(p.x - c.x) < 10 && (!c.need || s.save.flags.includes(c.need)) && p.y > c.y - 2 && p.y - PH < c.y1); };
+function climb(s, inp, c) {
+  const p = s.p, dy = inp.up ? -1.9 : inp.down ? 2.4 : 0;
+  p.vx = p.vy = 0; p.ground = false; p.x += clampv(c.x - p.x, -2, 2); if (p.buf !== 'jump') p.buf = null;
+  if (p.buf === 'jump' || p.buf === 'dodge') { p.buf = null; p.noClimb = 16; if (inp.x) p.face = Math.sign(inp.x); p.vx = inp.x * 2.4; p.vy = inp.down ? 0 : -4.6; set(p, inp.down ? 'fall' : 'rise'); emit(s, 'jump', { x: p.x, y: p.y }); return; }
+  p.y += dy; p.step += Math.abs(dy); if (p.step > 24) { p.step -= 24; emit(s, 'step', { x: p.x, y: p.y }); }
+  if (p.y <= c.y || p.y >= c.y1) { p.y = clampv(p.y, c.y, c.y1); p.ground = true; p.airDodge = true; set(p, 'idle'); }
+}
 const FREE = new Set(['idle', 'run', 'rise', 'fall', 'land']);
 
 function startMove(s, name) {
@@ -98,6 +117,10 @@ function player(s, inp) {
   p.hold = inp.atk ? p.hold + 1 : 0;
   if (p.en < 40 && p.st !== 'guard') p.en = Math.min(40, p.en + 0.05);
   if (p.st === 'down') { p.vx *= 0.86; p.vy += 0.3; p.ground = move(s, p, PW, PH); if (p.t === 130) emit(s, 'respawn'); return; }
+  if (p.noClimb) p.noClimb--;
+  const c = climbAt(s);
+  if (p.st === 'climb') { if (c) return climb(s, inp, c); set(p, 'fall'); }
+  else if (c && !p.noClimb && !s.locked && FREE.has(p.st) && ((inp.up && p.y > c.y + 1) || (inp.down && !p.buf && p.ground && Math.abs(p.y - c.y) < 2))) { if (!inp.up) p.y = c.y + 3; p.step = 0; set(p, 'climb'); return climb(s, inp, c); }
 
   const m = MOVES[p.st], steer = inp.x;
   // cancels: dodge and parry always answer quickly, strikes chain once the blow has landed
@@ -208,7 +231,7 @@ export function claimBeat(s, lead, self) {
   return d;
 }
 function foes(s) {
-  const p = s.p, shut = VEILS.filter((v) => !s.save.broken.includes(v.id));
+  const p = s.p, shut = [...VEILS.filter((v) => !s.save.broken.includes(v.id)), ...MAP.gates.filter((g) => !s.save.flags.includes(g.id))];
   for (const f of s.foes) {
     if (f.hp <= 0) continue;
     f.t++; if (f.flash) f.flash--;
@@ -287,7 +310,7 @@ function boss(s) {
   if (B.st === 'sleep') { if (p.x > ARENA.x0 + 48 && p.st !== 'down') { B.st = 'intro'; B.t = 0; s.locked = true; emit(s, 'bosswake', { x: B.x, y: G - 70 }); } return; }
   if (p.st === 'down') { B.hands.forEach(idleHand); rest(B); return; }
   if (B.st === 'intro') { B.hands.forEach(idleHand); if (B.t >= 190) { B.st = 'idle'; B.t = 0; } return; }
-  if (B.st === 'turn') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 96 : -96), G - 130, 0.08)); if (B.t === 60) { p.hp = Math.min(MAX_HP, p.hp + 2); emit(s, 'mend', { x: p.x, y: p.y - 30 }); } if (B.t > 150) { B.st = 'idle'; B.t = 0; } return; }
+  if (B.st === 'turn') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 96 : -96), G - 130, 0.08)); if (B.t === 60) { p.hp = Math.min(maxHp(s), p.hp + 2); emit(s, 'mend', { x: p.x, y: p.y - 30 }); } if (B.t > 150) { B.st = 'idle'; B.t = 0; } return; }
   if (B.st === 'daze') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 62 : -62), G - 18, 0.1)); if (B.t > 210) { B.st = 'idle'; B.t = 0; } return; }
   if (B.st === 'dying') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 70 : -70), G - 14, 0.05)); if (B.t % 14 === 0 && B.t < 190) emit(s, 'crumble', { x: B.x + Math.sin(B.t * 7) * 40, y: G - 20 - ((B.t * 5) % 110) }); if (B.t === 210) { s.save.beaten.push(MAP.id); s.locked = false; s.boss = null; emit(s, 'bossdead', { x: B.x, y: G - 60 }); } return; }
 
@@ -357,8 +380,9 @@ function boss(s) {
 
 function places(s) {
   const p = s.p; if (p.st === 'down') return;
+  if (LAND.id === 'casa') { const n = nodeAt(MAP, p.x); if (!s.save.rooms.includes(n)) { s.save.rooms.push(n); emit(s, 'room', { id: n }); } }
   for (const l of LAMPS) if (Math.abs(p.x - l.x) < 18 && p.ground && p.y > G - 4) {
-    if (!s.save.lit.includes(l.id)) { s.save.lit.push(l.id); p.hp = MAX_HP; emit(s, 'lamp', { x: l.x, y: G - 60, id: l.id, first: true }); }
+    if (!s.save.lit.includes(l.id)) { s.save.lit.push(l.id); p.hp = maxHp(s); emit(s, 'lamp', { x: l.x, y: G - 60, id: l.id, first: true }); }
     if (s.save.lamp !== l.id) { s.save.lamp = l.id; emit(s, 'saved', { id: l.id }); }
   }
   for (const k of PICKUPS) if (!s.save.picks.includes(k.id) && Math.abs(p.x - k.x) < 16 && Math.abs(p.y - k.y) < 20) {
@@ -366,7 +390,7 @@ function places(s) {
     if (k.id === 'burgundy') s.save.outfits.push('guerab');
   }
 }
-export function restAt(s) { s.p.hp = MAX_HP; s.p.en = Math.max(s.p.en, 60); resetFoes(s); emit(s, 'rest', { x: s.p.x, y: s.p.y }); }
+export function restAt(s) { s.p.hp = maxHp(s); s.p.en = Math.max(s.p.en, 60); resetFoes(s); emit(s, 'rest', { x: s.p.x, y: s.p.y }); }
 
 export function step(s, inp, beat) {
   s.tick++; s.beat = beat;

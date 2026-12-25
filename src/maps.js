@@ -1,7 +1,7 @@
 // Every place in the game as plain data, shared by the simulation and the painters. No drawing here.
 export const G = 400, WORLD_H = 480;
 // A place's outer walls and its floor.
-const shell = (w) => [{ x: -40, y: -400, w: 48, h: 900 }, { x: 0, y: G, w, h: 160 }, { x: w - 16, y: -400, w: 60, h: 900 }];
+export const shell = (w) => [{ x: -40, y: -400, w: 48, h: 900 }, { x: 0, y: G, w, h: 160 }, { x: w - 16, y: -400, w: 60, h: 900 }];
 
 const casa = {
   id: 'casa', w: 3140, arena: { x0: 2670, x1: 3120 }, boss: { k: 'keeper', x: 2930, hp: 100 },
@@ -50,7 +50,8 @@ const casa = {
     { x0: 420, x1: 690, t: 'Hit: {strike}   Block as the ring closes: {parry}', lack: 'resonance' },
     { x0: 690, x1: 840, t: 'Hold {jump} to climb higher', lack: 'resonance' },
     { x0: 850, x1: 985, t: 'Low sweep: {down} + {strike}   Slip through a blow: {dodge}', lack: 'resonance' },
-    { x0: 1230, x1: 1390, t: 'Parry a flame to send it back, or close in and strike', lack: 'resonance' },
+    { x0: 1222, x1: 1246, t: 'Barred from the other side. There is a way round behind the houses', lackflag: 'bar' },
+    { x0: 1292, x1: 1390, t: 'Parry a flame to send it back, or close in and strike', lack: 'resonance' },
     { x0: 1400, x1: 1560, t: 'Awnings and balconies lead to the roofs' },
     { x0: 1960, x1: 2030, t: 'Hold {strike} until the ring sings, then let go', need: 'resonance', veil: 'gate' },
     { x0: 1960, x1: 2030, t: 'A veil of cold light. Something on the roofs hums in answer', lack: 'resonance' },
@@ -125,4 +126,3 @@ const rabat = {
 };
 
 export const MAPS = [casa, rabat, tangier, chaouen, fes, atlas, desert];
-export const mapOf = (lamp) => MAPS.find((m) => m.lamps.some((l) => l.id === lamp)) || casa;

@@ -5,8 +5,9 @@ import { bakeHero, HOX, HOY } from './hero.js';
 import { bakeFoes, bakeKeeper, drawArms, SOX, SOY, BOX, BOY, GOX, GOY, AOX, AOY } from './demons.js';
 import { bakeFolk, POX, POY } from './folk.js';
 import { bakeProps, bolt } from './props.js';
-import { G, MAP, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
-import { MOVES, MAX_HP, SHOCK_COST } from './sim.js';
+import { blockout, ROOM_ART } from './blockout.js';
+import { G, MAP, LAND, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
+import { MOVES, MAX_HP, maxHp, SHOCK_COST } from './sim.js';
 import { clamp, hash } from './pix.js';
 
 const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
@@ -18,10 +19,16 @@ export function createRenderer(canvas, cfg) {
   const art = { props: bakeProps() };
   // Only the place being walked is held in memory.
   const load = () => {
-    if (art.id === MAP.id) return; const land = LANDS[MAP.id], skin = land.skin || {};
-    Object.assign(art, { id: null, level: null, bg: null, foes: null, folk: null, titan: null });
-    Object.assign(art, { level: land.level(), bg: land.back(), foes: bakeFoes(skin), folk: bakeFolk(FOLK.map((q) => q.id)), bolt: bolt(skin.bolt || ['#fff6d8', '#ffb347', '#a8402a']), id: MAP.id });
-    if (MAP.boss.k === 'keeper') Object.assign(art.foes, bakeKeeper()); else art.titan = bakeTitan(MAP.boss.k);
+    if (art.id !== LAND.id) {
+      const land = LANDS[LAND.id], skin = land.skin || {};
+      Object.assign(art, { id: null, level: null, bg: null, foes: null, folk: null, titan: null, rooms: {} });
+      Object.assign(art, { bg: land.back(), foes: bakeFoes(skin), bolt: bolt(skin.bolt || ['#fff6d8', '#ffb347', '#a8402a']), id: LAND.id });
+      if (LAND.boss.k === 'keeper') Object.assign(art.foes, bakeKeeper()); else art.titan = bakeTitan(LAND.boss.k);
+    }
+    // a room is painted the first time it is entered and kept until the region changes
+    const made = (art.rooms[MAP.id] ||= { level: MAP.region ? blockout() : LANDS[MAP.id].level(), folk: Object.fromEntries(FOLK.map((q) => [q.id, bakeFolk([q.look || q.id])[q.look || q.id]])) });
+    if (ROOM_ART[MAP.id] && !made.wait) { made.wait = new Image(); made.wait.onload = () => { made.level = { ...made.level, img: made.wait }; if (art.folk === made.folk) art.level = made.level; }; made.wait.src = ROOM_ART[MAP.id]; }
+    art.level = made.level; art.folk = made.folk;
   };
   load();
   const warm = glowSprite(128, [206, 128, 42]), cold = glowSprite(128, [92, 128, 150]), jade = glowSprite(128, [50, 150, 140]), rose = glowSprite(128, [180, 50, 62]);
@@ -100,6 +107,7 @@ export function createRenderer(canvas, cfg) {
       case 'fall': return A.fall[(t >> 3) & 1];
       case 'land': return pick('land', t >> 2);
       case 'parry': return pick('parry', p.parried ? (t < 14 ? 1 : 3) : t < 3 ? 0 : t < 20 ? 1 : 3);
+      case 'climb': return A.climb[Math.floor(p.y / 13) & 1];
       case 'guard': return A.guard[(s.tick >> 3) & 1];
       case 'dodge': return pick('dodge', Math.floor(t / 3.6));
       case 'hurt': return pick('hurt', t >> 3);
@@ -121,7 +129,7 @@ export function createRenderer(canvas, cfg) {
     if (p.y > G - 60) ty = G - H * bot;
     if (s.locked) { const mid = (ARENA.x0 + ARENA.x1) / 2 - W / 2; tx = W > 440 ? mid : clamp(((p.x + (s.boss ? s.boss.x : p.x)) / 2) - W / 2, ARENA.x0 - 30, ARENA.x1 + 16 - W); }
     if (o.look) { tx = o.look[0] - W / 2; ty = o.look[1] - H / 2; }
-    tx = clamp(tx, 0, WORLD_W - W - 12); ty = clamp(ty, -60, WORLD_H - H);
+    tx = WORLD_W - W < 12 ? (WORLD_W - W) / 2 : clamp(tx, 0, WORLD_W - W - 12); ty = clamp(ty, -60, WORLD_H - H);
     if (!cam.set) { cam.x = tx; cam.y = ty; cam.set = true; }
     const k = o.look ? 0.018 : s.locked ? 0.06 : 0.09; cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * (o.look ? 0.018 : 0.1);
     cam.sh *= 0.86; if (cam.sh < 0.4) cam.sh = 0;
@@ -129,12 +137,13 @@ export function createRenderer(canvas, cfg) {
 
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#070512'; g.fillRect(0, 0, W, H);
     const { bg, level, props, foes: F } = art, rel = cy - 130;
-    const sw = Math.max(900, W); g.drawImage(bg.sky, -Math.round((cx * 0.03) % 100), Math.round(-rel * 0.05) - 20, sw + 100, H > 330 ? H + 40 : 340);
-    const tile = (im, f, y) => { const w = im.width, x = -Math.round((cx * f) % w); for (let q = x; q < W; q += w) g.drawImage(im, q, y); };
+    const out_ = !MAP.indoor;
+    if (out_) { const sw = Math.max(900, W); g.drawImage(bg.sky, -Math.round((cx * 0.03) % 100), Math.round(-rel * 0.05) - 20, sw + 100, H > 330 ? H + 40 : 340);
     const hz = Math.round(G - cy);
+    const tile = (im, f, y) => { const w = im.width, x = -Math.round((cx * f) % w); for (let q = x; q < W; q += w) g.drawImage(im, q, y); };
     // the title pulls the skyline across so the minaret stands clear of the lettering
     const far = (im, y) => { const w = im.width, x = -Math.round((cx * 0.16 - (o.title ? 217 : 0) + w) % w); for (let q = x; q < W; q += w) g.drawImage(im, q, y); };
-    far(bg.far, hz - 330 + Math.round(rel * 0.25)); tile(bg.mid, 0.32, hz - 250 + Math.round(rel * 0.12));
+    far(bg.far, hz - 330 + Math.round(rel * 0.25)); tile(bg.mid, 0.32, hz - 250 + Math.round(rel * 0.12)); }
     g.drawImage(level.img, cx, Math.max(0, cy), W, H, 0, Math.max(0, -cy), W, H);
 
     const put = (f, x, y, flip, ox, w) => { x = Math.round(x - cx); y = Math.round(y - cy); if (x < -200 || x > W + 200) return; if (flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(f, -ox, y); g.restore(); } else g.drawImage(f, x - ox, y); };
@@ -142,6 +151,11 @@ export function createRenderer(canvas, cfg) {
     const both = (f, x, y, flip, ox) => { put(f.img, x, y, flip, ox); glows.push([f.fx, x, y, flip, ox]); };
 
     // fixtures
+    const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x - cx), Math.round(y - cy), w, h); };
+    // plain markers for what the painted street does not show yet
+    for (const d of MAP.doors) if (d.mark) { box(d.x - 15, d.y - 58, 30, 58, '#c9b48c'); box(d.x - 12, d.y - 55, 24, 55, '#120d24'); }
+    for (const q of MAP.gates) if (!s.save.flags.includes(q.id)) { box(q.x, G - 96, q.w, 96, '#6b4526'); for (const y of [80, 48, 16]) box(q.x - 5, G - y, q.w + 10, 7, '#a8783f'); }
+    for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
     if (NPC) both(props.seller[(T >> 5) & 1], NPC, G - 54, false, 37);
     // the musician keeps the same beat everything else does
@@ -183,7 +197,7 @@ export function createRenderer(canvas, cfg) {
     for (const q of ghosts) { g.globalAlpha = (q.l / 12) * 0.38; put(q.im, q.x, q.y - HOY, q.flip, HOX); q.l--; } g.globalAlpha = 1;
     for (let i = ghosts.length; i--;) if (ghosts[i].l <= 0) ghosts.splice(i, 1);
     if (!o.hideHero) {
-      const blink = p.inv > 0 && p.st !== 'parry' && p.st !== 'shock' && p.st !== 'hurt' && p.st !== 'down' && s.p.hp < MAX_HP && !B?.dying && (T >> 2) % 2 && p.inv < 72;
+      const blink = p.inv > 0 && p.st !== 'parry' && p.st !== 'shock' && p.st !== 'hurt' && p.st !== 'down' && s.p.hp < maxHp(s) && !B?.dying && (T >> 2) % 2 && p.inv < 72;
       g.globalAlpha = p.st === 'down' ? clamp(1 - (p.t - 60) / 60, 0, 1) : blink ? 0.45 : 1; both(hf, p.x, p.y - HOY, flip, HOX); g.globalAlpha = 1;
     }
     for (const q of s.shots) put(art.bolt, q.x, q.y - 7, false, 7);
@@ -196,6 +210,7 @@ export function createRenderer(canvas, cfg) {
     if (NPC) light(warm, NPC + 18, G - 8, 50, 0.6); for (const q of FOLK) light(warm, q.x, G - 34, 46, 0.4);
     if (!o.hideHero) { const tipx = p.x + hf.tip[0] * p.face, tipy = p.y + hf.tip[1]; light(warm, tipx, tipy, p.st === 'charge' ? 70 + p.t : 62, 0.55 + (calm ? 0 : pulse * 0.12) + p.en / 400); light(cold, p.x, p.y - 28, 58, 0.34); }
     for (const q of s.shots) light(warm, q.x, q.y, 40, 0.9);
+    for (const q of MAP.finds) if (!s.save.flags.includes(q.id)) light(warm, q.x, (q.y || G) - 30, 46, 0.7);
     for (const v of VEILS) if (!s.save.broken.includes(v.id)) light(jade, v.x + 5, v.y + 34, 80, 0.8);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) light(warm, q.x, q.y - 30, 56, 0.9);
     for (const f of s.foes) if (f.st !== 'heap') light(f.k === 'caller' ? warm : cold, f.x, f.y - (f.k === 'caller' && f.st === 'wind' ? 84 : 36), f.st === 'wind' ? 58 : 44, 0.7), f.k === 'caller' && light(warm, f.x, f.y - 34, 56, 0.6);
@@ -241,7 +256,7 @@ export function createRenderer(canvas, cfg) {
     if (B) for (const c of B.cols) { const u = c.due - s.beat; if (!c.hit && u < 0.5) { const y = hz - 16 - u * 460; g.drawImage(art.titan?.drop || props.slab, Math.round(c.x - cx - 17), Math.round(y - 22)); } }
 
     // near silhouettes
-    if (!s.locked && !o.look && H <= 330) { const w = bg.near.width, x = -Math.round((cx * 1.32 + 260) % w), y = Math.round(Math.min(0, H - 330 + Math.max(0, (G - H * bot - cy) * 1.3))); near += ((o.fight ? 0.16 : 0.94) - near) * 0.08; g.globalAlpha = near; for (let q = x; q < W; q += w) g.drawImage(bg.near, q, y); g.globalAlpha = 1; }
+    if (!s.locked && !o.look && H <= 330 && !MAP.indoor && !MAP.region) { const w = bg.near.width, x = -Math.round((cx * 1.32 + 260) % w), y = Math.round(Math.min(0, H - 330 + Math.max(0, (G - H * bot - cy) * 1.3))); near += ((o.fight ? 0.16 : 0.94) - near) * 0.08; g.globalAlpha = near; for (let q = x; q < W; q += w) g.drawImage(bg.near, q, y); g.globalAlpha = 1; }
     if (flash > 0) { g.globalAlpha = 0.04 * flash; g.fillStyle = flashC; g.fillRect(0, 0, W, H); g.globalAlpha = 1; flash--; }
     if (o.hud) hud(s, pulse);
     if (o.fade) { g.globalAlpha = o.fade; g.fillStyle = '#070512'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
@@ -252,7 +267,7 @@ export function createRenderer(canvas, cfg) {
     g.drawImage(P.orbs[q], 8, top);
     // the star breathes on the beat so timing can be read without sound
     if (pulse > 0.25) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = cfg.calm ? 0.35 : pulse * 0.7; g.drawImage(P.mote, 8 + 14, top + 14); if (full) g.drawImage(P.orbs[q], 8, top); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-    for (let i = 0; i < MAX_HP; i++) g.drawImage(P.flame[i < p.hp ? 1 : 0], 50 + i * 11, top + 4 + (i < p.hp && p.hp <= 2 ? Math.round(pulse * 1.5) : 0));
+    for (let i = 0; i < maxHp(s); i++) g.drawImage(P.flame[i < p.hp ? 1 : 0], 50 + i * 11, top + 4 + (i < p.hp && p.hp <= 2 ? Math.round(pulse * 1.5) : 0));
     g.fillStyle = '#0d0b1a'; g.fillRect(50, top + 22, 66, 5); g.fillStyle = '#3a2440'; g.fillRect(51, top + 23, 64, 3); g.fillStyle = full ? '#ffd27a' : '#d98632'; g.fillRect(51, top + 23, Math.round((p.en / 100) * 64), 3);
     if (s.save.picks.includes('resonance')) { g.fillStyle = '#fff6d8'; g.fillRect(51 + Math.round((SHOCK_COST / 100) * 64), top + 22, 1, 5); }
   }

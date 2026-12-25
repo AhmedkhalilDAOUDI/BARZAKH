@@ -54,6 +54,8 @@
   <section id="map" class="panel wide" role="dialog" aria-label="Map" hidden>
     <h2>Map</h2>
     <canvas id="mapart" width="330" height="120" role="img" aria-label="The night line and its seven stops, above a plan of this place"></canvas>
+    <div id="plan" role="group" aria-label="The quarter: places you have been and the ways between them" hidden></div>
+    <ul id="notes" aria-label="Promises to keep" hidden></ul>
     <div id="rides"></div>
     <ul id="districts"></ul>
     <button class="back" data-go="back">Back</button>
@@ -79,7 +81,8 @@
         <tr><th>Shockwave</th><td>Hold strike</td><td>Hold X</td><td>Hold Strike</td></tr>
         <tr><th>Dodge</th><td>L or Shift</td><td>B</td><td>Dodge</td></tr>
         <tr><th>Drop down</th><td>↓ + jump</td><td>Down + A</td><td>↓ + Jump</td></tr>
-        <tr><th>Talk, rest</th><td>↑ or E</td><td>Up</td><td>On-screen prompt</td></tr>
+        <tr><th>Climb</th><td>Hold ↑ or E, ↓</td><td>Up, Down</td><td>Hold Climb, ↓</td></tr>
+        <tr><th>Talk, doors, rest</th><td>↑ or E</td><td>Up</td><td>On-screen prompt</td></tr>
         <tr><th>Pause, map</th><td>Esc, M</td><td>Start, Back</td><td>Pause</td></tr>
       </tbody>
     </table>

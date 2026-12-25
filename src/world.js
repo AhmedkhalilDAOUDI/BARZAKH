@@ -275,7 +275,7 @@ const trench = () => {
 
 // Paints one place: `fn` gets the buffer, and the brushes below draw into the same one.
 export function paint(fn) {
-  B = new Buf(WORLD_W, WORLD_H); lights.length = glow.length = fires.length = 0; fn(B);
+  B = new Buf(WORLD_W, WORLD_H); lights.length = glow.length = fires.length = 0; fn(B, lights);
   const img = B.canvas(), F = new Buf(WORLD_W, WORLD_H); for (const [x, y, c] of glow) F.set(x, y, hex(c));
   B = null; return { img, fx: F.canvas(), lights: lights.slice(), fires: fires.slice() };
 }

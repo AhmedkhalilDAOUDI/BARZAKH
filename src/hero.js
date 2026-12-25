@@ -22,7 +22,7 @@ export const loadHeroes = async () => { sheet = new Image(); sheet.src = 'assets
 const f = (c, o) => ({ c, ...o });
 export const ANIMS = {
   idle: [0, 0, 1, 2, 3, 3].map((c) => f(c)), run: [4, 5, 6, 7, 8, 9].map((c) => f(c, { lean: 5 })),
-  rise: [f(10), f(11)], fall: [f(11), f(12)], land: [f(0, { sq: 0.86 }), f(0, { sq: 0.95 })],
+  rise: [f(10), f(11)], fall: [f(11), f(12)], climb: [f(13), f(14)], land: [f(0, { sq: 0.86 }), f(0, { sq: 0.95 })],
   atk1: [f(15), f(15), f(17, { sm: [-165, 5] }), f(17, { sm: [-60, 24], fade: 1 }), f(17), f(0)],
   atk2: [f(17), f(15), f(18, { sm: [70, -85] }), f(18, { sm: [-20, -112], fade: 1 }), f(18), f(0)],
   atk3: [f(18), f(16), f(16), f(18, { sm: [-215, 22], lean: 6 }), f(18, { sm: [-70, 26], fade: 1, lean: 6 }), f(18, { lean: 5 }), f(18, { lean: 3 }), f(0)],

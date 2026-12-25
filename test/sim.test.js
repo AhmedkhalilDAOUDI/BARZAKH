@@ -128,3 +128,83 @@ for (const m of SIX) {
     console.log(m.id, 'cleared with', s.p.hp, 'hp,', s.save.falls, 'falls,', s.log.slice(0, end).filter((e) => e === 'parry').length, 'parries,', s.log.slice(0, end).filter((e) => e === 'bosstell').length, 'attacks; moves', [...all].join(' '));
   });
 }
+
+// ---- the Casablanca quarter as a graph ----
+import { ROOMS, doorAt, nodeAt, PLAN, LINKS } from '../src/rooms.js';
+import { NEIGHBOURS, FINDS } from '../src/quests.js';
+import { useDoor } from '../src/sim.js';
+const QUARTER = ROOMS.filter((m) => m.id === 'casa' || m.region === 'casa');
+// The floor counts as one platform only as far as the next block too tall to jump onto.
+const tops = (m) => {
+  const cuts = m.solids.slice(3).filter((q) => q.y + q.h >= G && G - q.y > 58).sort((a, b) => a.x - b.x), floor = []; let x = 0;
+  for (const c of [...cuts, { x: m.w, w: 0 }]) { if (c.x > x) floor.push({ x, y: G, w: c.x - x }); x = Math.max(x, c.x + c.w); }
+  return [...floor, ...m.solids.slice(3), ...m.ledges];
+};
+// Every place to stand is a platform; a platform reaches another by a jump, a drop, a climb or a door.
+// `open` holds the flags raised so far, `cut` removes a way for good.
+const explore = (start, open = [], cut = []) => {
+  const flags = new Set(open), has = (k) => flags.has(k), seen = new Set(), plats = {}, things = new Set();
+  for (const m of QUARTER) {
+    const stops = m.id === 'casa' ? [1246, 2036].filter((x) => !(x === 1246 ? has('bar') : has('gate'))) : [];
+    plats[m.id] = tops(m); plats[m.id].stops = stops;
+  }
+  const side = (m, x) => (m.id === 'casa' ? nodeAt(m, x) : ''), key = (m, i, z) => `${m.id}/${i}/${z}`;
+  const crossing = (m) => (a, b) => m.id !== 'casa' || a === b || ([a, b].sort().join() === 'casa-m,casa-w' && has('bar') && !cut.includes('bar')) || ([a, b].sort().join() === 'casa-e,casa-m' && has('gate') && !cut.includes('gate'));
+  const zones = (m, q) => (m.id === 'casa' ? [...new Set([q.x + 1, q.x + q.w - 1, 1240, 1260, 2030, 2040].filter((x) => x > q.x && x < q.x + q.w).map((x) => side(m, x)))] : ['']);
+  const go = [start];
+  for (let more = true; more;) {
+    more = false; seen.clear(); const todo = go.slice(); const n0 = flags.size + things.size;
+    while (todo.length) {
+      const [m, i, z] = todo.pop(), k = key(m, i, z); if (seen.has(k)) continue; seen.add(k); const P = plats[m.id], q = P[i], on = (o) => (o.y || G) === q.y && o.x >= q.x && o.x <= q.x + q.w && side(m, o.x) === z;
+      zones(m, q).forEach((b) => crossing(m)(z, b) && todo.push([m, i, b]));
+      P.forEach((r, j) => { if (j !== i && !(q.y === G && r.y === G) && q.y - r.y <= 58 && r.x - (q.x + q.w) < 62 && q.x - (r.x + r.w) < 62) for (const b of zones(m, r)) if (b === z) todo.push([m, j, b]); });
+      for (const c of m.climbs) if ((!c.need || has(c.need)) && c.x >= q.x && c.x <= q.x + q.w && (q.y === c.y || q.y === c.y1)) P.forEach((r, j) => { if ((r.y === c.y || r.y === c.y1) && c.x >= r.x && c.x <= r.x + r.w) todo.push([m, j, side(m, c.x)]); });
+      for (const o of [...m.folk, ...m.finds, ...m.lamps, ...m.picks]) if (on(o)) things.add(o.id);
+      for (const o of m.finds) if (on(o)) FINDS[o.id].flags.forEach((f) => flags.add(f));
+      for (const g of m.gates) if (on({ x: g.from })) flags.add(g.id);
+      if (things.has('resonance')) flags.add('gate');
+      for (const o of m.folk) if (on(o) && NEIGHBOURS[o.id]) for (let t = 0; t < 2; t++) NEIGHBOURS[o.id][1](has, (...f) => f.forEach((v) => flags.add(v)));
+      for (const d of m.doors) if (on(d) && !cut.includes(d.id)) { things.add(d.id); if (d.lock && !has(d.lock)) continue; if (d.sets) flags.add(d.sets); const [n, e] = doorAt(d.to), j = plats[n.id].findIndex((r) => r.y === (e.y || G) && e.x >= r.x && e.x <= r.x + r.w); assert.ok(j >= 0, `${e.id} has nothing under it`); todo.push([n, j, side(n, e.x)]); }
+    }
+    if (flags.size + things.size > n0) more = true;
+  }
+  return { flags, things, nodes: new Set([...seen].map((k) => { const [m, , z] = k.split('/'); return z || m; })) };
+};
+const HOME = [QUARTER[0], 0, 'casa-w'];
+test('quarter: every door has a partner that leads straight back, and both stand on something', () => {
+  for (const m of QUARTER) for (const d of m.doors) { const [n, e] = doorAt(d.to); assert.equal(e.to, d.id); assert.notEqual(n, m); assert.ok([{ x: 0, y: G, w: m.w }, ...m.solids.slice(3), ...m.ledges].some((q) => q.y === (d.y || G) && d.x >= q.x && d.x <= q.x + q.w), d.id); }
+  for (const k of LINKS.flatMap(([a, b]) => [a, b])) assert.ok(PLAN[k], k);
+});
+test('quarter: everything can be reached from the first stop, and every story finished', () => {
+  const r = explore(HOME); assert.deepEqual(Object.keys(PLAN).filter((k) => !r.nodes.has(k)), []);
+  for (const m of QUARTER) for (const o of [...m.doors, ...m.folk, ...m.finds, ...m.lamps]) assert.ok(r.things.has(o.id), o.id);
+  for (const f of ['q-ledger-done', 'q-marks-done', 'q-sixth-done', 'cellarkey', 'hooks', 'flame', 'bar', 'cellarbolt', 'sixth']) assert.ok(r.flags.has(f), f);
+});
+test('quarter: Trench Road has two separate routes, and needs one of them', () => {
+  assert.ok(explore(HOME, [], ['ce-out']).nodes.has('casa-e'), 'by the roofs and the veil'); assert.ok(explore(HOME, [], ['gate']).nodes.has('casa-e'), 'by the cellars');
+  assert.ok(!explore(HOME, [], ['gate', 'ce-out']).nodes.has('casa-e')); assert.ok(explore(HOME, [], ['bar']).nodes.has('casa-e'), 'without lifting the bar');
+  // either street behind the houses will do, and the terraces have two ways up
+  for (const c of [['l-spice'], ['l-riad'], ['sp-up'], ['bk-up']]) assert.ok(explore(HOME, [], c).nodes.has('casa-e') && explore(HOME, [], c).nodes.has('terraces'), c.join());
+});
+test('quarter: no place is a trap, whatever has or has not been done', () => {
+  for (const m of QUARTER) for (const d of m.doors) for (const open of [[], ['cellarkey'], ['hooks'], ['cellarbolt', 'gate'], ['sixth']]) {
+    if ((m.id === 'canteen' || (m.id === 'casa' && d.x > 2036)) && !open.includes('gate')) continue; // nobody gets there with both ways still shut
+    const j = tops(m).findIndex((q) => q.y === (d.y || G) && d.x >= q.x && d.x <= q.x + q.w); assert.ok(explore([m, j, m.id === 'casa' ? nodeAt(m, d.x) : ''], open).nodes.has('casa-w'), `stuck at ${d.id} with ${open}`);
+  }
+});
+test('quarter: a plain walk through the rules: ladder, door, rope, bolt', () => {
+  const s = rig(); const to = (id) => { const [m] = doorAt(id); assert.ok(useDoor(s, m.doors.find((d) => d.id === id)), id); s.foes = []; };
+  to('l-spice'); assert.equal(s.p.x, 60); s.p.x = 420; s.run(90, { x: 0, up: true }); assert.equal(s.p.y, 290); assert.equal(s.p.st, 'idle');
+  s.run(4, { x: 0, down: true }); assert.equal(s.p.st, 'climb'); s.run(1, { x: 1, jumpP: 1 }); assert.notEqual(s.p.st, 'climb'); s.run(90); assert.ok(s.p.ground);
+  s.p.x = 420; s.p.y = G; s.run(30, { x: 0, up: true }); const y = s.p.y; s.run(30); assert.equal(s.p.y, y, 'hangs still');
+  const c = doorAt('cf-down')[1]; assert.equal(useDoor(s, c), false); const bolt = doorAt('l-cellar')[1]; assert.equal(useDoor(s, bolt), false); to('ce-out'); assert.ok(s.p.x > 2036); to('l-cellar');
+});
+test('quarter: the rough wall holds only the hooks', () => {
+  const go = (flags) => { const s = rig({ save: { lamp: 'rooflamp', flags } }); s.p.x = 1000; s.run(200, { x: 0, up: true }); return s.p.y; }; assert.equal(go([]), G); assert.equal(go(['hooks']), 120);
+});
+test('quarter: walking into the bar goes nowhere until it is lifted', () => {
+  for (const [flags, past] of [[[], false], [['bar'], true]]) { const s = rig({ x: 1180, save: { flags } }); s.run(120, { x: 1 }); assert.equal(s.p.x > 1260, past); }
+});
+test('quarter: a tall block has a step on both sides', () => {
+  for (const m of QUARTER.filter((q) => q.region)) for (const c of m.solids.slice(3)) if (G - c.y > 58) for (const near of [(r) => r.x + r.w === c.x, (r) => r.x === c.x + c.w]) assert.ok(m.solids.slice(3).some((r) => near(r) && G - r.y <= 58), `${m.id} at ${c.x}`);
+});
