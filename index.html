@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0920">
+<title>CASA: The Unseen</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/medina.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" role="img" aria-label="Side view of the Old Medina at night"></canvas>
+  <div id="bars" aria-hidden="true"></div>
+
+  <div id="bossbar" hidden><span id="bossname">The Knocking Gate</span><div class="track"><i id="bosshp"></i></div><div class="track thin"><i id="bossposture"></i></div></div>
+  <p id="hint" role="status"></p>
+  <p id="toast" role="status"></p>
+
+  <section id="title" class="screen" hidden>
+    <h1><canvas id="logo" width="190" height="74" role="img" aria-label="CASA"></canvas><span>The Unseen</span></h1>
+    <nav class="menu">
+      <button data-go="continue" id="b-continue">Continue</button>
+      <button data-go="new" id="b-new">New game</button>
+      <button data-go="outfit">Outfits</button>
+      <button data-go="controls">Controls</button>
+      <button data-go="settings">Settings</button>
+    </nav>
+  </section>
+
+  <section id="talk" hidden>
+    <b id="who"></b>
+    <p id="line" aria-hidden="true"></p>
+    <p id="liveline" class="sr" aria-live="polite"></p>
+    <button id="next">Next</button>
+  </section>
+  <button id="skip" hidden>Skip intro</button>
+
+  <section id="pause" class="panel" role="dialog" aria-label="Paused" hidden>
+    <h2>Paused</h2>
+    <nav class="menu">
+      <button data-go="resume">Resume</button>
+      <button data-go="map">Map</button>
+      <button data-go="outfit">Outfits</button>
+      <button data-go="controls">Controls</button>
+      <button data-go="settings">Settings</button>
+      <button data-go="lamp">Return to last lamp</button>
+      <button data-go="title">Save and quit to title</button>
+    </nav>
+  </section>
+
+  <section id="map" class="panel wide" role="dialog" aria-label="Map" hidden>
+    <h2>Map</h2>
+    <canvas id="mapart" width="330" height="120" role="img" aria-label="Tram line with the Old Medina open and three districts closed"></canvas>
+    <div id="rides"></div>
+    <ul id="districts">
+      <li class="open"><b>Old Medina</b><span id="here"></span></li>
+      <li><b>Downtown</b><span>Trams, neon and rain. Not in this build</span></li>
+      <li><b>Finance City</b><span>Glass towers. Not in this build</span></li>
+      <li><b>Atlas road</b><span>Mountain villages. Not in this build</span></li>
+    </ul>
+    <button class="back" data-go="back">Back</button>
+  </section>
+
+  <section id="outfit" class="panel wide" role="dialog" aria-label="Outfits" hidden>
+    <h2>Outfits</h2>
+    <div id="fits"></div>
+    <button class="back" data-go="back">Back</button>
+  </section>
+
+  <section id="controls" class="panel wide" role="dialog" aria-label="Controls" hidden>
+    <h2>Controls</h2>
+    <table>
+      <thead><tr><th></th><th>Keyboard</th><th>Gamepad</th><th>Touch</th></tr></thead>
+      <tbody>
+        <tr><th>Move</th><td>← → or A D</td><td>Stick, d-pad</td><td>← →</td></tr>
+        <tr><th>Jump</th><td>Space or W</td><td>A</td><td>Jump</td></tr>
+        <tr><th>Strike</th><td>J or X</td><td>X</td><td>Strike</td></tr>
+        <tr><th>Low sweep</th><td>↓ + strike</td><td>Down + X</td><td>↓ + Strike</td></tr>
+        <tr><th>Parry</th><td>K or C</td><td>Y or RB</td><td>Parry</td></tr>
+        <tr><th>Barrier</th><td>Hold parry</td><td>Hold Y</td><td>Hold Parry</td></tr>
+        <tr><th>Shockwave</th><td>Hold strike</td><td>Hold X</td><td>Hold Strike</td></tr>
+        <tr><th>Dodge</th><td>L or Shift</td><td>B</td><td>Dodge</td></tr>
+        <tr><th>Drop down</th><td>↓ + jump</td><td>Down + A</td><td>↓ + Jump</td></tr>
+        <tr><th>Talk, rest</th><td>↑ or E</td><td>Up</td><td>On-screen prompt</td></tr>
+        <tr><th>Pause, map</th><td>Esc, M</td><td>Start, Back</td><td>Pause</td></tr>
+      </tbody>
+    </table>
+    <p>Enemies strike on the beat. A round ring closes as the blow lands: parry it. A diamond cannot be parried: jump, dodge or raise the barrier.</p>
+    <button class="back" data-go="back">Back</button>
+  </section>
+
+  <section id="settings" class="panel" role="dialog" aria-label="Settings" hidden>
+    <h2>Settings</h2>
+    <label>Overall volume <input type="range" id="s-master" min="0" max="1" step="0.05"></label>
+    <label>Drums and strings <input type="range" id="s-music" min="0" max="1" step="0.05"></label>
+    <label>Effects <input type="range" id="s-sfx" min="0" max="1" step="0.05"></label>
+    <label class="check"><input type="checkbox" id="s-mute"> Mute all sound</label>
+    <label>Timing window <select id="s-window"><option value="standard">Standard</option><option value="wide">Wide</option><option value="widest">Widest</option></select></label>
+    <label class="check"><input type="checkbox" id="s-assist"> Rhythm assist: every strike counts as on the beat</label>
+    <label class="check"><input type="checkbox" id="s-calm"> Reduce shake and flashes</label>
+    <button class="back" data-go="back">Back</button>
+  </section>
+
+  <section id="rest" class="panel" role="dialog" aria-label="Lamp" hidden>
+    <h2 id="lampname">Lamp</h2>
+    <p>Rested. The street has filled again behind you.</p>
+    <nav class="menu">
+      <button data-go="resume">Walk on</button>
+      <button data-go="map">Map and tram</button>
+      <button data-go="outfit">Outfits</button>
+    </nav>
+  </section>
+
+  <section id="end" class="panel" role="dialog" aria-label="End of the first chapter" hidden>
+    <h2>The knocking has stopped</h2>
+    <p>This is where the first chapter ends. The other districts are not built yet.</p>
+    <p id="stats"></p>
+    <nav class="menu">
+      <button data-go="resume">Keep exploring</button>
+      <button data-go="outfit">Try the charcoal coat</button>
+      <button data-go="title">Return to title</button>
+    </nav>
+  </section>
+
+  <button id="b-pause" aria-label="Pause" hidden>II</button>
+  <p id="loading">Lighting the lamps…</p>
+</main>
+<div id="touch" hidden>
+  <div class="pad left"><button data-k="left" aria-label="Left">←</button><button data-k="down" aria-label="Down">↓</button><button data-k="right" aria-label="Right">→</button></div>
+  <button data-k="up" id="t-act" hidden>Talk</button>
+  <div class="pad right"><button data-k="parry">Parry</button><button data-k="dodge">Dodge</button><button data-k="atk">Strike</button><button data-k="jump">Jump</button></div>
+</div>
+<noscript>This game needs JavaScript.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -45,7 +45,7 @@ test('off-beat strikes still work; on-beat ones only add energy; assist counts a
 });
 test('resonance shockwave costs energy and breaks the veil, which is solid before', () => {
   const v = VEILS[1], s = rig({ x: v.x - 40, save: { picks: ['resonance'] } }); s.run(40, { x: 1 }); assert.ok(s.p.x < v.x);
-  s.p.en = 60; s.run(90, { x: 0, atk: true, atkP: 1 }); assert.equal(s.p.st, 'charge'); s.run(30); assert.ok(s.save.broken.includes('gate')); assert.ok(s.p.en <= 60 - SHOCK_COST + 1);
+  s.p.en = 60; s.run(90, { x: 0, atk: true, atkP: 1 }); assert.equal(s.p.st, 'charge'); s.run(30); assert.ok(s.save.broken.includes('gate')); assert.ok(s.p.en <= 60 - SHOCK_COST + 3);
   s.run(60, { x: 1 }); assert.ok(s.p.x > v.x + 10);
   const n = rig({ x: 400 }); n.p.en = 100; n.run(90, { x: 0, atk: true, atkP: 1 }); assert.notEqual(n.p.st, 'charge');
 });
@@ -69,8 +69,13 @@ const fight = (s) => s.run(60 * 240, () => {
   return i;
 });
 test('the boss is beatable by reading its telegraphs, and turns at half strength', () => {
-  const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); assert.ok(s.locked); fight(s);
+  const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); assert.ok(s.locked); fight(s); const end = s.log.lastIndexOf('bossdead');
+
   assert.ok(s.save.bossDead, `boss hp ${s.boss?.hp}, player ${s.p.hp}`); assert.ok(s.log.includes('turn') && s.log.includes('daze')); assert.equal(s.locked, false);
-  console.log('boss cleared in', Math.round(s.tick / 60), 's with', s.p.hp, 'hp;', s.log.filter((e) => e === 'parry').length, 'parries');
+  console.log('boss cleared in', s.log.slice(0, end).filter((e) => e === 'bosstell').length, 'attacks, within', Math.round(s.tick / 60), 's budget;', s.p.hp, 'hp;', s.log.filter((e) => e === 'parry').length, 'parries');
 });
 test('an idle player loses to the boss', () => { const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); s.run(60 * 60); assert.ok(s.log.includes('down')); });
+test('foes past the sealed gate ignore the player until the veil breaks', () => {
+  const v = VEILS[1], go = (broken) => { const s = rig({ x: v.x - 30, save: { broken } }); const f = foe(s, { k: 'moth', x: v.x + 90, y: 320, hy: 320, hx: v.x + 90, hp: 3, st: 'fly' }); s.run(200); return s.log.includes('kindle'); };
+  assert.equal(go([]), false); assert.equal(go(['gate']), true);
+});

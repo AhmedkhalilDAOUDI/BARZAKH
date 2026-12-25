@@ -389,6 +389,8 @@ export function paintBackdrops() {
   }
   for (const x of [330, 1180]) { near.rect(x, 0, 1, 46, N); near.poly([[x - 6, 48], [x, 40], [x + 7, 48], [x + 5, 62], [x, 68], [x - 5, 62]], N); near.rect(x - 2, 50, 5, 9, hex('#6b3a1c')); }
   for (const x of [480, 1330]) for (let f = 0; f < 9; f++) { const a = Math.PI * (0.08 + f * 0.105); for (let t = 0; t < 72; t++) { const px = x + Math.cos(a) * t, py = 330 - Math.sin(a) * t * 0.75 + t * t * 0.007; near.rect(px, py, 2, 2 + Math.round(6 * Math.sin((t / 72) * 3.14)), N); } }
+  // the whole frame is multiplied by night light later, so lift the backdrops to compensate
+  for (const [b, k] of [[sky, 1.5], [far, 1.3], [mid, 1.4]]) for (let i = 0; i < b.d.length; i++) { const c = b.d[i]; if (c) b.d[i] = (0xff000000 | (Math.min(255, ((c >>> 16) & 255) * k * 0.86) << 16) | (Math.min(255, ((c >>> 8) & 255) * k) << 8) | Math.min(255, (c & 255) * k)) >>> 0; }
   return { sky: sky.canvas(), far: far.canvas(), mid: mid.canvas(), near: near.canvas() };
 }
 
@@ -403,4 +405,3 @@ export function glowSprite(r, rgb, k = 1) {
   }
   return b.canvas();
 }
-export { LAMPS };

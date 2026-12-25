@@ -1,9 +1,0 @@
-<body style="margin:0;background:#2b3158"><canvas id=c></canvas><script type=module>
-import {bakeHero,OUTFITS,ANIMS,HW,HH} from '/src/hero.js';
-const q=new URLSearchParams(location.search);const Z=+q.get('z')||2;
-const list=(q.get('a')||Object.keys(ANIMS).join()).split(','), outs=(q.get('o')||'night').split(',');
-const c=document.getElementById('c'),n=Math.max(...list.map(a=>ANIMS[a].length));
-const cw=+q.get('cw')||HW,chh=+q.get('ch')||HH;
-c.width=cw*n*Z;c.height=chh*list.length*outs.length*Z;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(Z,Z);
-let r=0;for(const o of outs){const t=performance.now();const b=bakeHero(o);console.log(o,performance.now()-t);for(const a of list){b[a].forEach((f,i)=>{g.save();g.beginPath();g.rect(i*cw,r*chh,cw,chh);g.clip();const dx=i*cw-(HW-cw)/2,dy=r*chh-(HH-chh)+4;g.drawImage(f.img,dx,dy);g.globalCompositeOperation='lighter';g.drawImage(f.fx,dx,dy);g.restore()});r++}}
-document.title='ok'</script>

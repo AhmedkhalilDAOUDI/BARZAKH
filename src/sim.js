@@ -35,7 +35,7 @@ export function resetFoes(s) {
   s.foes = SPAWNS.map((q, i) => ({ id: i, k: q.k, twin: q.twin, x: q.x, y: q.y || groundAt(q.x, q.x > 1580 && q.x < 1992 && i === 5 ? 250 : G - 2), hx: q.x, hy: q.y || G, vx: 0, vy: 0, face: -1, hp: q.k === 'moth' ? 3 : 6, st: q.k === 'moth' ? 'fly' : 'heap', t: 0, flash: 0, due: 0, n: 0, cd: 60 }));
 }
 const groundAt = (x, y) => { let b = G; for (const l of LEDGES) if (x > l.x && x < l.x + l.w && l.y >= y && l.y < b) b = l.y; return b; };
-const makeBoss = () => ({ x: 2930, st: 'sleep', t: 0, hp: 44, max: 44, phase: 1, posture: 0, face: -1, flash: 0, i: 0, due: 0, hits: 0, cols: [], hands: [0, 1].map((n) => ({ n, x: 2930 + (n ? 76 : -76), y: G - 90, kind: 'palm', hot: 0, down: 0, live: false })) });
+const makeBoss = () => ({ x: 2930, st: 'sleep', t: 0, hp: 100, max: 100, phase: 1, posture: 0, face: -1, flash: 0, i: 0, due: 0, hits: 0, cols: [], hands: [0, 1].map((n) => ({ n, x: 2930 + (n ? 76 : -76), y: G - 90, kind: 'palm', hot: 0, down: 0, live: false })) });
 
 const emit = (s, t, o = {}) => s.ev.push({ t, ...o });
 const solids = (s) => {
@@ -205,11 +205,11 @@ export function claimBeat(s, lead, self) {
   return d;
 }
 function foes(s) {
-  const p = s.p;
+  const p = s.p, gate = VEILS.find((v) => v.id === 'gate'), shut = !s.save.broken.includes('gate');
   for (const f of s.foes) {
     if (f.hp <= 0) continue;
     f.t++; if (f.flash) f.flash--;
-    const dx = p.x - f.x, dy = p.y - f.y, near = Math.abs(dx) < 280 && p.st !== 'down';
+    const dx = p.x - f.x, dy = p.y - f.y, near = Math.abs(dx) < 280 && p.st !== 'down' && !(shut && (f.x > gate.x) !== (p.x > gate.x));
     if (f.k === 'shardling') {
       const aware = near && Math.abs(dy) < 70;
       if (f.st === 'heap') { if (aware && Math.abs(dx) < 150) { f.st = 'rouse'; f.t = 0; emit(s, 'rouse', { x: f.x, y: f.y }); } }
@@ -235,7 +235,7 @@ function foes(s) {
       // stay on the ledge it was raised on
       if (f.y > f.hy0 + 4) { f.x = ox; }
       if (f.hy0 === undefined) f.hy0 = f.y;
-      const lg = LEDGES.find((l) => l.y === f.hy0); if (lg) f.x = clampv(f.x, lg.x + 12, lg.x + lg.w - 12);
+      const lg = LEDGES.find((l) => l.y === f.hy0 && f.hx >= l.x && f.hx <= l.x + l.w); if (lg) f.x = clampv(f.x, lg.x + 12, lg.x + lg.w - 12);
     } else {
       f.face = Math.sign(dx) || 1; if (f.cd) f.cd--;
       const aware = near && Math.abs(dy) < 190, side = f.x < p.x ? -1 : 1;
@@ -272,7 +272,7 @@ export const PATTERN = { 1: ['slam', 'sweep', 'knock'], 2: ['slam', 'rain', 'kno
 const rest = (B) => B.hands.forEach((h) => { h.live = false; h.down = 0; h.hot = 0; h.kind = 'palm'; });
 export function posture(s, n) {
   const B = s.boss; if (['daze', 'turn', 'dying', 'sleep', 'intro'].includes(B.st)) return;
-  B.posture += n; if (B.posture >= 4) { B.posture = 0; B.st = 'daze'; B.t = 0; rest(B); emit(s, 'daze', { x: B.x, y: G - 80 }); }
+  B.posture += n; if (B.posture >= 3) { B.posture = 0; B.st = 'daze'; B.t = 0; rest(B); emit(s, 'daze', { x: B.x, y: G - 80 }); }
 }
 const ease = (h, x, y, k, cap = 9) => { h.x += clampv((x - h.x) * k, -cap, cap); h.y += clampv((y - h.y) * k, -cap, cap); };
 function boss(s) {
@@ -290,6 +290,7 @@ function boss(s) {
     const tx = clampv(p.x + (B.x < p.x ? -112 : 112), ARENA.x0 + 70, ARENA.x1 - 70); B.x += clampv(tx - B.x, -0.7, 0.7); B.hands.forEach(idleHand);
     if (B.t > (B.phase === 2 ? 34 : 54)) {
       const L = PATTERN[B.phase]; B.st = L[B.i++ % L.length]; B.t = 0; B.hits = 0; B.from = s.beat; B.due = Math.ceil(s.beat + (B.st === 'sweep' ? 1.9 : 1.5)); B.dir = p.x > (ARENA.x0 + ARENA.x1) / 2 ? 1 : -1;
+      for (const h of B.hands) { h.due = B.due; h.struck = false; h.back = 0; }
       if (B.st === 'sweep') B.hands[0].x = clampv(B.hands[0].x, ARENA.x0, ARENA.x1);
       emit(s, 'bosstell', { k: B.st, x: B.x });
     }
@@ -315,7 +316,7 @@ function boss(s) {
     });
     if (done && B.st === 'slam') { B.hands.forEach((h) => { h.struck = false; h.back = 0; }); end(); }
   } else if (B.st === 'sweep') {
-    const h = B.hands[0], x0 = B.dir > 0 ? ARENA.x0 + 10 : ARENA.x1 - 14; h.kind = 'blade'; h.dir = B.dir; h.due = B.due; idleHand(B.hands[1]);
+    const h = B.hands[0], x0 = B.dir > 0 ? ARENA.x0 + 40 : ARENA.x1 - 44; h.kind = 'blade'; h.dir = B.dir; h.due = B.due; idleHand(B.hands[1]);
     if (s.beat < B.due) { h.hot = 2; ease(h, x0, G - 15, 0.12, 12); h.struck = false; if (B.t > 6) h.live = false; }
     else {
       if (!h.live) { h.live = true; h.x = x0; h.y = G - 15; emit(s, 'scythe', { x: h.x, y: G }); }

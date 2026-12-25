@@ -184,7 +184,7 @@ const hand = (kind, hot) => {
   if (kind === 'palm') { smoke(B, c, m - 18, 12, 13, 2); blk(c, m, 19, 10); band(c - 14, m - 9, 28, 5); for (let i = 0; i < 4; i++) blk(c - 20 + i * 12, m + 13, 6, 10, i * 0.03 - 0.03); blk(c + 25, m + 4, 6, 9, 0.02); }
   if (kind === 'fist') { smoke(B, c + 20, m, 15, 12, 3); blk(c + 2, m, 16, 16); band(c + 10, m - 15, 5, 30); for (let i = 0; i < 4; i++) blk(c - 14 + (i % 3 ? 0 : 2), m - 13 + i * 8.6, 8, 5, 0.04 - i * 0.05); blk(c - 3, m - 1, 7, 10, 0.08); }
   if (kind === 'blade') { smoke(B, c + 24, m, 11, 11, 4); blk(c + 9, m, 17, 11); band(c + 16, m - 10, 5, 21); for (let i = 0; i < 4; i++) blk(c - 17 - (i === 1 || i === 2 ? 4 : 0), m - 9 + i * 6.4, 16, 4, 0.05 - i * 0.05); blk(c + 2, m - 13, 9, 5, 0.1); }
-  if (hot) for (let i = 0; i < GW * GH; i++) if (B.d[i]) { const x = i % GW, y = (i / GW) | 0; if (noise(x * 0.22, y * 0.22, 40) > 0.6) { B.d[i] = hex(hot === 1 ? '#ffd58a' : '#ff8d7d'); F.d[i] = hex(hot === 1 ? '#b0702a' : '#a8323f'); } }
+  if (hot) for (let i = 0; i < GW * GH; i++) if (B.d[i]) { const x = i % GW, y = (i / GW) | 0; if (noise(x * 0.22, y * 0.22, 40) > 0.68) { B.d[i] = hex(hot === 1 ? '#ffd58a' : '#ff8d7d'); F.d[i] = hex(hot === 1 ? '#7a4a18' : '#6e2030'); } }
   return { body: B.finish(OUT, hex('#8b9df0'), hex('#ffc67a'), 0.4), fx: F };
 };
 

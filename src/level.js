@@ -39,14 +39,14 @@ export const SPAWNS = [
   { k: 'shardling', x: 610 }, { k: 'shardling', x: 900 },
   { k: 'moth', x: 1330, y: 300 }, { k: 'shardling', x: 1700 },
   { k: 'moth', x: 1700, y: 176 }, { k: 'shardling', x: 1880 },
-  { k: 'shardling', x: 2200, twin: true }, { k: 'moth', x: 2330, y: 290 }, { k: 'shardling', x: 2440, twin: true },
+  { k: 'shardling', x: 2200, twin: true }, { k: 'moth', x: 2270, y: 290 }, { k: 'shardling', x: 2400, twin: true },
 ];
 // Hints name actions; the UI swaps in the glyphs for keyboard, gamepad or touch.
 export const HINTS = [
-  { x0: 230, x1: 420, t: '{move} to walk, {jump} to jump' },
-  { x0: 420, x1: 690, t: '{strike} to strike. {parry} as the ring closes to parry' },
-  { x0: 690, x1: 840, t: 'Hold {jump} to jump higher' },
-  { x0: 850, x1: 985, t: '{down} + {strike} sweeps low, {dodge} slips through a blow' },
+  { x0: 230, x1: 420, t: 'Walk: {move}   Climb: {jump}' },
+  { x0: 420, x1: 690, t: 'Hit: {strike}   Block as the ring closes: {parry}' },
+  { x0: 690, x1: 840, t: 'Hold {jump} to climb higher' },
+  { x0: 850, x1: 985, t: 'Low sweep: {down} + {strike}   Slip through a blow: {dodge}' },
   { x0: 1230, x1: 1390, t: 'Parry a flame to send it back, or leap and strike' },
   { x0: 1400, x1: 1560, t: 'Awnings and balconies lead to the roofs' },
   { x0: 1960, x1: 2030, t: 'Hold {strike} until the staff rings, then let go', need: 'resonance', veil: 'gate' },
