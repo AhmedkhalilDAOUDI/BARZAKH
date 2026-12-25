@@ -1,0 +1,8 @@
+<body style="margin:0;background:#2b3158"><canvas id=c width=1500 height=1160></canvas><script type=module>
+import {bakeFoes} from '/src/foes.js';const g=document.getElementById('c').getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
+const t=performance.now(),b=bakeFoes();console.log('foes',performance.now()-t);
+const d=(f,x,y)=>{g.globalCompositeOperation='source-over';g.drawImage(f.img,x,y);g.globalCompositeOperation='lighter';g.drawImage(f.fx,x,y)};
+let x=0,y=0;for(const k in b.shardling)for(const f of b.shardling[k]){d(f,x,y);x+=106;if(x>650){x=0;y+=88}}
+y=270;x=0;for(const r of b.moth)for(const f of r){d(f,x,y);x+=88}
+y=335;x=0;for(const k in b.gate){d(b.gate[k][0],x,y);x+=160}
+x=490;y=340;for(const k in b.hand){b.hand[k].forEach((f,i)=>d(f,x+i*78,y));y+=66}document.title='ok'</script>

@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createSim, step, freshSave, FPB, MAX_HP, spawn, SHOCK_COST } from '../src/sim.js';
+import { G, ARENA, VEILS } from '../src/level.js';
+
+const NONE = { x: 0 };
+const rig = (o = {}) => {
+  const s = createSim({ ...freshSave(), ...o.save }, o.opts); let f = 0;
+  s.foes = []; s.p.inv = 0; if (o.x) s.p.x = o.x;
+  s.log = [];
+  s.run = (n, inp = NONE) => { for (let i = 0; i < n; i++) { step(s, typeof inp === 'function' ? inp(i, s) : i === 0 ? inp : { ...inp, jumpP: 0, atkP: 0, parryP: 0, dodgeP: 0 }, ++f / FPB); s.log.push(...s.ev.map((e) => e.t)); s.ev.length = 0; } return s; };
+  return s;
+};
+const foe = (s, o) => { const f = { id: 0, k: 'shardling', hx: 0, hy: G, y: G, vx: 0, vy: 0, face: -1, hp: 6, st: 'stalk', t: 0, flash: 0, due: 0, n: 0, cd: 0, ...o }; s.foes.push(f); return f; };
+
+test('run has inertia, jump clears an awning, tap jump is lower', () => {
+  const s = rig({ x: 400 }); s.run(3, { x: 1 }); assert.ok(s.p.vx > 0.4 && s.p.vx < 1.2);
+  s.run(30, { x: 1 }); const v = s.p.vx; s.run(2); assert.ok(s.p.vx > 0 && s.p.vx < v);
+  const peak = (hold) => { const q = rig({ x: 400 }); let m = 0; q.run(60, (i) => ({ x: 0, jump: i < hold, jumpP: i === 0 })); const r = rig({ x: 400 }); for (let i = 0; i < 60; i++) { r.run(1, { x: 0, jump: i < hold, jumpP: i === 0 }); m = Math.max(m, G - r.p.y); } return m; };
+  assert.ok(peak(60) > 54 && peak(60) < 80, `full ${peak(60)}`); assert.ok(peak(2) < 40);
+});
+test('three-strike combo chains from buffered presses and banishes a foe', () => {
+  const s = rig({ x: 400 }); foe(s, { x: 436, hp: 4, st: 'daze' }); const seen = [];
+  s.run(70, (i) => { if (seen.at(-1) !== s.p.st) seen.push(s.p.st); return { x: 0, atk: i % 11 < 3, atkP: i % 11 === 0 }; });
+  assert.deepEqual(seen.filter((k) => k.startsWith('atk')).slice(0, 3), ['atk1', 'atk2', 'atk3']); assert.equal(s.foes.length, 0);
+});
+test('enemy blows land on a beat; a parry just before it staggers and charges', () => {
+  const s = rig({ x: 400 }); const f = foe(s, { x: 440 }); s.run(1);
+  assert.equal(f.st, 'wind'); assert.ok(Number.isInteger(f.due)); const en = s.p.en;
+  while (f.st === 'wind') s.run(1, { x: 0, parryP: s.beat > f.due - 0.12 && s.p.st !== 'parry' });
+  assert.ok(Math.abs(s.beat - f.due) < 0.05); s.run(20);
+  assert.equal(f.st, 'daze'); assert.equal(s.p.hp, MAX_HP); assert.ok(s.p.en >= en + 20);
+});
+test('unanswered blow hurts; dodge slips it; guard spends energy', () => {
+  const go = (act, en = 0) => { const s = rig({ x: 400 }); s.p.en = en; const f = foe(s, { x: 440 }); s.run(1); while (s.beat < f.due + 0.5) s.run(1, act(f, s)); return s; };
+  assert.equal(go(() => NONE).p.hp, MAX_HP - 1);
+  assert.equal(go((f, s) => ({ x: -1, dodgeP: s.beat > f.due - 0.1 && s.beat < f.due - 0.06 })).p.hp, MAX_HP);
+  let first = true; const g = go(() => { const r = { x: 0, parry: true, parryP: first }; first = false; return r; }, 100);
+  assert.equal(g.p.hp, MAX_HP); assert.ok(g.p.en < 80); assert.ok(g.log.includes('guard'));
+});
+test('off-beat strikes still work; on-beat ones only add energy; assist counts all', () => {
+  const go = (phase, opts) => { const s = rig({ x: 400, opts }); s.p.en = 50; foe(s, { x: 436, st: 'daze' }); while (Math.abs((s.beat % 1) - phase) > 0.02) s.run(1); s.run(16, { x: 0, atkP: 1 }); return [s.p.en, s.foes[0].hp]; };
+  const on = go(0.98), off = go(0.5), as = go(0.5, { assist: true });
+  assert.equal(on[1], off[1]); assert.ok(on[0] > off[0]); assert.equal(as[0], on[0]);
+});
+test('resonance shockwave costs energy and breaks the veil, which is solid before', () => {
+  const v = VEILS[1], s = rig({ x: v.x - 40, save: { picks: ['resonance'] } }); s.run(40, { x: 1 }); assert.ok(s.p.x < v.x);
+  s.p.en = 60; s.run(90, { x: 0, atk: true, atkP: 1 }); assert.equal(s.p.st, 'charge'); s.run(30); assert.ok(s.save.broken.includes('gate')); assert.ok(s.p.en <= 60 - SHOCK_COST + 1);
+  s.run(60, { x: 1 }); assert.ok(s.p.x > v.x + 10);
+  const n = rig({ x: 400 }); n.p.en = 100; n.run(90, { x: 0, atk: true, atkP: 1 }); assert.notEqual(n.p.st, 'charge');
+});
+test('a parried flame returns to the moth', () => {
+  const s = rig({ x: 400 }); const f = foe(s, { k: 'moth', x: 490, y: 330, hy: 330, hx: 490, hp: 3, st: 'fly' });
+  s.run(400, () => ({ x: 0, parryP: s.shots.some((q) => q.own === 'foe' && Math.abs(q.x - s.p.x) < 28) && s.p.st !== 'parry' }));
+  assert.ok(f.hp <= 0); assert.equal(s.p.hp, MAX_HP);
+});
+test('falling returns the player to the lit lamp with foes restored', () => {
+  const s = rig({ x: 400 }); s.p.hp = 1; const f = foe(s, { x: 440 }); s.run(260); assert.ok(s.log.includes('respawn')); s.save.lamp = 'fountain'; spawn(s);
+  assert.equal(s.p.hp, MAX_HP); assert.equal(s.p.x, 1034); assert.equal(s.foes.length, 9); assert.ok(f);
+});
+// A scripted opponent that reads only the telegraphs the player sees.
+const fight = (s) => s.run(60 * 240, () => {
+  const B = s.boss, p = s.p; if (!B) return NONE; const h = B.hands, i = { x: 0 };
+  const near = Math.abs(B.x - p.x);
+  if (B.st === 'slam' || B.st === 'knock') { for (const k of h) if (k.due && s.beat > k.due - 0.14 && s.beat < k.due && Math.abs(k.x - p.x) < 80) i.parryP = p.st !== 'parry'; if (h.some((k) => k.hot && s.beat > k.due - 0.6)) return i; }
+  if (B.st === 'sweep') { if (h[0].live && Math.abs(h[0].x - p.x) < 62) i.jumpP = p.ground; i.jump = true; return i; }
+  if (B.st === 'rain') { const nx = B.cols.filter((c) => !c.hit).sort((a, b) => a.due - b.due)[0]; if (nx) { const c = B.cols.filter((q) => q.due === nx.due).find((q) => Math.abs(q.x - p.x) < 30); if (c) i.x = p.x < c.x ? -1 : 1; } return i; }
+  if (near > 74) i.x = Math.sign(B.x - p.x); else if (s.tick % 11 === 0) { i.atkP = 1; if (Math.sign(B.x - p.x) !== p.face) i.x = Math.sign(B.x - p.x); }
+  return i;
+});
+test('the boss is beatable by reading its telegraphs, and turns at half strength', () => {
+  const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); assert.ok(s.locked); fight(s);
+  assert.ok(s.save.bossDead, `boss hp ${s.boss?.hp}, player ${s.p.hp}`); assert.ok(s.log.includes('turn') && s.log.includes('daze')); assert.equal(s.locked, false);
+  console.log('boss cleared in', Math.round(s.tick / 60), 's with', s.p.hp, 'hp;', s.log.filter((e) => e === 'parry').length, 'parries');
+});
+test('an idle player loses to the boss', () => { const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); s.run(60 * 60); assert.ok(s.log.includes('down')); });
