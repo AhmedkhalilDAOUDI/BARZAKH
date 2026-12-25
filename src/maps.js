@@ -93,5 +93,36 @@ const tangier = {
   hints: [{ x0: 646, x1: 712, t: 'Planks hang over the drop: {jump}' }, { x0: 1224, x1: 1290, t: 'The ground feeds him. Three answers lift him off it: {parry}' }],
 };
 
-export const MAPS = [casa, tangier, atlas, desert];
+const chaouen = {
+  id: 'chaouen', w: 1700, arena: { x0: 1236, x1: 1680 }, tint: [142, 164, 214], rage: [128, 144, 204], weather: 'drops',
+  boss: { k: 'aisha', x: 1500, hp: 125, w: 34, h: 116, gap: 150, sp: 1.1, reach: 88, enter: 'fade', moves: { 1: [['spit', 2], ['burst'], ['rake', 2]], 2: [['burst'], ['shower', 3], ['spit', 3], ['combo', 2]] } },
+  cats: [[452, 312, 0], [690, 400, 1]], solids: [...shell(1700), { x: 360, y: 356, w: 60, h: 44, art: 'step' }, { x: 420, y: 312, w: 70, h: 88, art: 'step' }, { x: 490, y: 268, w: 130, h: 132, art: 'step' }, { x: 620, y: 324, w: 60, h: 76, art: 'step' }],
+  ledges: [{ x: 540, y: 216, w: 84, art: 'roof' }, { x: 736, y: 346, w: 86, art: 'roof' }, { x: 860, y: 296, w: 88, art: 'roof' }, { x: 984, y: 346, w: 80, art: 'roof' }],
+  veils: [], lamps: [{ id: 'bluegate', x: 200, name: 'The blue gate', stop: true }, { id: 'raselmaa', x: 1130, name: 'Ras el-Maa', stop: true }],
+  picks: [{ id: 'khamsa', x: 584, y: 216 }], folk: [{ id: 'rhimou', x: 116 }, { id: 'abdeslam', x: 288 }, { id: 'yamina', x: 1186 }],
+  foes: [{ k: 'ghoul', x: 560, y: 268 }, { k: 'ghoul', x: 760, twin: true }, { k: 'caller', x: 900, y: 296 }, { k: 'ghoul', x: 960 }],
+  hints: [{ x0: 310, x1: 362, t: 'The stairs climb to the roofs: {jump}' }, { x0: 1206, x1: 1262, t: 'She goes where the water goes. Watch the ground' }],
+};
+const fes = {
+  id: 'fes', w: 1740, arena: { x0: 1270, x1: 1720 }, tint: [196, 164, 116], rage: [176, 116, 92], weather: 'motes',
+  boss: { k: 'boughattat', x: 1540, hp: 130, w: 52, h: 96, gap: 90, sp: 0.8, reach: 90, shock: 1, drain: 25, moves: { 1: [['leap'], ['combo', 2], ['leap']], 2: [['leap', 3], ['combo', 3], ['shower', 2], ['rake', 2]] } },
+  cats: [[700, 352, 0], [1050, 400, 1]], solids: [...shell(1740), { x: 380, y: 352, w: 110, h: 48, art: 'vat' }, { x: 660, y: 352, w: 90, h: 48, art: 'vat' }, { x: 750, y: 306, w: 110, h: 94, art: 'vat' }],
+  ledges: [{ x: 524, y: 302, w: 96, art: 'beam' }, { x: 896, y: 258, w: 84, art: 'beam' }, { x: 1012, y: 212, w: 92, art: 'beam' }],
+  veils: [], lamps: [{ id: 'bluedoor', x: 200, name: 'The upper lane', stop: true }, { id: 'tanneries', x: 1168, name: 'The tanneries', stop: true }],
+  picks: [{ id: 'bowl', x: 1062, y: 212 }], folk: [{ id: 'ghita', x: 114 }, { id: 'mehdi', x: 268 }, { id: 'driss', x: 1226 }],
+  foes: [{ k: 'ghoul', x: 440, y: 352 }, { k: 'caller', x: 574, y: 302 }, { k: 'ghoul', x: 800, y: 306 }, { k: 'ghoul', x: 940, twin: true }],
+  hints: [{ x0: 320, x1: 382, t: 'Climb out of the lane: {jump}' }, { x0: 1240, x1: 1300, t: 'His weight takes your strength. Do not be under him' }],
+};
+const rabat = {
+  id: 'rabat', w: 1740, arena: { x0: 1270, x1: 1720 }, tint: [170, 184, 150], rage: [190, 160, 104], weather: 'flies',
+  boss: { k: 'warden', x: 1550, hp: 120, w: 46, h: 122, gap: 96, sp: 0.85, reach: 98, plate: 1, moves: { 1: [['combo', 2], ['charge'], ['rake', 2]], 2: [['combo', 3], ['shower', 3], ['charge', 2], ['rake', 3]] } },
+  cats: [[92, 400, 0]], solids: [...shell(1740), { x: 376, y: 350, w: 96, h: 50, art: 'wall' }, { x: 472, y: 300, w: 180, h: 100, art: 'wall' }, { x: 652, y: 350, w: 70, h: 50, art: 'wall' }],
+  ledges: [{ x: 540, y: 248, w: 92, art: 'nest' }, { x: 790, y: 346, w: 84, art: 'nest' }, { x: 914, y: 296, w: 90, art: 'nest' }],
+  veils: [], lamps: [{ id: 'oudaya', x: 200, name: 'The rampart gate', stop: true }, { id: 'garden', x: 1166, name: 'The walled garden', stop: true }],
+  picks: [{ id: 'feather', x: 586, y: 248 }], folk: [{ id: 'allal', x: 114 }, { id: 'hassan', x: 290 }, { id: 'zahra', x: 1222 }],
+  foes: [{ k: 'ghoul', x: 520, y: 300 }, { k: 'ghoul', x: 700, y: 350 }, { k: 'ghoul', x: 850, twin: true }, { k: 'caller', x: 960, y: 296 }],
+  hints: [{ x0: 316, x1: 378, t: 'Up onto the wall: {jump}' }, { x0: 1240, x1: 1300, t: 'Gold turns half of every blow. Bring him to his knees first: {parry}' }],
+};
+
+export const MAPS = [casa, rabat, tangier, chaouen, fes, atlas, desert];
 export const mapOf = (lamp) => MAPS.find((m) => m.lamps.some((l) => l.id === lamp)) || casa;
