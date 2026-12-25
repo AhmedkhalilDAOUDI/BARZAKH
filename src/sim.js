@@ -32,10 +32,9 @@ export function spawn(s) {
 }
 export function resetFoes(s) {
   s.shots = [];
-  s.foes = SPAWNS.map((q, i) => ({ id: i, k: q.k, twin: q.twin, x: q.x, y: q.y || groundAt(q.x, q.x > 1580 && q.x < 1992 && i === 5 ? 250 : G - 2), hx: q.x, hy: q.y || G, vx: 0, vy: 0, face: -1, hp: q.k === 'moth' ? 3 : 6, st: q.k === 'moth' ? 'fly' : 'heap', t: 0, flash: 0, due: 0, n: 0, cd: 60 }));
+  s.foes = SPAWNS.map((q, i) => ({ id: i, k: q.k, twin: q.twin, x: q.x, y: q.y || G, hx: q.x, hy: q.y || G, vx: 0, vy: 0, face: -1, hp: q.k === 'caller' ? 3 : 6, st: q.k === 'caller' ? 'stand' : 'heap', t: 0, flash: 0, due: 0, n: 0, cd: 60 }));
 }
-const groundAt = (x, y) => { let b = G; for (const l of LEDGES) if (x > l.x && x < l.x + l.w && l.y >= y && l.y < b) b = l.y; return b; };
-const makeBoss = () => ({ x: 2930, st: 'sleep', t: 0, hp: 100, max: 100, phase: 1, posture: 0, face: -1, flash: 0, i: 0, due: 0, hits: 0, cols: [], hands: [0, 1].map((n) => ({ n, x: 2930 + (n ? 76 : -76), y: G - 90, kind: 'palm', hot: 0, down: 0, live: false })) });
+const makeBoss = () => ({ x: 2930, st: 'sleep', t: 0, hp: 100, max: 100, phase: 1, posture: 0, face: -1, flash: 0, i: 0, due: 0, hits: 0, cols: [], walk: 0, wave: { x: 0, live: false }, hands: [0, 1].map((n) => ({ n, x: 2930 + (n ? 60 : -60), y: G - 40, kind: 'palm', hot: 0, down: 0, live: false })) });
 
 const emit = (s, t, o = {}) => s.ev.push({ t, ...o });
 const solids = (s) => {
@@ -164,7 +163,7 @@ function player(s, inp) {
   p.x = clampv(p.x, 12, WORLD_W - 24);
 }
 
-const foeBox = (f) => (f.k === 'moth' ? [f.x - 15, f.x + 15, f.y - 17, f.y + 17] : [f.x - 14, f.x + 14, f.y - (f.st === 'heap' ? 22 : 46), f.y]);
+const foeBox = (f) => (f.k === 'caller' ? [f.x - 13, f.x + 13, f.y - 62, f.y] : [f.x - 14, f.x + 14, f.y - (f.st === 'heap' ? 22 : 46), f.y]);
 function playerHits(s, mv) {
   const p = s.p, b = mv.box, a = p.face > 0 ? [p.x + b[0], p.x + b[1], p.y + b[2], p.y + b[3]] : [p.x - b[1], p.x - b[0], p.y + b[2], p.y + b[3]];
   let hit = false;
@@ -178,11 +177,11 @@ function playerHits(s, mv) {
   if (hit) { gain(s, p.on ? 11 : 5); s.stop = mv.heavy ? 6 : 3; if (p.st === 'air') p.vy = Math.min(p.vy, -2.2); if (p.on) emit(s, 'onbeat', { x: p.x + p.face * 44, y: p.y - 32 }); }
 }
 function hurtFoe(s, f, dmg, heavy, dir) {
-  f.hp -= dmg; f.flash = 6; emit(s, 'hit', { x: f.x - dir * 6, y: f.y - (f.k === 'moth' ? 0 : 26), heavy, dir });
-  if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - (f.k === 'moth' ? 0 : 22), k: f.k }); gain(s, 8); return; }
+  f.hp -= dmg; f.flash = 6; emit(s, 'hit', { x: f.x - dir * 6, y: f.y - (f.k === 'caller' ? 36 : 26), heavy, dir });
+  if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - 26, k: f.k }); gain(s, 8); return; }
   if (f.st === 'heap') { f.st = 'stalk'; f.t = 0; }
   if (f.st === 'daze') { f.vx = dir * 1; return; }
-  if (heavy || f.st !== 'wind') { f.st = 'hurt'; f.t = heavy ? -14 : 0; f.vx = dir * (heavy ? 3.6 : 1.9); if (f.k === 'moth') f.vy = -1; }
+  if (heavy || f.st !== 'wind') { f.st = 'hurt'; f.t = heavy ? -14 : 0; f.vx = dir * (heavy ? 3.6 : 1.9); }
 }
 export function hurtBoss(s, dmg, x, y) {
   const B = s.boss; if (B.st === 'dying') return;
@@ -210,7 +209,7 @@ function foes(s) {
     if (f.hp <= 0) continue;
     f.t++; if (f.flash) f.flash--;
     const dx = p.x - f.x, dy = p.y - f.y, near = Math.abs(dx) < 280 && p.st !== 'down' && !(shut && (f.x > gate.x) !== (p.x > gate.x));
-    if (f.k === 'shardling') {
+    if (f.k === 'ghoul') {
       const aware = near && Math.abs(dy) < 70;
       if (f.st === 'heap') { if (aware && Math.abs(dx) < 150) { f.st = 'rouse'; f.t = 0; emit(s, 'rouse', { x: f.x, y: f.y }); } }
       else if (f.st === 'rouse') { f.face = Math.sign(dx) || 1; if (f.t > 26) { f.st = 'stalk'; f.t = 0; f.cd = 14; } }
@@ -219,7 +218,7 @@ function foes(s) {
         if (Math.abs(dx) > 6) f.face = Math.sign(dx);
         const crowd = s.foes.some((o) => o !== f && o.hp > 0 && o.k === f.k && (o.st === 'wind' || o.st === 'strike') && Math.abs(o.x - f.x) < 160), want = !aware ? 0 : crowd ? 92 : 44;
         f.vx = !aware ? 0 : Math.abs(dx) > want + 6 ? f.face * 1.15 : Math.abs(dx) < want - 14 ? -f.face * 0.7 : 0;
-        if (aware && !crowd && !f.cd && Math.abs(dx) < 58) { f.st = 'wind'; f.t = 0; f.n = f.twin ? 2 : 1; f.due = claimBeat(s, 1.1, f); f.from = s.beat; emit(s, 'wind', { x: f.x, y: f.y }); }
+        if (aware && !crowd && !f.cd && Math.abs(dx) < 58) { f.st = 'wind'; f.t = 0; f.n = f.twin ? 2 : 1; f.alt = 0; f.due = claimBeat(s, 1.1, f); f.from = s.beat; emit(s, 'wind', { x: f.x, y: f.y }); }
       } else if (f.st === 'wind') { f.vx = 0; if (s.beat < f.due - 0.35 && Math.abs(dx) > 6) f.face = Math.sign(dx); if (s.beat >= f.due) { f.st = 'strike'; f.t = 0; f.struck = false; f.vx = f.face * 3.4; emit(s, 'slash', { x: f.x, y: f.y - 24 }); } }
       else if (f.st === 'strike') {
         f.vx *= 0.8;
@@ -228,27 +227,26 @@ function foes(s) {
           f.struck = true; const r = strikePlayer(s, { x: f.x, parry: true });
           if (r === 'parry') { f.st = 'daze'; f.t = 0; f.vx = -f.face * 2.6; }
         }
-        if (f.st === 'strike' && f.t > 14) { if (--f.n > 0) { f.st = 'wind'; f.t = 20; f.from = f.due; f.due += 1; if (f.due < s.beat + 0.3) f.due = Math.ceil(s.beat + 0.3); } else if (f.t > 44) { f.st = 'stalk'; f.t = 0; f.cd = 34 + ((f.id * 17) % 30); } else f.n = 0; }
+        if (f.st === 'strike' && f.t > 14) { if (--f.n > 0) { f.st = 'wind'; f.alt = 1; f.t = 20; f.from = f.due; f.due += 1; if (f.due < s.beat + 0.3) f.due = Math.ceil(s.beat + 0.3); } else if (f.t > 44) { f.st = 'stalk'; f.t = 0; f.cd = 34 + ((f.id * 17) % 30); } else f.n = 0; }
       } else if (f.st === 'hurt') { f.vx *= 0.86; if (f.t > 16) { f.st = 'stalk'; f.t = 0; f.cd = 20; } }
       else if (f.st === 'daze') { f.vx *= 0.88; if (f.t > 80) { f.st = 'stalk'; f.t = 0; f.cd = 30; } }
-      f.vy = Math.min(7, f.vy + 0.34); const ox = f.x; move(s, f, 11, 40);
-      // stay on the ledge it was raised on
-      if (f.y > f.hy0 + 4) { f.x = ox; }
-      if (f.hy0 === undefined) f.hy0 = f.y;
-      const lg = LEDGES.find((l) => l.y === f.hy0 && f.hx >= l.x && f.hx <= l.x + l.w); if (lg) f.x = clampv(f.x, lg.x + 12, lg.x + lg.w - 12);
     } else {
       f.face = Math.sign(dx) || 1; if (f.cd) f.cd--;
-      const aware = near && Math.abs(dy) < 190, side = f.x < p.x ? -1 : 1;
-      let tx = f.hx, ty = f.hy;
-      if (aware) { tx = p.x + side * 92; ty = Math.max(f.hy - 60, p.y - 74); }
-      ty += Math.sin(s.tick * 0.05 + f.id) * 7;
-      if (f.st === 'fly' || f.st === 'wind') {
-        const k = f.st === 'wind' ? 0.3 : 1; f.vx += clampv((tx - f.x) * 0.004, -0.09, 0.09) * k; f.vy += clampv((ty - f.y) * 0.006, -0.1, 0.1) * k; f.vx *= 0.955; f.vy *= 0.94;
-        if (f.st === 'fly' && aware && !f.cd && Math.abs(dx) < 170) { f.st = 'wind'; f.t = 0; f.due = claimBeat(s, 1.2, f); f.from = s.beat; emit(s, 'kindle', { x: f.x, y: f.y }); }
-        else if (f.st === 'wind' && s.beat >= f.due) { const a = Math.atan2(p.y - 28 - f.y, dx); s.shots.push({ x: f.x + f.face * 6, y: f.y + 8, vx: Math.cos(a) * 2.9, vy: Math.sin(a) * 2.9, own: 'foe', from: f, life: 150 }); f.st = 'fly'; f.t = 0; f.cd = 105; f.vx -= f.face * 1.4; emit(s, 'spit', { x: f.x, y: f.y }); }
-      } else if (f.st === 'hurt' || f.st === 'daze') { f.vx *= 0.92; f.vy = f.vy * 0.92 + 0.05; if (f.t > (f.st === 'daze' ? 90 : 20)) { f.st = 'fly'; f.t = 0; f.cd = 50; } }
-      f.x += f.vx; f.y += f.vy;
+      const aware = near && Math.abs(dy) < 190, far = Math.abs(dx);
+      if (f.st === 'stand') {
+        // keeps its distance on foot: gives ground when crowded, closes when out of range
+        f.vx = !aware ? 0 : far < 62 ? -f.face * 0.75 : far > 150 && far < 240 ? f.face * 0.6 : 0;
+        if (aware && !f.cd && far < 185) { f.st = 'wind'; f.t = 0; f.due = claimBeat(s, 1.2, f); f.from = s.beat; emit(s, 'kindle', { x: f.x, y: f.y - 60 }); }
+      } else if (f.st === 'wind') {
+        f.vx = 0;
+        if (s.beat >= f.due) { const x = f.x + f.face * 18, y = f.y - 46, a = Math.atan2(p.y - 28 - y, p.x - x); s.shots.push({ x, y, vx: Math.cos(a) * 2.9, vy: Math.sin(a) * 2.9, own: 'foe', from: f, life: 150 }); f.st = 'cast'; f.t = 0; f.cd = 105; emit(s, 'spit', { x, y }); }
+      } else { f.vx *= 0.88; if (f.t > (f.st === 'daze' ? 90 : 24)) { f.st = 'stand'; f.t = 0; f.cd = Math.max(f.cd, 50); } }
     }
+    f.vy = Math.min(7, f.vy + 0.34); const ox = f.x; move(s, f, 11, 40);
+    // stay on the ledge it was raised on
+    if (f.hy0 === undefined) f.hy0 = f.y;
+    if (f.y > f.hy0 + 4) f.x = ox;
+    const lg = LEDGES.find((l) => l.y === f.hy0 && f.hx >= l.x && f.hx <= l.x + l.w); if (lg) f.x = clampv(f.x, lg.x + 12, lg.x + lg.w - 12);
   }
   s.foes = s.foes.filter((f) => f.hp > 0);
 }
@@ -256,7 +254,7 @@ function shots(s) {
   const p = s.p;
   for (const q of s.shots) {
     q.life--; 
-    if (q.own === 'p') { const f = q.from; if (f.hp > 0) { const a = Math.atan2(f.y - q.y, f.x - q.x); q.vx = Math.cos(a) * 6.4; q.vy = Math.sin(a) * 6.4; if (Math.hypot(f.x - q.x, f.y - q.y) < 14) { q.dead = true; hurtFoe(s, f, 3, true, Math.sign(q.vx)); } } }
+    if (q.own === 'p') { const f = q.from; if (f.hp > 0) { const fy = f.y - 36, a = Math.atan2(fy - q.y, f.x - q.x); q.vx = Math.cos(a) * 6.4; q.vy = Math.sin(a) * 6.4; if (Math.hypot(f.x - q.x, fy - q.y) < 14) { q.dead = true; hurtFoe(s, f, 3, true, Math.sign(q.vx)); } } }
     q.x += q.vx; q.y += q.vy;
     if (q.own === 'foe' && overlap([q.x - 4, q.x + 4, q.y - 4, q.y + 4], [p.x - PW - 2, p.x + PW + 2, p.y - PH, p.y])) {
       const r = strikePlayer(s, { x: q.x, parry: true });
@@ -267,9 +265,9 @@ function shots(s) {
   s.shots = s.shots.filter((q) => !q.dead);
 }
 
-// ---- The Knocking Gate ----
+// ---- The Doorkeeper ----
 export const PATTERN = { 1: ['slam', 'sweep', 'knock'], 2: ['slam', 'rain', 'knock', 'sweep'] };
-const rest = (B) => B.hands.forEach((h) => { h.live = false; h.down = 0; h.hot = 0; h.kind = 'palm'; });
+const rest = (B) => { B.wave.live = false; B.hands.forEach((h) => { h.live = false; h.down = 0; h.hot = 0; h.kind = 'palm'; }); };
 export function posture(s, n) {
   const B = s.boss; if (['daze', 'turn', 'dying', 'sleep', 'intro'].includes(B.st)) return;
   B.posture += n; if (B.posture >= 3) { B.posture = 0; B.st = 'daze'; B.t = 0; rest(B); emit(s, 'daze', { x: B.x, y: G - 80 }); }
@@ -278,7 +276,9 @@ const ease = (h, x, y, k, cap = 9) => { h.x += clampv((x - h.x) * k, -cap, cap);
 function boss(s) {
   const B = s.boss, p = s.p; if (!B) return;
   B.t++; if (B.flash) B.flash--;
-  const P = [p.x - PW, p.x + PW, p.y - PH, p.y], idleHand = (h) => ease(h, B.x + (h.n ? 74 : -74), G - 84 + Math.sin(s.tick * 0.045 + h.n * 2) * 6, 0.09);
+  const P = [p.x - PW, p.x + PW, p.y - PH, p.y], idleHand = (h) => ease(h, B.x + (h.n ? 62 : -62), G - 38 + Math.sin(s.tick * 0.045 + h.n * 2) * 3, 0.09);
+  // the arms are long but not endless, so it has to walk
+  const reach = (x) => clampv(x, B.x - 150, B.x + 150), stride = (v) => { const x = B.x; B.x = clampv(B.x + clampv(p.x + (x < p.x ? -100 : 100) - x, -v, v), ARENA.x0 + 60, ARENA.x1 - 60); B.walk += Math.abs(B.x - x); };
   if (B.st === 'sleep') { if (p.x > ARENA.x0 + 48 && p.st !== 'down') { B.st = 'intro'; B.t = 0; s.locked = true; emit(s, 'bosswake', { x: B.x, y: G - 70 }); } return; }
   if (p.st === 'down') { B.hands.forEach(idleHand); rest(B); return; }
   if (B.st === 'intro') { B.hands.forEach(idleHand); if (B.t >= 190) { B.st = 'idle'; B.t = 0; } return; }
@@ -287,22 +287,24 @@ function boss(s) {
   if (B.st === 'dying') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 70 : -70), G - 14, 0.05)); if (B.t % 14 === 0 && B.t < 190) emit(s, 'crumble', { x: B.x + Math.sin(B.t * 7) * 40, y: G - 20 - ((B.t * 5) % 110) }); if (B.t === 210) { s.save.bossDead = true; s.locked = false; s.boss = null; emit(s, 'bossdead', { x: B.x, y: G - 60 }); } return; }
 
   if (B.st === 'idle') {
-    const tx = clampv(p.x + (B.x < p.x ? -112 : 112), ARENA.x0 + 70, ARENA.x1 - 70); B.x += clampv(tx - B.x, -0.7, 0.7); B.hands.forEach(idleHand);
+    const tx = clampv(p.x + (B.x < p.x ? -112 : 112), ARENA.x0 + 70, ARENA.x1 - 70); const dxb = clampv(tx - B.x, -0.8, 0.8); B.x += dxb; B.walk += Math.abs(dxb); B.hands.forEach(idleHand);
     if (B.t > (B.phase === 2 ? 34 : 54)) {
-      const L = PATTERN[B.phase]; B.st = L[B.i++ % L.length]; B.t = 0; B.hits = 0; B.from = s.beat; B.due = Math.ceil(s.beat + (B.st === 'sweep' ? 1.9 : 1.5)); B.dir = p.x > (ARENA.x0 + ARENA.x1) / 2 ? 1 : -1;
+      const L = PATTERN[B.phase]; B.st = L[B.i++ % L.length]; B.t = 0; B.hits = 0; B.from = s.beat; B.due = Math.ceil(s.beat + (B.st === 'sweep' ? 1.9 : 1.5)); B.dir = p.x > B.x ? 1 : -1;
+      // it leads with the arm nearest the player
+      if ((B.hands[0].n ? 1 : -1) !== B.dir) B.hands.reverse();
       for (const h of B.hands) { h.due = B.due; h.struck = false; h.back = 0; }
-      if (B.st === 'sweep') B.hands[0].x = clampv(B.hands[0].x, ARENA.x0, ARENA.x1);
       emit(s, 'bosstell', { k: B.st, x: B.x });
     }
     return;
   }
+  if ((B.st === 'slam' || B.st === 'knock') && s.beat < B.due - 0.4) stride(1.5);
   const end = () => { B.st = 'idle'; B.t = 0; rest(B); };
   if (B.st === 'slam') {
     const n = B.phase === 2 ? 2 : 1; let done = true;
     B.hands.forEach((h, i) => {
       if (i >= n) return idleHand(h);
       const due = B.due + i; h.kind = 'palm'; h.due = due;
-      if (s.beat < due - 0.4) { h.live = false; h.hot = 1; ease(h, clampv(p.x, ARENA.x0 + 20, ARENA.x1 - 10), G - 122, 0.16, 7); h.lx = h.x; done = false; }
+      if (s.beat < due - 0.4) { h.live = false; h.hot = 1; ease(h, reach(clampv(p.x, ARENA.x0 + 20, ARENA.x1 - 10)), G - 122, 0.16, 7); h.lx = h.x; done = false; }
       else if (s.beat < due - 0.1) { h.y += (G - 138 - h.y) * 0.3; done = false; }
       else if (s.beat < due) { h.y = Math.min(G - 22, h.y + 26); done = false; }
       else {
@@ -316,17 +318,18 @@ function boss(s) {
     });
     if (done && B.st === 'slam') { B.hands.forEach((h) => { h.struck = false; h.back = 0; }); end(); }
   } else if (B.st === 'sweep') {
-    const h = B.hands[0], x0 = B.dir > 0 ? ARENA.x0 + 50 : ARENA.x1 - 62; h.kind = 'blade'; h.dir = B.dir; h.due = B.due; idleHand(B.hands[1]);
-    if (s.beat < B.due) { h.hot = 2; ease(h, x0, G - 15, 0.12, 12); h.struck = false; if (B.t > 6) h.live = false; }
+    // it rakes the ground on the beat and a low wave of fire runs on from its claws
+    const h = B.hands[0], w = B.wave; h.kind = 'blade'; h.dir = B.dir; h.due = B.due; idleHand(B.hands[1]);
+    if (s.beat < B.due) { h.hot = 2; ease(h, B.x - B.dir * 26, G - 74, 0.12, 12); w.live = false; w.struck = false; }
     else {
-      if (!h.live) { h.live = true; h.x = x0; h.y = G - 15; emit(s, 'scythe', { x: h.x, y: G }); }
-      h.x += B.dir * 6.2;
-      if (!h.struck && overlap([h.x - 24, h.x + 24, G - 25, G], P)) { const r = strikePlayer(s, { x: h.x - B.dir * 30 }); if (r !== 'dodge') h.struck = true; }
-      if (h.x < ARENA.x0 - 20 || h.x > ARENA.x1 + 10) { h.struck = false; end(); }
+      if (!w.live) { w.live = true; w.x = B.x + B.dir * 24; h.hot = 0; emit(s, 'scythe', { x: w.x, y: G }); }
+      ease(h, B.x + B.dir * 118, G - 16, 0.3, 26); w.x += B.dir * 5.8;
+      if (!w.struck && overlap([w.x - 20, w.x + 20, G - 25, G], P)) { if (strikePlayer(s, { x: w.x - B.dir * 30 }) !== 'dodge') w.struck = true; }
+      if (w.x < ARENA.x0 - 20 || w.x > ARENA.x1 + 10) end();
     }
   } else if (B.st === 'knock') {
     const h = B.hands[0], side = B.x < p.x ? -1 : 1, due = B.due + B.hits; h.kind = 'fist'; h.dir = -side; h.due = due; idleHand(B.hands[1]);
-    const cx = clampv(p.x + side * 54, ARENA.x0 + 6, ARENA.x1 - 6);
+    const cx = clampv(reach(p.x + side * 54), ARENA.x0 + 6, ARENA.x1 - 6);
     if (s.beat < due - 0.3) { h.hot = 1; ease(h, cx + side * 14, G - 30, 0.17, 6); h.live = false; }
     else if (s.beat < due - 0.06) h.x += side * 0.8;
     else if (s.beat < due) h.x -= side * 9;

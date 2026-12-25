@@ -35,11 +35,13 @@ export const PICKUPS = [
   { id: 'burgundy', x: 44, y: G },
 ];
 export const NPC = { x: 1130 };
+// People still out after dark. Each has something short to say.
+export const FOLK = [{ id: 'maalem', x: 330 }, { id: 'guerrab', x: 1062 }, { id: 'rahma', x: 1216 }, { id: 'aghali', x: 2618 }];
 export const SPAWNS = [
-  { k: 'shardling', x: 610 }, { k: 'shardling', x: 850 },
-  { k: 'moth', x: 1330, y: 300 }, { k: 'shardling', x: 1700 },
-  { k: 'moth', x: 1700, y: 176 }, { k: 'shardling', x: 1880 },
-  { k: 'shardling', x: 2200, twin: true }, { k: 'moth', x: 2270, y: 290 }, { k: 'shardling', x: 2400, twin: true },
+  { k: 'ghoul', x: 610 }, { k: 'ghoul', x: 850 },
+  { k: 'caller', x: 1330 }, { k: 'ghoul', x: 1700 },
+  { k: 'caller', x: 1700, y: 254 }, { k: 'ghoul', x: 1880, y: 254 },
+  { k: 'ghoul', x: 2200, twin: true }, { k: 'caller', x: 2372, y: 338 }, { k: 'ghoul', x: 2400, twin: true },
 ];
 // Hints name actions; the UI swaps in the glyphs for keyboard, gamepad or touch.
 export const HINTS = [

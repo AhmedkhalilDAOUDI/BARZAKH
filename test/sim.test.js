@@ -11,7 +11,7 @@ const rig = (o = {}) => {
   s.run = (n, inp = NONE) => { for (let i = 0; i < n; i++) { step(s, typeof inp === 'function' ? inp(i, s) : i === 0 ? inp : { ...inp, jumpP: 0, atkP: 0, parryP: 0, dodgeP: 0 }, ++f / FPB); s.log.push(...s.ev.map((e) => e.t)); s.ev.length = 0; } return s; };
   return s;
 };
-const foe = (s, o) => { const f = { id: 0, k: 'shardling', hx: 0, hy: G, y: G, vx: 0, vy: 0, face: -1, hp: 6, st: 'stalk', t: 0, flash: 0, due: 0, n: 0, cd: 0, ...o }; s.foes.push(f); return f; };
+const foe = (s, o) => { const f = { id: 0, k: 'ghoul', hx: 0, hy: G, y: G, vx: 0, vy: 0, face: -1, hp: 6, st: 'stalk', t: 0, flash: 0, due: 0, n: 0, cd: 0, ...o }; s.foes.push(f); return f; };
 
 test('run has inertia, jump clears an awning, tap jump is lower', () => {
   const s = rig({ x: 400 }); s.run(3, { x: 1 }); assert.ok(s.p.vx > 0.4 && s.p.vx < 1.2);
@@ -49,8 +49,8 @@ test('resonance shockwave costs energy and breaks the veil, which is solid befor
   s.run(60, { x: 1 }); assert.ok(s.p.x > v.x + 10);
   const n = rig({ x: 400 }); n.p.en = 100; n.run(90, { x: 0, atk: true, atkP: 1 }); assert.notEqual(n.p.st, 'charge');
 });
-test('a parried flame returns to the moth', () => {
-  const s = rig({ x: 400 }); const f = foe(s, { k: 'moth', x: 490, y: 330, hy: 330, hx: 490, hp: 3, st: 'fly' });
+test('a parried flame returns to the caller', () => {
+  const s = rig({ x: 400 }); const f = foe(s, { k: 'caller', x: 490, hx: 490, hp: 3, st: 'stand' });
   s.run(400, () => ({ x: 0, parryP: s.shots.some((q) => q.own === 'foe' && Math.abs(q.x - s.p.x) < 28) && s.p.st !== 'parry' }));
   assert.ok(f.hp <= 0); assert.equal(s.p.hp, MAX_HP);
 });
@@ -63,7 +63,7 @@ const fight = (s) => s.run(60 * 240, () => {
   const B = s.boss, p = s.p; if (!B) return NONE; const h = B.hands, i = { x: 0 };
   const near = Math.abs(B.x - p.x);
   if (B.st === 'slam' || B.st === 'knock') { for (const k of h) if (k.due && s.beat > k.due - 0.14 && s.beat < k.due && Math.abs(k.x - p.x) < 80) i.parryP = p.st !== 'parry'; if (h.some((k) => k.hot && s.beat > k.due - 0.6)) return i; }
-  if (B.st === 'sweep') { if (h[0].live && Math.abs(h[0].x - p.x) < 62) i.jumpP = p.ground; i.jump = true; return i; }
+  if (B.st === 'sweep') { if (B.wave.live && Math.abs(B.wave.x - p.x) < 62) i.jumpP = p.ground; i.jump = true; return i; }
   if (B.st === 'rain') { const nx = B.cols.filter((c) => !c.hit).sort((a, b) => a.due - b.due)[0]; if (nx) { const c = B.cols.filter((q) => q.due === nx.due).find((q) => Math.abs(q.x - p.x) < 30); if (c) i.x = p.x < c.x ? -1 : 1; } return i; }
   if (near > 74) i.x = Math.sign(B.x - p.x); else if (s.tick % 11 === 0) { i.atkP = 1; if (Math.sign(B.x - p.x) !== p.face) i.x = Math.sign(B.x - p.x); }
   return i;
@@ -76,6 +76,12 @@ test('the boss is beatable by reading its telegraphs, and turns at half strength
 });
 test('an idle player loses to the boss', () => { const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); s.run(60 * 60); assert.ok(s.log.includes('down')); });
 test('foes past the sealed gate ignore the player until the veil breaks', () => {
-  const v = VEILS[1], go = (broken) => { const s = rig({ x: v.x - 30, save: { broken } }); const f = foe(s, { k: 'moth', x: v.x + 90, y: 320, hy: 320, hx: v.x + 90, hp: 3, st: 'fly' }); s.run(200); return s.log.includes('kindle'); };
+  const v = VEILS[1], go = (broken) => { const s = rig({ x: v.x - 30, save: { broken } }); const f = foe(s, { k: 'caller', x: v.x + 90, hx: v.x + 90, hp: 3, st: 'stand' }); s.run(200); return s.log.includes('kindle'); };
   assert.equal(go([]), false); assert.equal(go(['gate']), true);
+});
+test('demons never leave the ground, whatever the player does', () => {
+  const s = createSim({ ...freshSave(), broken: ['gate'] }); for (let i = 0; i < 1500; i++) { s.p.x = 300 + i * 1.5; s.p.y = G; s.p.hp = MAX_HP; step(s, NONE, i / FPB); s.ev.length = 0; for (const f of s.foes) if (i > 5) assert.ok(Math.abs(f.y - f.hy0) < 1, `${f.k} ${f.id} at ${f.y}`); }
+});
+test('the boss keeps both hands within reach of its shoulders', () => {
+  const s = rig({ x: ARENA.x0 + 40 }); s.run(20, { x: 1 }); let far = 0; for (let i = 0; i < 60 * 60 && s.boss; i++) { s.p.hp = MAX_HP; s.p.inv = 2; s.run(1, { x: Math.sin(i / 90) }); if (s.boss) for (const h of s.boss.hands) far = Math.max(far, Math.abs(h.x - s.boss.x)); } assert.ok(far < 176, `reach ${far}`);
 });

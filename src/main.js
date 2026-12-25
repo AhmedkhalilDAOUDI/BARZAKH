@@ -3,7 +3,8 @@ import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { paintLogo } from './props.js';
 import { OUTFITS, HW, HH, HOX, HOY } from './hero.js';
-import { G, LAMPS, NPC, HINTS, LEDGES, SOLIDS, VEILS, WORLD_W, ARENA } from './level.js';
+import { G, LAMPS, NPC, FOLK, HINTS, LEDGES, SOLIDS, VEILS, WORLD_W, ARENA } from './level.js';
+import { portrait } from './folk.js';
 import { hex, Buf } from './pix.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'casa-unseen-v1', body = document.body;
@@ -106,7 +107,7 @@ $('b-pause').addEventListener('click', () => openMenu('pause'));
 
 for (const k in cfg) { const el = $('s-' + k), chk = el.type === 'checkbox'; if (chk) el.checked = cfg[k]; else el.value = cfg[k]; el.addEventListener('input', () => { cfg[k] = chk ? el.checked : el.type === 'range' ? +el.value : el.value; store(KEY + ':cfg', cfg); audio.apply(); if (sim) { sim.opts.window = cfg.window; sim.opts.assist = cfg.assist; } if (k === 'sfx' || k === 'master') audio.play('parry', { g: 0.6 }); }); }
 
-const HOW = { burgundy: 'Behind the veil by the Old Medina Gate', charcoal: 'Earned from the Knocking Gate' };
+const HOW = { burgundy: 'Behind the veil by the Old Medina Gate', charcoal: 'Earned from the Doorkeeper' };
 function buildFits() {
   const owned = save?.outfits || ['night', 'ivory'], cur = (save || pending).outfit; $('fits').replaceChildren();
   for (const k in OUTFITS) {
@@ -140,15 +141,31 @@ const drawRest = () => { $('lampname').textContent = LAMPS.find((l) => l.id === 
 // ---- speech ----
 let lines = [], li = 0, shown = 0, lineT = 0, onDone = null;
 function say(ls, done) { release(); lines = ls; li = 0; onDone = done; mode = mode === 'intro' ? 'intro' : 'talk'; audio.duck(true); show(); putLine(); $('talk').hidden = false; }
-function putLine() { const l = lines[li]; shown = 0; lineT = 0; $('who').textContent = l.who || ''; $('who').hidden = !l.who; $('line').textContent = ''; $('liveline').textContent = (l.who ? l.who + ': ' : '') + l.t; if (l.look) look = l.look; }
+function putLine() { const l = lines[li]; shown = 0; lineT = 0; drawFace(l.who, true); $('who').textContent = l.who || ''; $('who').hidden = !l.who; $('line').textContent = ''; $('liveline').textContent = (l.who ? l.who + ': ' : '') + l.t; if (l.look) look = l.look; }
 function advance() { const l = lines[li]; if (!l || lineT < 0.18) return; if (shown < l.t.length) { shown = l.t.length; $('line').textContent = l.t; return; } if (++li < lines.length) return putLine(); $('talk').hidden = true; audio.duck(false); lines = []; const d = onDone; onDone = null; d?.(); }
 $('next').addEventListener('click', advance);
 function tickTalk(dt) {
-  const l = lines[li]; if (!l) return; lineT += dt; if (shown >= l.t.length) return;
+  const l = lines[li]; if (!l) return; drawFace(l.who, shown < l.t.length); lineT += dt; if (shown >= l.t.length) return;
   // commas and full stops breathe
   shown = Math.min(l.t.length, shown + dt * (/[.?!]/.test(l.t[Math.floor(shown) - 1] || '') ? 4 : /,/.test(l.t[Math.floor(shown) - 1] || '') ? 9 : 42)); $('line').textContent = l.t.slice(0, Math.floor(shown));
 }
 const F = 'The faqih', Z = 'Lalla Zhor';
+const faces = {};
+function drawFace(name, talking) {
+  const c = $('face'), on = name === Z; if (c.hidden === on) c.hidden = !on; if (!on) return;
+  const n = performance.now(), blink = n % 3700 < 130, open = talking && Math.floor(n / 110) % 2 === 1, k = +blink + 2 * open; if (drawFace.k === k) return; drawFace.k = k;
+  const g = c.getContext('2d'); g.clearRect(0, 0, 84, 88); g.drawImage((faces[k] ||= portrait(blink, open)), 0, 0);
+}
+const PEOPLE = {
+  maalem: { name: 'Maalem Barka', first: ['Hear that? The iron, then the skin, then the string underneath. They walk on it too.', 'When the ring closes, they strike. So do I. Answer on the beat and it will hold you up.'], again: ['My guembri is with a friend tonight. You can still hear it, no?'], done: ['The street is keeping its own time again. Listen to it.'] },
+  guerrab: { name: 'Ba Hmad', first: ['Thirty years I carry water here. This month nobody crosses the court after dark.', 'The robed ones never come close. They throw their fire and step back. Send it home to them.'], again: ['Rest by the lamp. The dark does not like it.'], done: ['Tomorrow I will need a bigger skin. Everybody will be out.'] },
+  rahma: { name: 'Mi Rahma', first: ['Mint. Forty bundles, and no one to sell it to but Lalla Zhor.', 'One of them stands in the lane ahead with fire in its hands. I am old. I am not walking past that.'], again: ['Go on. I will wait for the lane to clear.'], done: ['Quiet. Good. The mint will not keep until morning.'] },
+  aghali: { name: 'Aghali', first: ['I have slept in empty places all my life. None of them breathed.', 'It wears the arch it broke. Three times it can be answered. After the third it kneels.'], again: ['It is awake. It has been listening to your steps.'], done: ['So. It knelt. I will sleep here tonight, then.'] },
+};
+function talkFolk(q) {
+  const w = PEOPLE[q.id], m = save.met, ls = save.bossDead ? w.done : m.includes(q.id) ? w.again : w.first; if (!m.includes(q.id)) m.push(q.id);
+  sim.p.face = q.x > sim.p.x ? 1 : -1; say(ls.map((t) => ({ who: w.name, t })), resume);
+}
 function intro() {
   mode = 'intro'; body.classList.add('intro'); look = [2330, 130]; R.cam.set = false; fade = 1; audio.hold(false); $('skip').hidden = false;
   say([
@@ -156,7 +173,7 @@ function intro() {
     { t: 'Three weeks ago, crews widening Trench Road opened a wall that was on no plan.', look: [2700, 270] },
     { t: 'Behind it stood a doorway, bricked shut. The bricks had been laid from this side.', look: [2896, 320] },
     { t: 'They packed up and went home. That night, something began to knock.', look: [2880, 330] },
-    { t: 'Since then the Old Medina has not kept its shape after dark. Walls wander. Tiles walk.', look: [1500, 250] },
+    { t: 'Since then the Old Medina has not kept its shape after dark. Walls wander, and horned things walk the alleys.', look: [1500, 250] },
     { t: 'A travelling faqih heard of it, and stayed on past the last stop.', look: [330, 320] },
   ], endIntro);
 }
@@ -167,7 +184,7 @@ function talkZhor() {
   const ls = save.bossDead ? [{ who: Z, t: 'Listen. Do you hear that?' }, { who: Z, t: 'No. Neither do I. Sit, the tea is still hot.' }]
     : res && !m.includes('ring') ? [{ who: Z, t: 'So that was the humming. An old ring, off an old staff.' }, { who: Z, t: 'Let it ring at the veil by the wall. And at the one near the tram, if you are curious.' }]
     : m.includes('zhor') ? [{ who: Z, t: res ? 'Three knocks. Answer all three. It is only good manners.' : 'The roofs, past the red awning. Mind my laundry.' }]
-    : [{ who: Z, t: 'You came off the last tram. Nobody gets off here at night. Not this month.' }, { who: F, t: 'I was told the street knocks.' }, { who: Z, t: 'It does. Three times, then it waits. As if it had been taught.' }, { who: Z, t: 'They opened that wall, and now the tiles climb down from our houses and walk about.' }, { who: F, t: 'Then something is asking to be let in.' }, { who: Z, t: 'Or to be shut out, properly this time. The way there is veiled, past the souk wall.' }, { who: Z, t: 'Something hums up on the roofs, though. By my laundry. Take the red awning.' }, { who: Z, t: 'And when it knocks, answer. Three answers, and any door must open. It is only good manners.' }];
+    : [{ who: Z, t: 'You came off the last tram. Nobody gets off here at night. Not this month.' }, { who: F, t: 'I was told the street knocks.' }, { who: Z, t: 'It does. Three times, then it waits. As if it had been taught.' }, { who: Z, t: 'They opened that wall, and now there are things in the alleys with horns on their heads and our washing on their backs.' }, { who: F, t: 'Then something is asking to be let in.' }, { who: Z, t: 'Or to be shut out, properly this time. The way there is veiled, past the souk wall.' }, { who: Z, t: 'Something hums up on the roofs, though. By my laundry. Take the red awning.' }, { who: Z, t: 'And when it knocks, answer. Three answers, and any door must open. It is only good manners.' }];
   if (!m.includes('zhor')) m.push('zhor'); else if (res && !m.includes('ring')) m.push('ring');
   sim.p.face = NPC.x > sim.p.x ? 1 : -1; say(ls, resume);
 }
@@ -182,8 +199,8 @@ function onEvent(e) {
     case 'lamp': audio.play('charged', { r: 0.8 }); toast(LAMPS.find((l) => l.id === e.id).name + ' lamp lit'); persist(); break;
     case 'saved': case 'veil': persist(); break;
     case 'respawn': fadeTo = 1; break;
-    case 'bosswake': toast('The Knocking Gate', 3.4); break;
-    case 'daze': toast('The door stands open. Strike!', 2.4); break;
+    case 'bosswake': toast('The Doorkeeper', 3.4); break;
+    case 'daze': toast('It is on its knees. Strike!', 2.4); break;
     case 'pickup': persist(); audio.play('charged'); if (e.id === 'resonance') say([{ t: 'A brass ring, still humming. It fits the staff as if it had been cast for it.' }, { t: words('Resonance: hold {strike} until the staff rings, then let go. The shockwave spends stored light and breaks veils.') }], resume); else { toast('Burgundy gandoura found. Change in Outfits', 4); } break;
     case 'bossdead': if (!save.outfits.includes('charcoal')) save.outfits.push('charcoal'); persist(); setTimeout(ending, 1900); break;
   }
@@ -224,7 +241,7 @@ function frame(now) {
       edges = {}; const ev = sim.ev.splice(0); for (const e of ev) onEvent(e);
     }
     const lamp = LAMPS.find((l) => Math.abs(l.x - p.x) < 20 && sim.save.lit.includes(l.id)), calm = p.ground && !sim.locked && p.y > G - 4;
-    near = !calm ? null : Math.abs(NPC.x - p.x) < 40 ? { t: 'Talk', go: talkZhor } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : null;
+    near = !calm ? null : Math.abs(NPC.x - p.x) < 40 ? { t: 'Talk', go: talkZhor } : FOLK.some((q) => Math.abs(q.x - p.x) < 24) ? { t: 'Talk', go: () => talkFolk(FOLK.find((q) => Math.abs(q.x - p.x) < 24)) } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : null;
     let h = near ? (device === 'touch' ? '' : words(`{up}: ${near.t.toLowerCase()}`)) : ''; if (!h && !sim.locked) { const q = HINTS.find((q) => p.x > q.x0 && p.x < q.x1 && (!q.need || save.picks.includes(q.need)) && (!q.lack || !save.picks.includes(q.lack)) && (!q.veil || !save.broken.includes(q.veil)) && !(q.x0 < 1400 && q.x0 > 200 && save.picks.includes('resonance'))); if (q) h = words(q.t); }
     $('hint').classList.toggle('on', !!h); if (h) boxed($('hint'), 'textContent', h); boxed($('t-act'), 'hidden', !near); if (near) boxed($('t-act'), 'textContent', near.t);
   } else { acc = 0; edges = {}; near = null; $('hint').classList.remove('on'); if (mode === 'talk' || mode === 'intro') tickTalk(dt); sim.beat = beat; if (mode !== 'menu' || stack[0] === 'title') sim.tick++; }
@@ -236,7 +253,7 @@ function frame(now) {
   if (mode === 'menu' && stack[0] !== 'title' && !fade && frame.still === sig()) return; frame.still = sig();
   // on narrow screens the title camera slides over to keep the seated hero in view
   const view = stack[0] === 'title' ? [Math.max(look[0], sim.p.x + 34 - R.size[0] / 2), look[1]] : look;
-  R.draw(sim, { beat, look: view, fade, sit: sit && mode !== 'play', hud: mode === 'play' || mode === 'talk', hideHero: false, fight: mode === 'play' && fighting });
+  R.draw(sim, { beat, look: view, title: stack[0] === 'title', fade, sit: sit && mode !== 'play', hud: mode === 'play' || mode === 'talk', hideHero: false, fight: mode === 'play' && fighting });
 }
 // a paused picture only needs repainting when the outfit or the window changes
 const sig = () => layout.sig + sim.save.outfit + stack.length;

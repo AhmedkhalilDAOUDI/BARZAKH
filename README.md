@@ -38,6 +38,7 @@ Once you find the resonance ring on the roofs, hold strike until the staff rings
 ## How fights work
 
 - Enemy blows land on the beat. A closing **round ring** can be parried. A **diamond** cannot: jump, dodge or move.
+- The ghouls claw at close range. The ember-callers throw fire, which a parry sends back.
 - Parries and strikes on the beat fill the energy meter faster. Off-beat strikes do the same damage, so the rhythm is optional.
 - Resting at a lamp sets the checkpoint. Two lamps are tram stops, and you can ride between them once both are lit.
 

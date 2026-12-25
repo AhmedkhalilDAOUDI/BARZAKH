@@ -1,4 +1,5 @@
 import { Buf, hex, ramp, mix, tone, hash, noise, bayer, clamp, lerp } from './pix.js';
+import { mosque, twins } from './landmarks.js';
 import { G, WORLD_W, WORLD_H, SOLIDS, LEDGES, LAMPS, ARENA } from './level.js';
 
 // Everything is painted in local colour, then lit at runtime by multiply + glows.
@@ -357,7 +358,7 @@ export function paintBackdrops() {
   // Finance-district glass and cranes, far off and hazed
   const HZ = ramp('#232b5e #2c3670 #384584 #4a5998');
   for (let x = 0, k = 0; x < 1100; k++) {
-    const w = 18 + Math.floor(hash(k, 1, 6) * 30), dist = Math.exp(-(((x - 560) / 210) ** 2)), h = 36 + hash(k, 2, 6) * 44 + dist * 96 * (0.5 + hash(k, 3, 6) * 0.5), st = Math.floor(hash(k, 4, 6) * 4);
+    const w = 18 + Math.floor(hash(k, 1, 6) * 30), dist = Math.exp(-(((x - 560) / 210) ** 2)), h = 36 + hash(k, 2, 6) * 44 + dist * 62 * (0.5 + hash(k, 3, 6) * 0.5), st = Math.floor(hash(k, 4, 6) * 4);
     for (let i = 0; i < w; i++) {
       const cap = st === 0 ? i * 0.5 : st === 1 ? -Math.abs(i - w / 2) * 0.9 + w * 0.45 : st === 2 ? (i < w / 3 ? -10 : 0) : 0, tp = Math.floor(260 - h - cap);
       for (let y = tp; y < 260; y++) {
@@ -371,7 +372,9 @@ export function paintBackdrops() {
     if (st === 3) far.set(x + (w >> 1), Math.floor(260 - h) - 21, hex('#ff6b6b'));
     x += w + Math.floor(hash(k, 5, 6) * 8) - 1;
   }
-  for (const cx of [260, 820]) { far.rect(cx, 100, 3, 160, HZ[1]); far.rect(cx - 18, 106, 80, 2, HZ[1]); far.line(cx + 1, 94, cx + 60, 106, HZ[1]); far.line(cx + 1, 94, cx - 17, 106, HZ[1]); far.rect(cx + 44, 108, 1, 34, HZ[2]); far.set(cx + 1, 93, hex('#ff6b6b')); }
+  for (const cx of [120, 820]) { far.rect(cx, 100, 3, 160, HZ[1]); far.rect(cx - 18, 106, 80, 2, HZ[1]); far.line(cx + 1, 94, cx + 60, 106, HZ[1]); far.line(cx + 1, 94, cx - 17, 106, HZ[1]); far.rect(cx + 44, 108, 1, 34, HZ[2]); far.set(cx + 1, 93, hex('#ff6b6b')); }
+  // placed so the mosque belongs to the streets and roofs, and the arena faces only the towers
+  mosque(far, 238, 226); twins(far, 598, 232);
   // medina roofscape
   const MD = ramp('#1b1c45 #262654 #353062 #4a3d70 #64507c');
   for (let x = 0, k = 0; x < 1200; k++) {

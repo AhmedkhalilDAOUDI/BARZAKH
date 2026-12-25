@@ -167,7 +167,7 @@ export const ANIMS = {
   rest: [sit, { ...sit, c: [2, -28] }], down: [hu, T(hu, sit, 0.5), sit, { ...sit, c: [4, -27], d: [2, 3] }],
 };
 
-const ik = (a, t, l1, l2, bend) => {
+export const ik = (a, t, l1, l2, bend) => {
   let dx = t[0] - a[0], dy = t[1] - a[1];
   const d = Math.min(Math.hypot(dx, dy) || 1, l1 + l2 - 0.5), k = d / (Math.hypot(dx, dy) || 1);
   dx *= k; dy *= k;
@@ -175,7 +175,7 @@ const ik = (a, t, l1, l2, bend) => {
   return [[a[0] + (dx * m) / d - (dy * h * bend) / d, a[1] + (dy * m) / d + (dx * h * bend) / d], [a[0] + dx, a[1] + dy]];
 };
 // A tapered limb shaded across its width.
-const limb = (B, a, b, wa_, wb, r, bias = 0) => {
+export const limb = (B, a, b, wa_, wb, r, bias = 0) => {
   const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
   B.poly([[a[0] + nx * wa_ / 2, a[1] + ny * wa_ / 2], [b[0] + nx * wb / 2, b[1] + ny * wb / 2], [b[0] - nx * wb / 2, b[1] - ny * wb / 2], [a[0] - nx * wa_ / 2, a[1] - ny * wa_ / 2]],
     (x, y) => {

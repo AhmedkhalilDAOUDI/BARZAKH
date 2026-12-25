@@ -54,6 +54,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 #rides { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; } #rides button { padding: 8px 14px; min-height: 44px; background: var(--glaze); color: var(--night); } #rides p { margin: 0; }
 
 #talk { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(700px, 94%); min-height: 118px; padding: 16px 22px 14px; background: #11102cf2; border: 2px solid var(--line); }
+#face { position: absolute; left: 14px; bottom: 100%; width: 168px; height: 176px; image-rendering: pixelated; }
 #who { font-weight: normal; color: var(--brass); display: block; } #line { min-height: 2.9em; padding-right: 60px; } #next { position: absolute; right: 16px; bottom: 6px; min-height: 40px; padding: 0 8px; color: var(--dim); }
 .intro #talk { background: none; border: 0; text-align: center; bottom: 2vh; } .intro #line { padding: 0; } .intro #next { position: static; }
 #bars { position: absolute; inset: 0; pointer-events: none; } #bars::before, #bars::after { content: ""; position: absolute; left: 0; right: 0; height: 0; background: var(--night); transition: height 0.9s; } #bars::before { top: 0; } #bars::after { bottom: 0; }
@@ -83,5 +84,5 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 .tall.busy #stage { bottom: 0; height: auto !important; }
 
 @media (max-width: 620px) { #fits { grid-template-columns: repeat(2, 1fr); } #title h1 span { font-size: 30px; } .panel { padding: 34px 14px 14px; } td, th { padding-right: 6px; line-height: 1.2; } thead th:nth-child(3), td:nth-child(3) { display: none; } }
-@media (max-height: 520px) { #title { top: 8px; } #logo { width: 270px; } #title h1 span { font-size: 20px; margin: 0 0 4px 6px; } .menu button { min-height: 40px; padding-block: 4px; } #talk { min-height: 96px; padding-block: 8px; bottom: 6px; } .intro #bars::after { height: 116px; } #fits canvas { width: 84px; } }
+@media (max-height: 520px) { #face { width: 126px; height: 132px; } #title { top: 8px; } #logo { width: 270px; } #title h1 span { font-size: 20px; margin: 0 0 4px 6px; } .menu button { min-height: 40px; padding-block: 4px; } #talk { min-height: 96px; padding-block: 8px; bottom: 6px; } .intro #bars::after { height: 116px; } #fits canvas { width: 84px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

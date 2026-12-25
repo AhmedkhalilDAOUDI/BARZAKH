@@ -1,28 +1,28 @@
 # Progress
 
-Last updated 25 December 2026. Version 0.1.0, first vertical slice. Local only: nothing published or pushed.
+Last updated 25 December 2026. Version 0.2.0, first vertical slice. Local only: nothing published or pushed.
 
 ## Implemented
 
-- **Old Medina**, about 3,100 px long: gate, fountain court, souk, roofs, trench road, arena. Painted parallax with the modern skyline behind it, lantern light and dust.
+- **Old Medina**, about 3,100 px long: gate, fountain court, souk, roofs, trench road, arena. Painted parallax, lantern light and dust. The Hassan II Mosque and the Twin Center stand on the skyline as scenery; the mosque is kept out of view of the boss arena.
 - **Combat**: three-hit combo, sweep, air strike, parry, barrier, dodge, charged shockwave. Runs on a 96 BPM beat clock that also drives the enemies and the percussion.
-- **Enemies**: Shardling (melee, parryable) and Wick-moth (its flame can be parried back).
-- **Boss**: the Knocking Gate. Slam, knock, sweep and falling tiles; answered knocks stagger it, and it changes at half health.
+- **Enemies**: horned humanoid demons that stay on their feet. The ghoul claws overhead, and the stronger pair follow up with a backhand. The ember-caller raises fire in both hands and throws it; the fire can be parried back.
+- **Boss**: the Doorkeeper, a giant wearing the arch it tore loose, with jointed arms. Slam, three knocks, a ground rake that sends out a wave of fire, and falling tiles. Three answered blows bring it to its knees, and it changes at half health.
 - **Progression**: resonance ring on the roofs opens the sealed street. Three lamps as checkpoints, two of them tram stops. A hidden alcove rewards going back.
-- **Story**: skippable intro, a conversation with the tea seller Lalla Zhor, boss and ending scenes.
+- **Story**: skippable intro, a conversation with the tea seller Lalla Zhor (with an animated portrait), four townspeople to talk to (a Gnawa musician, a water seller, a mint carrier and a traveller from the south), boss and ending scenes.
 - **Outfits**: night and ivory djellaba from the start, burgundy gandoura (hidden), charcoal coat (from the boss). Cosmetic only.
 - **Screens**: title, pause, map with closed districts marked as not in this build, outfits, controls, settings, ending.
 - **Input**: keyboard, gamepad and touch. Landscape and portrait layouts.
-- **Sound**: synthesised percussion, sparse plucked strings and effects. No recordings.
+- **Music**: an original score led by a synthesised guembri, with qraqeb for the pulse and bendir for the weight. It has three intensities: walking, fighting and the boss. No recordings and no borrowed melodies.
 
 ## Tests
 
-All run on 25 December 2026 against this build, except the speed measurement, which was taken shortly before the last small position and flash tweaks.
+All run on 25 December 2026 against this build.
 
-- **Rules** (`npm test`): 13 of 13 pass. They cover movement, combo, parry, dodge, assist, shockwave, checkpoints, sound output and a scripted boss clear.
-- **Whole game in a real browser** (headless Chromium, real key events, no debug placement): title to ending in one run. In-game time 1:06, no falls, one of two veils broken, no page errors. An earlier attempt stalled because the test script would not jump the crates near the start. The script was fixed; the game was not changed.
+- **Rules** (`npm test`): 16 of 16 pass. They cover movement, combo, parry, dodge, assist, shockwave, checkpoints, demons staying on the ground, the boss's reach, the score, sound output and a scripted boss clear.
+- **Whole game in a real browser** (headless Chromium, real key events, no debug placement): title to ending in one run. In-game time 1:01, no falls, one of two veils broken, no page errors.
 - **Screens and devices** in the browser: 62 of 62 checks pass, no page errors. They cover pause, death and restart, menus, tram travel, outfits, saved settings, touch (landscape and portrait) and a simulated gamepad. Some start from a prepared save or position.
-- **Speed**: 60 frames per second at 1280x720 (median 16.7 ms, slowest frame 16.8 ms).
+- **Speed**: 60 frames per second at 1280x720 during the boss fight (median 16.7 ms, slowest frame 16.8 ms).
 
 ### Not tested
 
@@ -36,7 +36,8 @@ All run on 25 December 2026 against this build, except the speed measurement, wh
 
 - No blockers.
 - There is no audio delay calibration. The wider timing windows are the workaround.
-- The soundtrack is a sparse beat, not a full score, as the brief asks for this stage.
+- The guembri is a synthesised imitation. A recording by a real player would sound better.
+- Only Lalla Zhor has a dialogue portrait.
 - The name is provisional.
 
 ## Roadmap

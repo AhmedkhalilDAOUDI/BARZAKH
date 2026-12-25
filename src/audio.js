@@ -1,6 +1,7 @@
 // All sound is synthesised here at load time. No samples, no recordings.
 import { BPM, SPB } from './sim.js';
 import { hash } from './pix.js';
+import { score, GUEMBRI } from './music.js';
 
 const TAU = Math.PI * 2;
 let seed = 1; const rnd = () => hash(seed++, 7, 3) * 2 - 1;
@@ -16,10 +17,19 @@ const pluck = (f, dur, damp = 0.5, bright = 0.6) => (sr) => {
   for (let i = 0; i < o.length; i++) { const j = i % n, nx = b[(j + 1) % n]; o[i] = b[j]; b[j] = (b[j] * damp + nx * (1 - damp)) * 0.9965; }
   return o;
 };
+// Guembri: gut string over a skin-covered body. Round and woody, a thump under the attack, a faint metal rattle on top.
+const guembri = (f) => (sr) => {
+  const o = pluck(f, 1.5, 0.5, 0.2)(sr), th = sweep(f * 2.1, f, 0.02), l = lp(0.5), tap = lp(0.25); let pk = 0;
+  for (let i = 0; i < o.length; i++) { const t = i / sr; let v = o[i] * 2.4 + th(t, sr) * env(t, 0.003, 0.3) * 0.42 + tap(rnd()) * env(t, 0.001, 0.01) * 0.6; v += Math.max(0, Math.abs(v) - 0.42) * Math.sin(TAU * f * 19 * t) * 0.35 * Math.exp(-t / 0.35); o[i] = l(Math.tanh(v * 1.5)) * Math.exp(-t / 0.42) * Math.min(1, (o.length - i) / 800); pk = Math.max(pk, Math.abs(o[i])); }
+  return o.map((v) => (v / pk) * 0.85);
+};
 const R = {
-  dum: () => { const s = sweep(150, 62, 0.035), l = lp(0.12); return [0.5, (t, sr) => s(t, sr) * env(t, 0.002, 0.13) * 0.95 + l(rnd()) * env(t, 0.001, 0.02) * 0.8]; },
+  // frame drum: a deep skin with a gut snare that rattles against it
+  bendir: () => { const s = sweep(132, 58, 0.045), l = lp(0.1), h = hp(0.3); return [0.9, (t, sr) => { const w = s(t, sr); return w * env(t, 0.002, 0.24) * 0.95 + l(rnd()) * env(t, 0.001, 0.02) * 0.9 + h(rnd()) * Math.max(0, w) ** 3 * env(t, 0.004, 0.17) * 0.42; }]; },
+  rim: () => { const h = hp(0.22), s = sweep(390, 250, 0.02); return [0.22, (t, sr) => h(rnd()) * env(t, 0.001, 0.03) * 0.5 + s(t, sr) * env(t, 0.001, 0.04) * 0.5]; },
+  slap: () => { const l = lp(0.3), s = sweep(230, 120, 0.02); return [0.2, (t, sr) => l(rnd()) * env(t, 0.001, 0.018) * 1.4 + s(t, sr) * env(t, 0.001, 0.05) * 0.5]; },
   tek: () => { const h = hp(0.25), s = sweep(520, 330, 0.02); return [0.16, (t, sr) => h(rnd()) * env(t, 0.001, 0.022) * 0.6 + s(t, sr) * env(t, 0.001, 0.03) * 0.4]; },
-  qraq: () => { const h = hp(0.55); return [0.12, (t) => (h(rnd()) * 0.5 + Math.sin(TAU * 3170 * t) * 0.2 + Math.sin(TAU * 4630 * t) * 0.18) * (env(t, 0.001, 0.012) + (t > 0.022 ? env(t - 0.022, 0.001, 0.016) * 0.7 : 0))]; },
+  qraq: () => { const h = hp(0.55); const ring = [[1870, 0.2], [2710, 0.24], [3630, 0.2], [5170, 0.14], [6890, 0.08]]; return [0.2, (t) => (h(rnd()) * 0.4 + ring.reduce((a, [f, g]) => a + Math.sin(TAU * f * t) * g, 0)) * (env(t, 0.001, 0.016) + (t > 0.017 ? env(t - 0.017, 0.001, 0.03) * 0.75 : 0))]; },
   swing: () => { const l = lp(0.3), h = hp(0.08); return [0.2, (t) => h(l(rnd())) * Math.sin(Math.min(1, t / 0.16) * Math.PI) ** 2 * 0.9]; },
   hit: () => { const h = hp(0.4), s = sweep(240, 80, 0.03), b = bell(1430, [[1, 0.4], [1.52, 0.3], [2.31, 0.25]], 0.07); return [0.35, (t, sr) => h(rnd()) * env(t, 0.001, 0.025) * 0.6 + s(t, sr) * env(t, 0.001, 0.06) * 0.8 + b(t) * 0.35]; },
   stone: () => { const l = lp(0.25), s = sweep(170, 55, 0.05); return [0.4, (t, sr) => l(rnd()) * env(t, 0.001, 0.06) * 1.3 + s(t, sr) * env(t, 0.001, 0.1) * 0.8]; },
@@ -36,21 +46,19 @@ const R = {
   // the boss's voice: knuckles the size of a cart on an old cedar door
   knock: () => { const s = sweep(190, 74, 0.02), l = lp(0.2), b = bell(148, [[1, 0.6], [1.71, 0.4], [2.63, 0.25]], 0.12); return [0.7, (t, sr) => Math.tanh((s(t, sr) * env(t, 0.001, 0.08) + b(t) + l(rnd()) * env(t, 0.001, 0.02) * 2) * 1.5) * 0.9]; },
   creak: () => { let ph = 0; const l = lp(0.3); return [1.5, (t, sr) => { ph += (TAU * (62 + 26 * Math.sin(t * 5) + 14 * Math.sin(t * 13))) / sr; return l(((ph / TAU) % 1) * 2 - 1) * Math.sin(Math.min(1, t / 1.5) * Math.PI) * 0.5 * (0.5 + 0.5 * Math.sin(t * 61)); }]; },
+  growl: () => { let ph = 0; const l = lp(0.16), n = lp(0.3); return [0.8, (t, sr) => { ph += (TAU * (88 - t * 34 + 9 * Math.sin(t * 90))) / sr; return Math.tanh(l((((ph / TAU) % 1) * 2 - 1) * 1.3 + n(rnd()) * 0.9) * (0.65 + 0.35 * Math.sin(ph / 3)) * 2.4) * Math.sin(Math.min(1, t / 0.8) ** 0.6 * Math.PI) * 0.8; }]; },
   tick: () => [0.06, (t) => Math.sin(TAU * 880 * t) * env(t, 0.001, 0.012) * 0.4],
   wind: () => { const a = lp(0.02), b = lp(0.05); return [6, (t) => b(a(rnd())) * 7 * (0.6 + 0.4 * Math.sin((TAU * t) / 6)) * (0.8 + 0.2 * Math.sin((TAU * t) / 3 + 1))]; },
 };
 // event -> [recipe, gain, rate, extra recipe...]
 const MAP = {
   swing: ['swing', 0.4, 1.1], hit: ['hit', 0.6, 1], parry: ['parry', 0.6, 1], guard: ['ring', 0.5, 0.6], barrier: ['rise', 0.18, 1.3], raise: ['tap', 0.4, 0.8], hurt: ['hurt', 0.8, 1], down: ['boom', 0.5, 0.7], dodge: ['whoosh', 0.35, 1.2], slip: ['ring', 0.16, 1.6],
-  jump: ['whoosh', 0.16, 1.6], land: ['tap', 0.45, 0.6], step: ['tap', 0.2, 1], chargeup: ['rise', 0.3, 0.9], charged: ['ring', 0.45, 1], shock: ['boom', 0.9, 1], veil: ['shatter', 0.8, 0.8], banish: ['shatter', 0.4, 1.1], dry: ['tap', 0.5, 0.5],
-  wind: ['scrape', 0.4, 1], slash: ['swing', 0.5, 0.8], kindle: ['flame', 0.4, 1.2], spit: ['flame', 0.5, 1.6], snuff: ['flame', 0.2, 2], rouse: ['shatter', 0.25, 0.7],
-  knock: ['knock', 1, 1], slam: ['stone', 1, 0.6], scythe: ['scrape', 0.7, 0.7], tile: ['stone', 0.35, 1.3], daze: ['creak', 0.8, 1], bosswake: ['creak', 0.8, 0.7], turn: ['boom', 0.8, 0.8], bossfall: ['creak', 0.9, 0.6], crumble: ['stone', 0.4, 0.9], bossdead: ['boom', 1, 0.7], tick: ['tick', 0.4, 1], choose: ['tek', 0.4, 0.8],
+  jump: ['whoosh', 0.16, 1.6], land: ['tap', 0.45, 0.6], step: ['tap', 0.2, 1], chargeup: ['rise', 0.3, 0.9], charged: ['ring', 0.45, 1], shock: ['boom', 0.9, 1], veil: ['shatter', 0.8, 0.8], banish: ['growl', 0.5, 1.35], dry: ['tap', 0.5, 0.5],
+  wind: ['growl', 0.45, 1], slash: ['swing', 0.55, 0.7], kindle: ['flame', 0.4, 1.2], spit: ['flame', 0.5, 1.6], snuff: ['flame', 0.2, 2], rouse: ['growl', 0.5, 0.75],
+  knock: ['knock', 1, 1], slam: ['stone', 1, 0.6], scythe: ['scrape', 0.7, 0.7], tile: ['stone', 0.35, 1.3], daze: ['creak', 0.8, 1], bosswake: ['growl', 1, 0.42], turn: ['growl', 1, 0.5], bossfall: ['creak', 0.9, 0.6], crumble: ['stone', 0.4, 0.9], bossdead: ['boom', 1, 0.7], tick: ['tick', 0.4, 1], choose: ['tek', 0.4, 0.8],
 };
-// Hijaz-coloured step set on D. Phrases are drawn from it at random, so there is no fixed tune.
-const NOTES = [73.42, 77.78, 92.5, 98, 110, 116.54, 130.81, 146.83];
-
 export function createAudio(cfg) {
-  let ctx = null, buf = {}, bus = {}, t0 = 0, next = 0, beat = 0, level = 0, phrase = [0, 3, 4], held = true, ducked = false;
+  let ctx = null, buf = {}, bus = {}, t0 = 0, next = 0, beat = 0, level = 0, held = true, ducked = false;
   const A = {
     get beat() { return beat; }, get running() { return !!ctx && ctx.state === 'running'; },
     unlock() {
@@ -59,12 +67,12 @@ export function createAudio(cfg) {
       try { ctx = new AC({ latencyHint: 'interactive' }); } catch { ctx = null; return; }
       const sr = ctx.sampleRate, put = (k, d) => { const b = ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); buf[k] = b; };
       for (const k in R) { const [sec, f] = R[k](), d = new Float32Array(Math.floor(sec * sr)); for (let i = 0; i < d.length; i++) d[i] = f(i / sr, sr) * Math.min(1, (d.length - i) / 200); put(k, d); }
-      NOTES.forEach((f, i) => { put('g' + i, pluck(f, 1.1, 0.5, 0.35)(sr)); put('o' + i, pluck(f * 4, 1.4, 0.5, 0.8)(sr)); });
+      GUEMBRI.forEach((f, i) => put('g' + i, guembri(f)(sr)));
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(ctx.destination);
       bus.master = ctx.createGain(); bus.master.connect(comp);
       for (const k of ['music', 'sfx', 'amb']) { bus[k] = ctx.createGain(); bus[k].connect(bus.master); }
       // a short stone-courtyard echo
-      const d = ctx.createDelay(0.5), fb = ctx.createGain(), f = ctx.createBiquadFilter(); d.delayTime.value = SPB / 3; fb.gain.value = 0.26; f.type = 'lowpass'; f.frequency.value = 1700; bus.music.connect(d); d.connect(f); f.connect(fb); fb.connect(d); fb.connect(bus.master);
+      const d = ctx.createDelay(0.5), fb = ctx.createGain(), f = ctx.createBiquadFilter(); d.delayTime.value = SPB / 3; fb.gain.value = 0.2; f.type = 'lowpass'; f.frequency.value = 1700; bus.music.connect(d); d.connect(f); f.connect(fb); fb.connect(d); fb.connect(bus.master);
       const w = ctx.createBufferSource(); w.buffer = buf.wind; w.loop = true; w.connect(bus.amb); w.start();
       A.apply(); sync(); if (held) ctx.suspend(); else ctx.resume().catch(() => {});
     },
@@ -83,8 +91,8 @@ export function createAudio(cfg) {
       return beat;
     },
     play(k, o = {}) { const m = MAP[k]; if (!m || !A.running) return; shot(m[0], m[1] * (o.g || 1), m[2] * (o.r || 1) * (0.96 + Math.random() * 0.08), ctx.currentTime, bus.sfx, o.pan); },
-    // A staff blow that lands on the beat answers with a plucked string.
-    answer(big) { if (A.running) { const n = phrase[Math.floor(Math.random() * phrase.length)]; shot('o' + n, big ? 0.55 : 0.34, 1, ctx.currentTime, bus.music); if (big) shot('o' + ((n + 4) % 8), 0.35, 1, ctx.currentTime + 0.05, bus.music); } },
+    // A staff blow that lands on the beat is answered high on the guembri's neck.
+    answer(big) { if (A.running) { const n = [7, 8, 9][Math.floor(Math.random() * 3)]; shot('g' + n, big ? 0.6 : 0.4, 2, ctx.currentTime, bus.music); if (big) shot('g' + (n - 3), 0.45, 2, ctx.currentTime + 0.05, bus.music); } },
   };
   function sync() { if (!ctx) return; t0 = ctx.currentTime - (ctx.outputLatency || 0) - beat * SPB; next = Math.ceil(((ctx.currentTime - t0) / SPB) * 3); }
   function shot(k, g, rate, at, to, pan) {
@@ -92,19 +100,7 @@ export function createAudio(cfg) {
     if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(to); } else v.connect(to);
     s.start(Math.max(at, ctx.currentTime));
   }
-  // Twelve triplet steps to the bar. The four strong steps are the beats the enemies strike on.
-  function schedule(i, at) {
-    const k = i % 12, bar = Math.floor(i / 12), d = (n, g, r = 1) => shot(n, g * (0.9 + hash(i, 5) * 0.2), r, at, bus.music);
-    if (bar % 4 === 0 && k === 0) phrase = [0, 1, 2].map((q) => Math.floor(hash(bar, q, 9) * 7));
-    if (level < 0) return;
-    if (k === 0) d('dum', level ? 0.75 : 0.42); if (k === 6) d('dum', level ? 0.5 : 0.24, 1.12);
-    if (k % 3 === 0) d('tek', level ? 0.16 : 0.09, 0.8);
-    if (!level) { if (bar % 2 === 1 && (k === 5 || k === 8)) d('tek', 0.12, 1.1); if (bar % 4 === 2 && [0, 5, 9].includes(k)) d('g' + phrase[[0, 5, 9].indexOf(k)], 0.4); return; }
-    if ([2, 4, 8, 10, 11].includes(k)) d('tek', k === 8 ? 0.34 : 0.2, k === 11 ? 1.2 : 1);
-    if (k % 3 !== 1) d('qraq', k % 3 === 0 ? 0.2 : 0.12);
-    if ([0, 5, 6, 9].includes(k)) d('g' + phrase[(k + bar) % 3], 0.5);
-    if (level > 1) { if (k === 3 || k === 9) d('dum', 0.5, 0.8); if (bar % 2 && k > 8) d('dum', 0.36, 1.3); }
-  }
+  function schedule(i, at) { for (const [n, g, r] of score(i, level)) shot(n, g * (0.92 + hash(i, 5) * 0.16), r, at, bus.music); }
   return A;
 }
 export { BPM };
