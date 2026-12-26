@@ -10,7 +10,7 @@ Last updated 26 December 2026. Version 0.8.0: the story campaign, the painted gu
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
 - **Exploration map**: every place shows the rooms you have visited, ways out as "?", barred ways in red, and open errands. Idder's drawing names the rest of Casablanca.
 - **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
-- **Artwork** (new): 41 of the first 43 Gemini sheets and 12 of the 15 newer ones are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
+- **Artwork** (new): 88 Gemini originals are in the project. ASSETS.md says what each one became, and which are no longer used.
 
 - **Seven places**: Casablanca, Rabat, Tangier, Chefchaouen, Fes, the High Atlas and Erg Chebbi, each with its own light, weather and ground plan.
 - **Story**: skippable intro, an arrival scene and three townspeople in each new place, an ending for each door, and a last scene with Lalla Zhor once all seven are closed. Sources are in LEGENDS.md.
@@ -34,12 +34,12 @@ Last updated 26 December 2026. Version 0.8.0: the story campaign, the painted gu
 
 All of this was run on version 0.8.0 on 26 December 2026, in headless Chromium, never more than two browsers at once.
 
-- **Rules** (`npm test`): 117 of 117 pass. They include: no demon and no guardian by day at any lamp, nothing rising beside you when night falls, the switch both ways, the hour surviving a reload, older saves, and the local server handing over every piece of music.
-- **Day and night, real input**: old save, waiting for morning and for nightfall, the switch both ways, reload, refusal during a guardian's fight, and dawn arriving by itself. Keyboard, phone landscape and phone portrait. No failures.
+- **Rules** (`npm test`): 118 of 118 pass. They include: no demon and no guardian by day at any lamp, nothing rising beside you when night falls, the switch both ways, the hour surviving a reload, older saves, and the local server handing over every piece of music, and nobody to strike by the cathedral or on the waterfront.
+- **Day and night**, with real input for every switch, wait and conversation, and with places and the hour before dawn set by script: old save, waiting for morning and for nightfall, the switch both ways, reload, refusal during a guardian's fight, and dawn arriving by itself. Keyboard, phone landscape and phone portrait. No failures.
 - **Music**: the right piece plays at night, by day, in a fight and in the menu, with keyboard and touch.
 - **The campaign, real input**: the opening, all seven doubles, and the last act with each of its three endings, with keyboard and touch. It was run in parts from prepared saves, and the last fight was shortened by script.
 - **Errands and doors, real input**: Casablanca in thirteen parts and the six regions, with keyboard and touch. No failures. Demons were removed for these.
-- **People**: every townsperson in the game was walked up to and spoken to.
+- **People**: every townsperson in the game was spoken to by day, with the hero put beside each one by script.
 - **Screens and devices**: pause, death and restart, menus, tram, saved settings, touch and a simulated gamepad pass. The title fits at five screen sizes.
 - **Fights, real keys**: a scripted player beat all seven guardians without a fall, in under 80 seconds a place: Rabat and Tangier as the alim, Chefchaouen and Fes as the Gnawa musician, the High Atlas as the guerab, Erg Chebbi as the medersa student, and the Doorkeeper as the alim and as the Gnawa musician. It also cleared the street demons of the five fighting districts as the alim and as the Gnawa musician. Rooftop demons were not fought by script.
 - **Speed**: 60 frames per second in the Casablanca, Rabat and Erg Chebbi arenas and in three districts. The menu appears in about 0.4 seconds from this computer and 14 MB are loaded.

@@ -45,3 +45,6 @@ test('daylight lifts a night picture, turns its sky, and leaves a day picture as
   assert.ok(o[2] > 200 && o[0] < o[2]); assert.ok(o[(7 * W) * 4] > 120); assert.equal(night[0], 20);
   const day = px((y, c) => [200, 190, 170, 255][c]); assert.equal(daylight(day, W, H), day);
 });
+test('nobody can be struck by the cathedral or on the waterfront, whatever the hour', () => {
+  for (const lamp of ['gardenlamp', 'sealamp']) for (const clock of [12 * 60, 23 * 60]) assert.equal(at(lamp, clock, { flags: ['k-seen', 'k-told'] }).foes.length, 0, lamp);
+});
