@@ -45,13 +45,9 @@ Sections 7 and 8 were delivered and are in the game. Section 9 is still open.
 
 ## 2. The next batch, in order of value
 
-**Update, 26 December 2026.** The guardians, demons, hidden jinn, women, regional people, back lane and terraces asked for below have been delivered and are in the game. What is still missing, in order:
+**Update, 26 December 2026.** The guardians, demons, hidden jinn, all the townspeople, the back lane, the terraces, and the alim's movement and staff have been delivered and are in the game. What is still missing is the numbered list at the top of this file.
 
-1. Bodies for four people: Lalla Zhor, Maalem Barka with his guembri, Ba Hmad the water seller, and Aghali. Only their names stand in the street.
-2. Hero movement (3.1) and hero weapons (section 5).
-3. Daytime versions of the Casablanca streets, without lit lamps, stars or moon. The game makes its own daylight from the night paintings until then.
-
-Rows 2, 3, 5 and 6 of this table, and sections 3.2, 3.3, 3.5, 3.6 and 4b, are kept as a record only.
+This table, and sections 3.1 (for the alim), 3.2, 3.3, 3.5, 3.6 and 4b, are kept as a record only.
 
 | # | Sheet | Files | Why it comes first |
 |---|---|---|---|
@@ -65,7 +61,9 @@ That is 11 files. Number 4, the main street, has been delivered. Everything afte
 
 ## 3. Exact contents of the batch
 
-### 3.1 Hero movement: `hero-alim-moves.png`
+### 3.1 Hero movement: `hero-alim-moves.png` (delivered for the alim)
+
+**Do not draw this one again.** The new alim sheets replace it, and the old outfit sheet is no longer the reference for anybody. The other three outfits follow the layout of `08-alim-hero-a.png` and `09-alim-hero-b.png` in `assets/gemini-playtest-20261226/`.
 
 Reference: row 1 of the outfit sheet, already cut in `assets/heroes.png`. The figure is 400 px high in the cell. Same robe, turban, satchel and lantern.
 
@@ -193,7 +191,7 @@ The game now has two melee and two ranged weapons. It uses the four attack poses
 
 | Outfit | First row, four frames | Second row, four frames |
 |---|---|---|
-| Alim | Standing swing of the censer on its chain: drawn back, passing the hip, chain straight out in front, following through | Crouching low swing (2), swing in mid air (2) |
+| Alim | Delivered. He fights with a staff now, not a censer | Delivered |
 | Medersa student | Standing whip of the beads: drawn back, passing, straight out in front, following through | Crouching low whip (2), whip in mid air (2) |
 | Guerab | Throw from the water skin: scooping, arm back, arm straight out with an empty open hand, recovering | Crouching low throw (2), throw downwards in mid air (2) |
 | Gnawa musician | Qraqeb: held apart, drawn back, struck together at arm's length, recovering | Crouching low strike (2), strike downwards in mid air (2) |
@@ -204,7 +202,7 @@ The game now has two melee and two ranged weapons. It uses the four attack poses
 |---|---|
 | 1 | Water in flight, a loop. About 260 px long |
 | 2 | Ring of sound in flight, a loop. About 260 px high, no notes or clefs |
-| 3 | Censer smoke trail (2), light trail of the beads (2), each a crescent opening to the left. They replace the two crescents still drawn by code |
+| 3 | Pale trail of the staff (2), light trail of the beads (2), each a crescent opening to the left. They replace the two crescents still drawn by code |
 | 4 | Water striking (2), sound striking (2) |
 
 The hand and lettering-like signs on `gemini-attack-cast-vfx.jpeg` stay unused, because the brief forbids worship as a weapon.

@@ -47,13 +47,13 @@ Headless Chromium, never more than two browsers at once.
 - **The ten sheets**: checksums match the manifest, all are 2048 by 2048 with real transparency and sixteen cells. Two cells of the guerab sheet are cut off at the lower edge.
 - **Rules** (`npm test`): 124 of 124 pass. **Every route** (`node tools/routes.mjs`): 54 rooms, no faults.
 - **The whole campaign, real keys**: the first half from New game to the night line in one run, the second half from there to the end from a save made by version 0.8.0. No falls, no errors in either.
-- **Climbs with real input**: 100 stairs, ladders and ropes in 35 rooms, with keys and with simulated touch. 98 passed at once. Two climbs down failed with keys. The script had walked the hero 19 px past the ladder, which reaches 14 px; version 0.9.0 failed the same way. With the script stepping back, twelve runs in those two rooms had no failure. The other rooms were not run again with the corrected script.
+- **Climbs with real input**: 100 stairs, ladders and ropes in 35 rooms, with keys and with simulated touch. Each full run left one or two climbs down with keys unfinished, never the same ones twice. Wherever the hero's position was recorded, he stood 15 to 55 px from the ladder, which reaches 14 px: the script had walked him past it, more so while the Mac was busy with other programs. Version 0.9.0 does the same. Climbs up, and everything by touch, had no failure.
 - **Modern jinn**: all four were spoken to and struck down with keys, two of them with touch. The other demons were taken out of the way by script, because nobody quiet can be provoked while a demon is awake beside him.
 - **Guardians**: the entrance and first blows of four, one of them on a phone screen. All seven are fought in the campaign.
-- **Bar and veils**: 248 tries to get across, none did. The map and the opening scene were run on desktop and phone.
+- **Bar and veils**: 160 tries to get past the lane bar and 248 past the veil before the boss, none did. The veil that hides the water seller's costume can still be jumped over (200 tries, the same places as in 0.9.0). The map and the opening scene were run on desktop and phone.
 - **Without the old hero sheet**: the title opens and a fight starts with the Gnawa outfit drawn as the alim.
 - **Speed**: 16.7 ms a frame, 16.8 at worst, over 106 frames in the headless browser on this Mac.
-- Screenshots of every pose of the alim, eleven places before and after, three talks, the outfit page and a phone screen were looked at. No person has played this version yet, and it was not tried on a real phone.
+- Screenshots of every pose of the alim, eleven places before and after, three talks, the outfit page, a phone screen, and bold marks on stone, steel and wood were looked at. No person has played this version yet, and it was not tried on a real phone.
 
 ### Version 0.9.0, 26 December 2026
 
