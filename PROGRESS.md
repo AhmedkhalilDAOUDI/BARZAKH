@@ -1,14 +1,17 @@
 # Progress
 
-Last updated 26 December 2026. Version 0.8.0: the story campaign, the painted guardians, demons and townspeople, day and night, and new music for the streets. Earlier versions: 0.7.0 seven Casablanca districts, 0.6.0 the name BARZAKH and a weapon for each outfit. `baseline-0.5.0` and `baseline-0.3.0` are tagged.
+Last updated 26 December 2026. Version 0.9.0: climbing and platforms rebuilt after Khalil's playtest, a new map, an opening scene and guardian titles. Earlier versions: 0.8.0 the story campaign, painted guardians and townspeople, day and night, new street music, 0.7.0 seven Casablanca districts, 0.6.0 the name BARZAKH and a weapon for each outfit. `baseline-0.5.0` and `baseline-0.3.0` are tagged.
 
 ## Implemented
 
 - **The Casablanca quarter** (new): 11 connected rooms instead of one corridor. Four outdoor areas (the original street, Spice street, the back lane, the terraces) and seven interiors (café, spice shop, riad, mason's rooms, canteen, cellars, and a hidden room). Layout and artwork list in LEVEL_GRAPH.md.
 - **Routes**: a bar splits the street until it is lifted from the far side. Trench Road can be reached over the roofs with the ring, or through the cellars with a key.
-- **Climbing**: ladders, ropes, and rough brick that needs the mason's hooks. Climbing borrows two jump frames, because the hero's sheet has none for it.
+- **Platforms and climbing** (rebuilt): painted stairs and ladders that did nothing are now real, and climbs follow the slope of the picture. Some painted ways up stay out of use: section 9 of ART_REQUESTS.md lists them. Every surface, stair, ladder, rope and door carries a mark drawn from the collision data, with a stronger version in Settings.
+- **Movement** (tuned): a jump that falls up to 13 px short of a ledge ends in a pull-up, the nearest ladder is chosen, stairs also answer to left and right, and starting and turning are a little quicker. Jump height, speed and combat are unchanged.
+- **Ropes and brick**: ladders, ropes, and rough brick that needs the mason's hooks. Climbing borrows two jump frames, because the hero's sheet has none for it.
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
-- **Exploration map**: every place shows the rooms you have visited, ways out as "?", barred ways in red, and open errands. Idder's drawing names the rest of Casablanca.
+- **Exploration map** (rebuilt): the Old Medina and the whole city on two pages, one page for each other place. Walked, unwalked, here, goal, tram, open and shut are told apart, with a legend. Choosing a place shows its floor plan, where you stand, and each way out with the reason when it is shut. Idder's drawing still names the rest of the Old Medina.
+- **Scenes** (new): the game opens on the market emptying at dusk. Each of the seven districts has a two-line first look, once in a save. Each guardian gets its name on screen while it gets up. All can be skipped, and with *Reduce shake and flashes* on the camera cuts instead of moving. No fight timing changed.
 - **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
 - **Artwork** (new): 88 Gemini originals are in the project. ASSETS.md says what each one became, and which are no longer used.
 
@@ -32,7 +35,21 @@ Last updated 26 December 2026. Version 0.8.0: the story campaign, the painted gu
 
 ## Tests
 
-All of this was run on version 0.8.0 on 26 December 2026, in headless Chromium, never more than two browsers at once.
+### Version 0.9.0, 26 December 2026
+
+Headless Chromium, never more than two browsers at once.
+
+- **Rules** (`npm test`): 122 of 122 pass.
+- **Every route** (`node tools/routes.mjs`, results in ROUTES.md): in all 54 rooms every surface can be reached from the ground and left again under the game's own rules, and every climb arrives. The check was fed a broken room to show that it can fail.
+- **Climbs by hand**: all 39 climbs in eight streets, up and down, with real keys and again with simulated touch. The hero was put at the foot of each by script. No failures.
+- **The whole campaign, real keys**: New game to the ending "Two lamps", no falls, no errors. It was played in parts, each from a save the campaign itself had made. The first part stopped twice because the script did not expect the new movement, and was continued after correcting the script. The second part, from Rabat to the end, started from a save made by version 0.8.0.
+- **Barriers**: the lane bar and the veil under the tall house were tried from every surface with jumps and dashes. Neither can be crossed.
+- **Map, opening, guardian titles**: looked at on a desktop and a phone size, with touch and keys. The seven first looks were run by keyboard only.
+- **Music files**: the two street pieces match the checksums supplied with them. Sources and licences are in CREDITS.md.
+
+### Version 0.8.0
+
+The rest was run on version 0.8.0, and not again since except where the list above says so.
 
 - **Rules** (`npm test`): 118 of 118 pass. They include: no demon and no guardian by day at any lamp, nothing rising beside you when night falls, the switch both ways, the hour surviving a reload, older saves, and the local server handing over every piece of music, and nobody to strike by the cathedral or on the waterfront.
 - **Day and night**, with real input for every switch, wait and conversation, and with places and the hour before dawn set by script: old save, waiting for morning and for nightfall, the switch both ways, reload, refusal during a guardian's fight, and dawn arriving by itself. Keyboard, phone landscape and phone portrait. No failures.
@@ -47,13 +64,17 @@ All of this was run on version 0.8.0 on 26 December 2026, in headless Chromium, 
 
 ### Not tested
 
-- **No person has played it.** Difficulty and feel are unproven, and the scripted player's times say nothing about a person's.
+- **Nobody has played 0.9.0.** Khalil played 0.8.0 and his notes led to this version. Whether the movement now feels right is for a person to say.
 - Portrait was looked at in six places in the regions, not played through there.
 - Sound was checked by numbers, not by ear, including the two new pieces. Beat-to-speaker delay is unmeasured.
 - No real phone and no physical gamepad. Both were simulated.
 - Only headless Chromium. Safari and Firefox are untested. A browser that cannot play Ogg falls back to the older walking music.
 
 ## Known limits
+
+- **No modern townspeople yet.** Finance City and the other modern districts still have Old Medina people. The pictures have not arrived; section 7 of ART_REQUESTS.md says exactly what is needed.
+- The marks on ledges and ladders are thin lines drawn by code until painted pieces arrive (section 8).
+- The veil by the first lamp, which hides the water seller's costume, can be jumped over. That was already so in 0.8.0.
 
 - **By day the lamps stay lit**, and stars or a moon that are painted into a night picture stay in the sky. Day is made from the night paintings by the game; there are no daytime paintings.
 - **Four people have no body yet**: Lalla Zhor, Maalem Barka, Ba Hmad and Aghali. A name stands where each of them does. They talk as before, with their portraits.
@@ -84,4 +105,4 @@ Nothing below is built.
 
 ## Evidence
 
-`evidence/day-night/` shows version 0.8.0: day, night and three of the new guardians. The older folders show earlier versions. `evidence/regions/` shows the six places as they are now, `evidence/casablanca/` its rooms, `evidence/quarter/` the same rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.
+`evidence/climbing/` shows version 0.9.0: 24 places before and after, the bold marks, the map, the opening and a guardian's title. `evidence/day-night/` shows version 0.8.0: day, night and three of the new guardians. The older folders show earlier versions. `evidence/regions/` shows the six places as they are now, `evidence/casablanca/` its rooms, `evidence/quarter/` the same rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.

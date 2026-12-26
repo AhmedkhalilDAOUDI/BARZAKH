@@ -32,7 +32,8 @@ npm test
 | Dodge | L or Shift | B | Button |
 | Drop through an awning or roof | Down + jump | Down + A | Down + jump |
 | Talk, rest at a lamp | Up or E | Up | Button appears when near |
-| Climb ladders, ropes and rough brick | Hold Up or E, Down to descend, jump to let go | Up, Down | Hold Climb, or Down |
+| Climb stairs, ladders, ropes and rough brick | Hold Up or E, Down to descend, jump to let go. On stairs, left and right work too | Up, Down | Hold the button that appears, or Down |
+| Pull up onto a ledge | Keep holding a direction or jump when you just miss it | Same | Same |
 | Go through a door | Up or E | Up | Button appears when near |
 | Pause | Esc | Start | Pause button |
 | Day or night | T | From the pause menu | The clock button |
@@ -40,6 +41,10 @@ npm test
 | Journal | N | From the pause menu | From the pause menu |
 
 Once you find the resonance ring on the roofs, hold strike until the ring sings, then let go to send out a shockwave. It costs energy and is the only thing that breaks veils.
+
+## What can be climbed
+
+A thin brass lip marks every surface you can stand on. Bright steps mark stairs, and brass at both sides marks a ladder or rope. A lozenge marks a door, red while it is locked. The marks are read from the same data the game walks on, so a picture without one is only a picture. *Bold marks* in Settings makes them stronger.
 
 ## How fights work
 
@@ -58,7 +63,7 @@ The journal keeps the open questions. Each of the night crew's doubles is somewh
 
 ## The Casablanca quarter
 
-Casablanca is a set of connected rooms: the long street, two streets behind it, the terraces, and seven interiors. A bar cuts the street in two until you lift it from the far side. There are two routes to the boss, one over the roofs and one through the cellars. Three neighbours have side stories, and each one opens something. The map fills in as you explore.
+Casablanca is a set of connected rooms: the long street, two streets behind it, the terraces, and seven interiors. A bar cuts the street in two until you lift it from the far side. There are two routes to the boss, one over the roofs and one through the cellars. Three neighbours have side stories, and each one opens something. The map fills in as you explore. Choose a place on it to see its floors, its ladders and stairs, and every way out, with the reason when one is shut.
 
 The stair arch by the first lamp leads out to seven more districts: Bab Marrakech, Marché Central, Centre-ville, Twin Center, Finance City, the Cathédrale gardens and the Hassan II waterfront. They are optional, and none of them is a short cut to the boss. Each has a way up to its roofs and something left there by the Trench Road night crew. Samira, in the canteen, wants to know how far they got. Nobody fights on the waterfront or by the cathedral.
 

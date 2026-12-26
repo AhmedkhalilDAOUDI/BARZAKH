@@ -1,6 +1,6 @@
 # Level graph
 
-54 rooms in seven places. Layout lives in `src/maps.js` (the seven long streets), `src/rooms.js` (Casablanca's rooms), `src/districts.js` (its seven outer districts) and `src/regions.js` (the other thirty). Side stories are in `src/quests.js`. [ASSETS.md](ASSETS.md) says which sheet each picture was cut from.
+54 rooms in seven places. Layout lives in `src/maps.js` (the seven long streets), `src/rooms.js` (Casablanca's rooms), `src/districts.js` (its seven outer districts) and `src/regions.js` (the other thirty). Side stories are in `src/quests.js`. [ASSETS.md](ASSETS.md) says which sheet each picture was cut from. [ROUTES.md](ROUTES.md) is the check of every surface, ladder, stair and door, written by `node tools/routes.mjs`.
 
 ## Casablanca
 

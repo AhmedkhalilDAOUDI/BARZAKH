@@ -2,7 +2,7 @@
 
 ## Music
 
-Two pieces play while you walk: `audio/BARZAKH_Nahawand_Woven_v7.ogg` at night and `audio/BARZAKH_Sunlit_Medina.ogg` by day. Both were made for this game and supplied for it as original work with no outside recordings in them.
+Two pieces play while you walk: `audio/BARZAKH_Nahawand_Woven_v7.ogg` at night and `audio/BARZAKH_Sunlit_Medina.ogg` by day. Both were made for this game and supplied for it as original work with no outside recordings in them. That is the supplier's statement: the files match the checksums given with them, and their tags name no other source.
 
 The rest is made from these recordings. They were cut into loops, matched in tempo, filtered and levelled for the game. `walk.wav` is now only heard if a browser cannot play the two pieces above.
 

@@ -175,6 +175,7 @@ export function createRenderer(canvas, cfg) {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#070512'; g.fillRect(0, 0, W, H);
     const { level, props } = art, folk = o.folk || FOLK, lit = MAP.indoor ? 0 : sun;
     const hz = Math.round(G - cy);
+    if (lit) { g.globalAlpha = lit; g.fillStyle = '#7fa9d2'; g.fillRect(-cx, -cy, WORLD_W, G); g.globalAlpha = 1; } // some paintings were cut with an open sky
     { const up = level.up || 0, y = cy + up; const lay = (im) => g.drawImage(im, cx, Math.max(0, y), W, H, 0, Math.max(0, -y), W, H);
       if (lit < 1) lay(level.img); if (lit) { g.globalAlpha = lit; lay(dayOf(level)); g.globalAlpha = 1; } } // up: rows a painted street has above the level's own top
 

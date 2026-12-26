@@ -4,6 +4,8 @@ Written on 26 December 2026 after opening all 43 files of the first delivery, an
 
 Until a replacement arrives and has been checked, the older artwork stays in the game. Code draws no new artwork.
 
+**Newest needs first: sections 7 to 9 at the end** (people for the modern districts, climbing tiles, and paintings that promise a way up that is not there).
+
 ## 1. Rules for every sheet
 
 **Figures** (people, hero, enemies, animals)
@@ -205,3 +207,57 @@ Decided on 26 December 2026: the medersa student keeps the beads from the outfit
 The title sigil, the citywide title picture, three Casablanca night streets and seven Casablanca districts. Seven boss sheets, the ember caller and the Old Medina ghoul. Seven backgrounds, one street for each region, 24 regional interiors and 9 more for riads, shops, cafés and bars. City and rural animals. Regional and Old Medina portraits. Six keepsakes, the map of Morocco, props, terrain pieces and climbing pieces.
 
 `gemini-quest-npc-sprites.jpeg` has ten people in eight poses each: a mason, a spice seller, one woman, and others that can stand in for unnamed townspeople.
+
+## 7. People for the modern districts
+
+Until these arrive, Finance City, Centre-ville, Twin Center and Marché Central keep the same townspeople as the Old Medina. The game already has a place for them: they walk the streets by day.
+
+Rules of section 1, with these changes: 2048 × 2048, 4 columns × 4 rows, **one person per row**, figure 330 px high (62 px in the game, the height of the people there now), feet at 486 px.
+
+| Column | Pose |
+|---|---|
+| 1 | Standing, facing right |
+| 2, 3 | Two opposite steps of a walk |
+| 4 | Speaking, one hand open |
+
+| File | Rows |
+|---|---|
+| `modern-casa-1.png` | Woman about 40, trouser suit, work bag. Man about 55, grey suit without a tie, folder. Woman about 25, hijab, long coat, trainers, phone. Man about 22, bomber jacket, headphones round his neck |
+| `modern-casa-2.png` | Security guard, dark jumper, radio. Café waiter, white shirt, black apron, tray. Delivery rider, helmet on, square thermal bag. Commuter about 60, raincoat, newspaper |
+| `modern-casa-hoofed.png` | The first person of each sheet above and two more, exactly as painted there, with goat hooves in place of shoes and nothing else changed |
+
+Plain clothes with no logos, no lettering and no uniform of a real company. Different ages, builds and skin tones. No caricature.
+
+## 8. Tiles for climbing
+
+The game now marks what can be climbed with thin lines drawn by code from its own collision data. Painted pieces would look better. `climb-kit.png`, 2048 × 2048, transparent, 4 × 4 cells of 512 px, seen straight from the side, each piece centred in its cell. Edges marked * must join with a copy of themselves.
+
+| Row | Four pieces |
+|---|---|
+| 1, old quarter | Worn stone sill with a warm brass rim: left end, middle*, right end. Wall with worn footholds* (up and down) |
+| 2, old quarter | Wooden ladder: top, middle*, foot. Knotted rope* |
+| 3, modern | Steel ladder with a yellow edge: top, middle*, foot. Fire-escape landing with a bright nosing* |
+| 4, modern | Glass ledge with a brass strip: left end, middle*, right end. Scaffold plank with an orange edge* |
+
+Ladders 150 px wide, sills 60 px high.
+
+## 9. Paintings that promise a way up that is not there
+
+These painted steps and ladders lead nowhere the game can use, or would change a guardian's fight. They carry no mark. In a repaint, remove them or cover them with something that is plainly not a way up.
+
+| Place | What is painted |
+|---|---|
+| Rabat, kasbah street | Stair to the upper keep |
+| Rabat, barber | Ladder |
+| Tangier, port stairs | Ladders, scaffold, and the stair on the left |
+| Tangier, depot | Ladders |
+| Chefchaouen, long street | Stair in the guardian's arena |
+| Chefchaouen, weaver | Steps |
+| Fes, tannery | Upper ladder |
+| High Atlas, long street | Stair and ladder in the guardian's arena |
+| High Atlas, house | Stair |
+| Erg Chebbi, inn | Stair |
+| Marché Central | Stair inside the arcade arch |
+| Finance City | Second garden stair, and the escalators |
+| Cathédrale | Garden stair and ladder. Nobody climbs here on purpose |
+| The waterfront | Ladder on the roof of the left café |

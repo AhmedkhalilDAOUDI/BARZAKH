@@ -1,6 +1,6 @@
 # Every route, walked
 
-Written by `node tools/routes.mjs`, which plays each room with the game's own rules: from every surface it climbs, jumps, drops and dashes at the others, with every lock open. A surface that cannot be reached from the ground, or left again, is a fault. The locks are checked separately by the tests.
+Written by `node tools/routes.mjs`, which plays each room with the game's own rules: from every surface it climbs, jumps, drops and dashes at the others, with every lock open. A surface that cannot be reached from the ground, or left again, is a fault. The locks are checked separately by the tests. Painted steps and ladders that lead nowhere in the game are listed in section 9 of ART_REQUESTS.md; they carry no mark in the game.
 
 | Place | Surfaces | Ladders | Stairs | Ropes and brick | Doors | Jumps | Need a dash | Drops | Result |
 |---|---|---|---|---|---|---|---|---|---|
