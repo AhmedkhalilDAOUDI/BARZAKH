@@ -24,12 +24,12 @@ export function createRenderer(canvas, cfg) {
     if (art.id !== LAND.id) {
       const land = LANDS[LAND.id], skin = land.skin || {};
       Object.assign(art, { id: null, level: null, bg: null, foes: null, folk: null, titan: null, rooms: {} });
-      Object.assign(art, { bg: land.back(), foes: bakeFoes(skin), bolt: bolt(skin.bolt || ['#fff6d8', '#ffb347', '#a8402a']), id: LAND.id });
+      Object.assign(art, { bg: LAND.id === 'casa' ? land.back() : null, foes: bakeFoes(skin), bolt: bolt(skin.bolt || ['#fff6d8', '#ffb347', '#a8402a']), id: LAND.id });
       if (LAND.boss.k === 'keeper') Object.assign(art.foes, bakeKeeper(), { ghoul: medinaGhoul() }); else art.titan = { ...bakeTitan(LAND.boss.k), ...titanSheet(LAND.boss.k) };
       art.foes.caller = callerSheet();
     }
     // a room is painted the first time it is entered and kept until the region changes
-    const made = (art.rooms[MAP.id] ||= { level: MAP.region ? paintRoom() : LANDS[MAP.id].level(), folk: Object.fromEntries(FOLK.map((q) => [q.id, sitter(q.id) || bakeFolk([q.look || q.id])[q.look || q.id]])), herd: herd(MAP.animals) });
+    const made = (art.rooms[MAP.id] ||= { level: MAP.id === 'casa' ? LANDS.casa.level() : paintRoom(), folk: Object.fromEntries(FOLK.map((q) => [q.id, sitter(q.id) || bakeFolk([q.look || q.id])[q.look || q.id]])), herd: herd(MAP.animals) });
     art.level = made.level; art.folk = made.folk; art.herd = made.herd;
   };
   load();
@@ -141,7 +141,7 @@ export function createRenderer(canvas, cfg) {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#070512'; g.fillRect(0, 0, W, H);
     const { bg, level, props, foes: F } = art, rel = cy - 130;
     const hz = Math.round(G - cy);
-    if (!MAP.indoor) { const sw = Math.max(900, W); g.drawImage(bg.sky, -Math.round((cx * 0.03) % 100), Math.round(-rel * 0.05) - 20, sw + 100, H > 330 ? H + 40 : 340);
+    if (bg && !MAP.indoor) { const sw = Math.max(900, W); g.drawImage(bg.sky, -Math.round((cx * 0.03) % 100), Math.round(-rel * 0.05) - 20, sw + 100, H > 330 ? H + 40 : 340);
     const tile = (im, f, y) => { const w = im.width, x = -Math.round((cx * f) % w); for (let q = x; q < W; q += w) g.drawImage(im, q, y); };
     // the title pulls the skyline across so the minaret stands clear of the lettering
     const far = (im, y) => { const w = im.width, x = -Math.round((cx * 0.16 - (o.title ? 217 : 0) + w) % w); for (let q = x; q < W; q += w) g.drawImage(im, q, y); };
@@ -258,7 +258,7 @@ export function createRenderer(canvas, cfg) {
     if (B) for (const c of B.cols) { const u = c.due - s.beat; if (!c.hit && u < 0.5) { const y = hz - 16 - u * 460; g.drawImage(art.titan?.drop || props.slab, Math.round(c.x - cx - 17), Math.round(y - 22)); } }
 
     // near silhouettes
-    if (!s.locked && !o.look && H <= 330 && !MAP.indoor && !MAP.region) { const w = bg.near.width, x = -Math.round((cx * 1.32 + 260) % w), y = Math.round(Math.min(0, H - 330 + Math.max(0, (G - H * bot - cy) * 1.3))); near += ((o.fight ? 0.16 : 0.94) - near) * 0.08; g.globalAlpha = near; for (let q = x; q < W; q += w) g.drawImage(bg.near, q, y); g.globalAlpha = 1; }
+    if (bg && !s.locked && !o.look && H <= 330 && !MAP.indoor && !MAP.region) { const w = bg.near.width, x = -Math.round((cx * 1.32 + 260) % w), y = Math.round(Math.min(0, H - 330 + Math.max(0, (G - H * bot - cy) * 1.3))); near += ((o.fight ? 0.16 : 0.94) - near) * 0.08; g.globalAlpha = near; for (let q = x; q < W; q += w) g.drawImage(bg.near, q, y); g.globalAlpha = 1; }
     if (flash > 0) { g.globalAlpha = 0.04 * flash; g.fillStyle = flashC; g.fillRect(0, 0, W, H); g.globalAlpha = 1; flash--; }
     if (o.hud) hud(s, pulse);
     if (o.fade) { g.globalAlpha = o.fade; g.fillStyle = '#070512'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }

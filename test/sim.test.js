@@ -111,8 +111,10 @@ test('ids are unique across the whole game', () => {
 for (const m of SIX) {
   test(`${m.id}: ground plan holds together`, () => {
     const tops = [{ x: 0, y: G, w: m.w }, ...m.solids.slice(3), ...m.ledges], solid = (x, y) => m.solids.some((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
-    // each platform has a neighbour a full jump can cross from
-    for (const l of [...m.solids.slice(3), ...m.ledges]) assert.ok(tops.some((q) => q !== l && q.y > l.y && q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62), `out of reach: ${JSON.stringify(l)}`);
+    // jumps, drops and ladders from the street lead to every platform
+    const got = new Set([tops[0]]), on = (c, q) => (q.y === c.y || q.y === c.y1) && c.x >= q.x && c.x <= q.x + q.w;
+    for (const q of got) for (const l of tops) if ((q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || m.climbs.some((c) => on(c, q) && on(c, l))) got.add(l);
+    for (const l of tops) assert.ok(got.has(l), `out of reach: ${JSON.stringify(l)}`);
     for (const q of [...m.lamps, ...m.folk]) assert.ok(!solid(q.x, G - 10), `${q.id} is inside a wall`);
     for (const q of [...m.picks, ...m.foes]) assert.ok(tops.some((r) => r.y === (q.y || G) && q.x > r.x && q.x < r.x + r.w), `nothing under ${q.id || q.k} at ${q.x}`);
     assert.equal(m.arena.x1, m.w - 20); assert.ok(m.arena.x0 > m.lamps[1].x + 40);

@@ -11,7 +11,7 @@ export const pics = {};
 const LONG = { chaouen: 'chefchaouen', desert: 'erg-chebbi' }, file = (id) => id.replace(/^\w+/, (r) => LONG[r] || r);
 const fetchAll = (dir, names) => names.map(([k, f]) => { const im = pics[k] = new Image(); im.src = `assets/${dir}/${f}.png`; return im.decode(); });
 export const loadQuarter = () => Promise.all([...fetchAll('casa', [...PAINTED, ...KIT.map((k) => 'kit-' + k), 'people', 'animals'].map((k) => [k, k])),
-  ...fetchAll('regions', [...ROOMS.filter((m) => m.region && m.region !== 'casa').map((m) => [m.id, file(m.id)]), ['people2', 'people'], ['wildlife', 'wildlife'], ['faces', 'faces']])]);
+  ...fetchAll('regions', [...ROOMS.filter((m) => m.id !== 'casa' && m.region !== 'casa').map((m) => [m.id, file(m.id)]), ['people2', 'people'], ['wildlife', 'wildlife'], ['faces', 'faces']])]);
 
 // painted portraits, silent and speaking, in the order tools/cut-regions.py lays them down
 const FACES = ['hassan', 'zahra', 'allal', 'driss', 'mehdi', 'ghita', 'yamina', 'abdeslam', 'rhimou', 'larbi', 'rachid', 'tamou', 'hammou', 'itto', 'bilmawen', 'moha', 'zineb', 'salem', 'zhor', 'maalem', 'guerrab', 'rahma', 'aghali'];
@@ -55,6 +55,13 @@ function dress(img, lights) {
 }
 
 export const paintRoom = () => {
-  if (pics[MAP.id]) return { img: pics[MAP.id], up: pics[MAP.id].height - 480, fx: none, fires: [], lights: MAP.glow.map(([x, y, r]) => ({ x, y, r, k: 0.55, beat: 1 })) };
+  if (pics[MAP.id]) {
+    let img = pics[MAP.id]; const up = img.height - 480, more = [...MAP.climbs.filter((q) => q.show).map((q) => [pics['kit-' + q.k], q.x, q.y, q.y1 - q.y]), ...LEDGES.filter((l) => l.art).map((l) => [pics['kit-' + l.art], l.x + l.w / 2, l.y, pics['kit-' + l.art].height, l.w])];
+    if (more.length) { // the few ways up that the picture itself does not have
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); img = c;
+      for (const [im, x, y, h, w = im.width] of more) { g.save(); g.beginPath(); g.rect(Math.round(x - w / 2), y + up, w, h); g.clip(); for (let j = 0; j < h; j += im.height) for (let i = 0; i < w; i += im.width) g.drawImage(im, Math.round(x - w / 2) + i, y + up + j); g.restore(); }
+    }
+    return { img, up, fx: none, fires: [], lights: (MAP.glow || []).map(([x, y, r]) => ({ x, y, r, k: 0.55, beat: 1 })) };
+  }
   const { img, lights } = paint(WALLS[MAP.id]); return dress(img, lights.slice());
 };

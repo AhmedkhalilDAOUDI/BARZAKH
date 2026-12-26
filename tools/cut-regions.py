@@ -40,6 +40,35 @@ for name, (kind, floor) in STREETS.items():
         while x < end: part = deck.crop((0, 0, min(deck.width, end - x), deck.height)); im.paste(part, (x, box[1])); x += deck.width
     save(room(im, 0, 0, 2576, 1104, floor, S), f'{name}-street')
 
+# ---- the long streets: the night backgrounds, each as wide as its street ----
+# name: width of the whole picture, width kept, floor line, and the ground as painted: (x, y) from left to right.
+# The rules need one flat floor, so every column is stretched between SKYLINE and the ground to meet it. Nothing above SKYLINE moves.
+SKYLINE = 0.38
+LONG = {
+    'rabat': (1740, 1740, 665, [(300, 634), (385, 665)]),
+    'tangier': (1720, 1720, 656, [(300, 628), (378, 656), (1192, 656), (1245, 622), (1390, 622), (1430, 634)]),
+    'chefchaouen': (1700, 1700, 656, [(305, 619), (400, 654), (1108, 656), (1220, 634), (1330, 656)]),
+    'fes': (1740, 1740, 665, [(305, 636), (385, 665), (705, 665), (748, 694), (1085, 694), (1122, 665)]),
+    'atlas': (2125, 1750, 820, [(290, 772), (405, 820)]),
+    'erg-chebbi': (1760, 1760, 672, [(310, 640), (388, 672)]),
+}
+def level(im, floor, ground):
+    out = Image.new('RGB', im.size); top = round(im.height * SKYLINE)
+    for x in range(im.width):
+        i = next((n for n, q in enumerate(ground) if q[0] > x), len(ground)); a, b = ground[max(0, i - 1)], ground[min(i, len(ground) - 1)]
+        y = round(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])) if a != b else a[1]
+        col = im.crop((x, 0, x + 1, im.height)); out.paste(col.crop((0, 0, 1, top)), (x, 0))
+        out.paste(col.crop((0, top, 1, y)).resize((1, floor - top), Image.NEAREST), (x, top)); out.paste(col.crop((0, y, 1, im.height)), (x, floor))
+        for q in range(floor + im.height - y, im.height): out.putpixel((x, q), im.getpixel((x, 2 * im.height - 1 - y - (q - floor))) if 0 <= 2 * im.height - 1 - y - (q - floor) < im.height else (14, 11, 20))
+    for a, b in zip(ground, ground[1:]):  # paving under a levelled flight of steps is laid again from the flat stretch beside it
+        if abs(b[1] - a[1]) > 25: n = b[0] - a[0] + 8; x = b[0] + 4 if b[1] > a[1] else a[0] - 4 - n; out.paste(out.crop((x, floor - 2, x + n, im.height)), (a[0] - 4, floor - 2))
+    return out
+for name, (w, keep, floor, ground) in LONG.items():
+    im = src(f'gemini-{name}-background.jpeg'); im = level(im.resize((w, round(im.height * w / im.width)), Image.LANCZOS), floor, ground)
+    out = Image.new('RGB', (keep, floor + 80), (14, 11, 20)); out.paste(im, (0, 0))
+    if im.height < floor + 80: out.paste(im.crop((0, 2 * im.height - floor - 80, w, im.height)).transpose(Image.FLIP_TOP_BOTTOM), (0, im.height))
+    save(out, name)
+
 # name: (left, top, right, bottom, floor), then daylight to put out
 HOUSES = {
     'rabat': [('salon', (52, 52, 1238, 705, 650), [(125, 450)]), ('barber', (1338, 52, 2398, 705, 650), [(1400, 450)]), ('fort', (52, 770, 1238, 1432, 1360), [(620, 800), (425, 1100), (642, 1100), (115, 1090), (115, 1250)]), ('store', (1305, 770, 2560, 1432, 1360), [])],

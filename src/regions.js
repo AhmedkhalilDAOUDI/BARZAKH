@@ -19,14 +19,14 @@ export const REGIONS = (room) => {
   const out = [], add = (region, id, name, s, f) => out.push(room({ region, id: `${region}-${id}`, w: s.w, name, ...f(s) }));
   const street = (region, name, floor, f) => add(region, 'street', name, sheet(STREET, 0, 2576, floor), f);
   const house = (region, id, name, box, f) => add(region, id, name, sheet(INSIDE, ...box), (s) => ({ indoor: true, tint: LIT, ...f(s) }));
-  // the two doors on the long street: into the quarter, and out of it close to the boss
-  const main = (id, x0, to0, t0, x1, to1, t1, more) => {
+  // the two doors on the long street, both painted: into the quarter, and one that only opens from inside
+  const main = (id, x0, to0, t0, [x1, y1], to1, t1, more) => {
     const m = MAPS.find((q) => q.id === id);
-    Object.assign(m, { doors: [{ id: id + '-in', x: x0, to: to0, t: t0, mark: true }, { id: id + '-far', x: x1, to: to1, t: t1, mark: true, ...more }] });
+    Object.assign(m, { doors: [{ id: id + '-in', x: x0, to: to0, t: t0 }, { id: id + '-far', x: x1, y: y1, to: to1, t: t1, ...more }] });
   };
 
   // ---- Rabat: a riad court whose gallery joins two houses, and a tower ----
-  main('rabat', 245, 'rs-main', 'The kasbah', 1110, 'rf-far', 'The old battery', shut('rabat-bolt', 'Bolted from the inside.'));
+  main('rabat', 88, 'rs-main', 'The kasbah', [836, G], 'rf-far', 'The old battery', shut('rabat-bolt', 'Bolted from the inside.'));
   street('rabat', 'The kasbah', 990, (s) => ({
     tint: [150, 160, 158],
     doors: [s.door('rs-main', 120, 'rabat-in', 'Under the ramparts'), s.door('rs-salon', 645, 'ra-in', 'A house with two doors'), s.door('rs-barber', 685, 'rb-in', 'Barber', 645), s.door('rs-gallery', 1288, 'ra-up', 'The upper rooms', 518), s.door('rs-keep', 2093, 'rf-in', 'The watchtower', 478)],
@@ -52,7 +52,7 @@ export const REGIONS = (room) => {
   }));
 
   // ---- Tangier: terraces over the port, a café that climbs through the hill, a lighthouse ----
-  main('tangier', 243, 'ts-main', 'The port stairs', 1100, 'tl-far', 'The old lighthouse', shut('tangier-bolt', 'Bolted from the inside.'));
+  main('tangier', 580, 'ts-main', 'The port stairs', [548, 208], 'tl-far', 'The old lighthouse', shut('tangier-bolt', 'Bolted from the inside.'));
   street('tangier', 'The port stairs', 1000, (s) => ({
     tint: [120, 132, 164],
     doors: [s.door('ts-main', 2468, 'tangier-in', 'The kasbah gate'), s.door('ts-cafe', 1810, 'tc-in', 'Café'), s.door('ts-blue', 1243, 'tc-up', 'Café, upper door', 735), s.door('ts-home', 885, 'th-out', 'A captain\'s house', 575), s.door('ts-roof', 1562, 'th-in', 'A blue door', 468), s.door('ts-depot', 530, 'td-in', 'The harbour tower', 490)],
@@ -76,7 +76,7 @@ export const REGIONS = (room) => {
   }));
 
   // ---- Chefchaouen: two bridges, stairs on both sides, and a spring behind an iron grille ----
-  main('chaouen', 244, 'cs-main', 'The blue stairs', 1085, 'cv-far', 'A low iron door', shut('chaouen-bolt', 'Bolted from the inside.'));
+  main('chaouen', 85, 'cs-main', 'The blue stairs', [616, G], 'cv-far', 'A low iron door', shut('chaouen-bolt', 'Bolted from the inside.'));
   street('chaouen', 'The blue stairs', 1020, (s) => ({
     tint: [130, 142, 186],
     doors: [s.door('cs-main', 690, 'chaouen-in', 'The blue gate'), s.door('cs-house', 210, 'ch-in', 'A blue house', 705), s.door('cs-window', 825, 'ch-up', 'A small blue door', 548), s.door('cs-side', 1600, 'ch-out', 'A brown door'), s.door('cs-weaver', 1865, 'cw-in', 'Weaver', 645), s.door('cs-loft', 205, 'cl-in', 'The highest door', 350), s.door('cs-roof', 1597, 'cw-up', 'A door over the bridge', 380), s.door('cs-spring', 1265, 'cv-in', 'The iron grille', undefined, shut('chaouen-key2', 'An iron grille. Behind it, water, a long way in.'))],
@@ -100,7 +100,7 @@ export const REGIONS = (room) => {
   }));
 
   // ---- Fes: three floors of galleries over the souk. The street itself comes out by the tanneries ----
-  main('fes', 236, 'fs-main', 'The covered souk', 1118, 'fs-far', 'The covered souk', shut('fes-bolt', 'Bolted from the inside.'));
+  main('fes', 572, 'fs-main', 'The covered souk', [994, 262], 'fs-far', 'The covered souk', shut('fes-bolt', 'Bolted from the inside.'));
   street('fes', 'The covered souk', 1000, (s) => ({
     tint: [164, 146, 156],
     doors: [s.door('fs-main', 100, 'fes-in', 'The upper lane'), s.door('fs-far', 2490, 'fes-far', 'Unbolt the door', undefined, bolt('fes-bolt')), s.door('fs-riad', 790, 'fr-in', 'A riad', 675), s.door('fs-side', 1520, 'fr-out', 'A side door', 685), s.door('fs-high', 1640, 'fr-up', 'The upper gallery', 410), s.door('fs-salon', 938, 'ft-in', 'Tea room', 410), s.door('fs-tan', 1995, 'fv-in', 'The hide loft', 685), s.door('fs-books', 2500, 'fb-out', 'A brick arch', 455, shut('fes-key2', 'Locked. Someone has written on the wood: silence, please.'))],
@@ -127,7 +127,7 @@ export const REGIONS = (room) => {
   }));
 
   // ---- High Atlas: a village on one side, a cliff on the other, a rope bridge to the tower ----
-  main('atlas', 245, 'as-main', 'The village path', 1062, 'ar-far', 'The tower of the pass', shut('atlas-bolt', 'Bolted from the inside.'));
+  main('atlas', 1207, 'as-main', 'The village path', [806, 134], 'ar-far', 'The tower of the pass', shut('atlas-bolt', 'Bolted from the inside.'));
   street('atlas', 'The village and the cliff', 1000, (s) => ({
     tint: [146, 140, 190], weather: 'snow',
     doors: [s.door('as-main', 735, 'atlas-in', 'Imilchil road'), s.door('as-low', 312, 'ah-in', 'A house of earth', 870), s.door('as-mid', 420, 'ah-out', 'A house of earth, upper door', 560), s.door('as-top', 190, 'ak-in', 'A kitchen', 438), s.door('as-cave', 1120, 'av-in', 'A cave', undefined, shut('atlas-key2', 'An old net hangs across it, and every knot is frozen. You would need to know which one to pull.')), s.door('as-high', 1460, 'av-out', 'The upper cave', 625, shut('atlas-key2', 'An old net hangs across it, and every knot is frozen. You would need to know which one to pull.')), s.door('as-tower', 2195, 'ar-in', 'The tower', 580)],
@@ -149,7 +149,7 @@ export const REGIONS = (room) => {
   }));
 
   // ---- Erg Chebbi: roofs, an oasis, ruins, and a tent that opens on the uncovered street ----
-  main('desert', 245, 'ds-main', 'The ksar', 1140, 'dt-far', 'A tent', shut('desert-bolt', 'Laced shut from the inside.'));
+  main('desert', 590, 'ds-main', 'The ksar', [858, 288], 'dt-far', 'A tent', shut('desert-bolt', 'Laced shut from the inside.'));
   street('desert', 'The ksar and the oasis', 1000, (s) => ({
     tint: [190, 160, 160], weather: 'sand',
     doors: [s.door('ds-main', 120, 'desert-in', 'The last rail'), s.door('ds-low', 645, 'dh-in', 'A house of earth'), s.door('ds-mid', 590, 'dh-out', 'The first roof', 735), s.door('ds-high', 615, 'dh-up', 'The second roof', 480), s.door('ds-inn', 972, 'di-in', 'Caravan inn', 690), s.door('ds-ruin', 1655, 'di-out', 'A broken house', 500), s.door('ds-hall', 2380, 'dl-in', 'A stone doorway', 815, shut('desert-key2', 'Sand to the lintel. There is a cord, and it runs down into the dark.')), s.door('ds-tent', 2510, 'dt-in', 'A tent behind the dune')],
