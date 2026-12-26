@@ -1,12 +1,12 @@
 # Where the pictures come from
 
-58 pictures made with Gemini are in `assets/`, unchanged: the first 43, and fifteen more in `assets/gemini-2026-12-26/`. Seven Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
+88 pictures made with Gemini are in `assets/`, unchanged: the first 43, and the rest in `assets/gemini-2026-12-26/`. Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
 
 ```bash
-python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-enemies.py && python3 tools/cut-ghoul.py && python3 tools/cut-vfx.py && python3 tools/cut-barzakh.py && python3 tools/cut-districts.py
+python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-jinn.py && python3 tools/cut-folk.py && python3 tools/cut-vfx.py && python3 tools/cut-barzakh.py && python3 tools/cut-districts.py
 ```
 
-They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_ASSET_MANIFEST.json` and `GEMINI_REPLACEMENTS_MANIFEST.json`. What is still missing is in [ART_REQUESTS.md](ART_REQUESTS.md).
+Keep that order: `cut-folk.py` borrows the goat feet that `cut-jinn.py` cuts. They need Pillow. File sizes and SHA-256 sums of the first deliveries are in `GEMINI_ASSET_MANIFEST.json` and `GEMINI_REPLACEMENTS_MANIFEST.json`. What is still missing is in [ART_REQUESTS.md](ART_REQUESTS.md).
 
 | Original | Cut by | Becomes | Used for |
 |---|---|---|---|
@@ -20,21 +20,25 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 | `gemini-morocco-world-map.jpeg` | cut-regions | `regions/morocco.png` | The map screen |
 | `Gemini_Generated_Image_6a848e25.jpeg` | cut-casa | `casa/spice.png` | Spice street |
 | `Gemini_Generated_Image_14f4ae62.jpeg`, `gemini-riad-shop-interiors.jpeg`, `gemini-restaurant-bar-interiors.jpeg` | cut-casa | `casa/<room>.png` | Casablanca's interiors |
-| `gemini-modular-terrain-atlas.jpeg`, `Gemini_Generated_Image_85cc5f63.jpeg` | cut-casa | `casa/kit-*.png` | Doors, ladders, ropes and dressing in the back lane and terraces |
+| `gemini-modular-terrain-atlas.jpeg`, `Gemini_Generated_Image_85cc5f63.jpeg` | cut-casa | `casa/kit-*.png` | Doors, ladders, ropes, sacks and crates added to the paintings |
 | `Gemini_Generated_Image_1998dd7d.jpeg` | cut-casa | `casa/animals.png` | City animals |
-| `gemini-{doorkeeper, warden-of-the-hoard, antaeus, lalla-aisha, boughattat, mule-of-graves, ghoula}.png`, `gemini-ember-caller.png` | cut-enemies | `enemies/*.png` | Seven bosses and the ember-caller |
 | `gemini-attack-cast-vfx.jpeg` | cut-vfx | `vfx.png` | What the guerab and the Gnawa musician throw. Water and sound rows only. The row with a raised hand and signs is not used |
-| `old-medina-ghoul-gemini.png` | cut-ghoul | `ghoul-medina.png` | Casablanca's ghouls |
 | `gemini-2026-12-26/barzakh-sigil-logo.png` | cut-barzakh | `sigil.png` | The mark on the title screen |
 | `gemini-2026-12-26/barzakh-readable-title-logo.png` | cut-barzakh | `title-name.png` | The name under the mark |
 | `gemini-2026-12-26/casa-title-citywide.jpeg` | cut-barzakh | `title-city.jpg` | The city behind the title screen |
 | `gemini-2026-12-26/casa-street-{1, 2, 3}-night.jpeg` | cut-barzakh | `regions/casa.png` | Casablanca's long street and the Doorkeeper's arena |
 | `gemini-2026-12-26/casa-{bab-marrakech, marche-central, centre-ville, twin-center, cathedrale, hassan-ii-waterfront, cfc}-night.jpeg` | cut-districts | `casa/{bab, marche, ville, twin, cathedrale, corniche, cfc}.png` | The seven districts |
+| `gemini-2026-12-26/casa-{back-lane, terraces}-night.jpeg` | cut-districts | `casa/{back, terraces}.png` | The back lane and the terraces |
+| `gemini-2026-12-26/boss-*-new.png` | cut-jinn | `enemies/{keeper, warden, antaeus, aisha, boughattat, mule, ghoula}.png`, `key.png`, `link.png` | The seven guardians. The Doorkeeper's key and chain are cut from his sheet |
+| `gemini-2026-12-26/jinn-{medina-stalker, rooftop-ambusher, goat-sentinel, goat-charger, heavy-guardian, ash-caster, illusionist}.png`, `jinn-desert-caster.jpeg` | cut-jinn | `enemies/{stalker, ambusher, sentinel, charger, guardian, ash, illusionist, sand}.png` | The demons. `lookOf` in `src/enemies.js` says which stands where |
+| `gemini-2026-12-26/jinn-hidden-*.png` | cut-jinn | `casa/h-*.png` | Six jinn that look like townspeople |
+| `gemini-2026-12-26/folk-*.png`, `casa-women.png` | cut-folk | `casa/folk.png`, `casa/crew.png` | Townspeople, passers-by and the night crew. The crew's doubles are the same figures with the goat feet of `jinn-hidden-hassan.png` |
 
 ## Not used
 
 | Original | Why |
 |---|---|
+| `gemini-{doorkeeper, warden-of-the-hoard, antaeus, lalla-aisha, boughattat, mule-of-graves, ghoula}.png`, `gemini-ember-caller.png`, `old-medina-ghoul-gemini.png` | The first guardians and demons, replaced by the sheets of 26 December |
 | `gemini-casablanca-background.jpeg` | One picture for a street almost twice as long, with the mosque in plain view above it. The three night streets are used instead |
 | `gemini-2026-12-26/casa-title-logo.png`, `casa-title-background.jpeg` | The sigil and the citywide picture are used instead. Kept as an archive |
 | `gemini-environmental-props.jpeg` | The painted rooms already contain their furniture. Kept for later rooms |
@@ -47,9 +51,8 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 - Districts: the paving is continued below the picture where it was too short. Two towers in the distance are covered with the sky beside them, because people fight there: a domed one behind Marché Central and a square one behind Bab Marrakech. A ladder from the terrain sheet is added at Marché Central and one at Centre-ville. The night crew's sacks are the sacks from the same sheet.
 - Interiors: daylight in the windows is darkened to night.
 - Erg Chebbi oasis: two landing stages are joined with copied planks.
-- Daytime streets get a night tint while the game runs.
-- One woman's sprite serves six people. Lalla Batoul's and Samira's clothes are recoloured.
+- Day and night come from the same painting. For day the game lifts the dark tones and gives the sky a blue, while it runs (`src/day.js`); painted daytime streets get a night tint instead. The lamps, stars and moon that are painted into a night picture stay visible by day.
 
 ## Still drawn by code
 
-The walls of Casablanca's back lane and terraces, the ghouls outside Casablanca, lamps, veils, attack effects and the interface. These older pictures stay until a replacement arrives.
+Lamps, veils, the lane bar, attack effects and the interface. These older pictures stay until a replacement arrives.

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 26 December 2026. Version 0.7.0: seven more Casablanca districts. Version 0.6.0: the name BARZAKH, a weapon for each outfit, and the first five replacement pictures. The version before it is tagged `baseline-0.5.0`. The first seven-place build is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
+Last updated 26 December 2026. Version 0.8.0: the story campaign, the painted guardians, demons and townspeople, day and night, and new music for the streets. Earlier versions: 0.7.0 seven Casablanca districts, 0.6.0 the name BARZAKH and a weapon for each outfit. `baseline-0.5.0` and `baseline-0.3.0` are tagged.
 
 ## Implemented
 
@@ -16,15 +16,19 @@ Last updated 26 December 2026. Version 0.7.0: seven more Casablanca districts. V
 - **Story**: skippable intro, an arrival scene and three townspeople in each new place, an ending for each door, and a last scene with Lalla Zhor once all seven are closed. Sources are in LEGENDS.md.
 - **Night line**: beating the Doorkeeper opens the other six places in any order. Two tram stops in each place.
 - **Bosses**: the Doorkeeper; the Warden of the Hoard (coin armour halves damage until he is on his knees); Antaeus (heals while standing on the ground if left alone); Lalla Aisha (vanishes into water); Boughattat (his blows drain energy); the Mule of the Graves (charges); the Ghoula (goes under the sand). The six new ones share a pool of seven moves.
-- **Demons**: the ghoul and the ember-caller. The ghoul outside Casablanca is still the older drawing, with different horns, skin and clothes in each place. They fight the same way everywhere, with small changes to speed and toughness.
-- **Protagonist**: four outfits from Khalil's sprite sheet: alim, medersa student, guerab, Gnawa musician. 26 frames each, Old saves carry their outfits over.
+- **Demons** (new pictures): eight painted ones. The claw fighters and the fire throwers behave as before; which picture stands where depends on the place, the roof and how tough it is.
+- **Guardians** (new pictures): all seven, with walking, striking, hurt and fallen poses. Their moves are unchanged.
+- **Day and night** (new): 16 minutes for a whole day, a clock button, and a way to wait on the spot. No demon and no guardian by day; people outdoors only by day. The hour is saved.
+- **The campaign** (new): an opening incident, a journal, seven doubles to recognise and name or strike down, a revelation once the seven doors are closed, a last fight at the first door, and three endings.
+- **Hidden jinn** (new): six, at night only. They look like somebody, do nothing until struck, and leave no mark on the story.
+- **Protagonist**: four outfits from Khalil's sprite sheet: alim, medersa student, guerab, Gnawa musician. 26 frames each. Old saves carry their outfits over.
 - **Seven Casablanca districts** (new): Bab Marrakech, Marché Central, Centre-ville, Twin Center, Finance City, Cathédrale and the Hassan II waterfront, joined to the Old Medina and to each other, with a map page of their own, a lamp in each, two more tram stops, and an errand for Samira. No demons on the waterfront or by the cathedral.
 - **Casablanca's long street** (new): the three painted night streets, joined. Doors, stairs, ladders, roofs, the cellar hatch, the canteen and the arena follow the painting. Lamps keep their names, so older saves still open at the right lamp.
 - **Weapons** (new): each outfit has its own. Measured to the middle of a demon, a strike reaches 86 px with the censer, 72 with the beads, 137 with water and 155 with sound. Damage per second on a target standing still: 4.5, 5.25, 3.25 and 2.6. Throws are real moving objects that solids stop, the light ones do not interrupt demons, and none can outreach the 160 px at which a caller notices you. No upward aim: jump to throw higher.
 - **Combat**: three-hit combo, sweep, air strike, parry, barrier, dodge, charged shockwave, on a 90 BPM beat clock that also drives the enemies and the music loops.
 - **Keepsakes**: one small object to find in each new place.
 - **Screens, input**: title, pause, map, outfits, controls, settings, ending. Keyboard, gamepad and touch. Landscape and portrait.
-- **Music**: real recordings, listed in CREDITS.md. All seven places share the same four.
+- **Music**: two original pieces for walking, one by night and one by day. Menu, fights and guardians keep the real recordings listed in CREDITS.md. All seven places share the same music.
 
 ## Tests
 
@@ -55,11 +59,9 @@ Last updated 26 December 2026. Version 0.7.0: seven more Casablanca districts. V
 
 ## Known limits
 
-- **Two art styles meet.** The walls of Casablanca's back lane and terraces, the ghouls outside Casablanca, lamps, veils, the lane bar and the melee light trails are still drawn by code. ART_REQUESTS.md asks for replacements.
-- **Fifteen people have no body yet**: Lalla Zhor, Maalem Barka, Ba Hmad, Aghali, Ba Allal, Si Larbi, Tamou, Rachid, Rhimou, Yamina, Brahim, Itto, Moha, Zineb and Salem. The figures drawn by code were rejected and removed on 26 December 2026. Until their pictures arrive, a name stands where each of them does. They talk as before, with their portraits.
-- The boss pictures in use were rejected too. They stay only until the seven new sheets arrive; nothing was put in their place.
-- Bosses have no walking frames, so they glide in a waiting pose.
-- Lalla Batoul and Samira are recoloured copies of Fatna, because the sheets hold one woman.
+- **By day the lamps stay lit**, and stars or a moon that are painted into a night picture stay in the sky. Day is made from the night paintings by the game; there are no daytime paintings.
+- **Four people have no body yet**: Lalla Zhor, Maalem Barka, Ba Hmad and Aghali. A name stands where each of them does. They talk as before, with their portraits.
+- Lamps, veils, the lane bar and the melee light trails are still drawn by code.
 - In Casablanca four groups of distant minarets are painted over with sky, and no fight has one in the frame at the same four screen sizes.
 - Demons keep to street level in Rabat, Tangier, Chefchaouen and Fes, because minarets are visible from the roofs. A script stood by every demon and in every arena of those four, at four screen sizes, and no minaret was in the frame.
 - In Tangier and the High Atlas the door that opens from inside is a second entrance, not a shorter way to the boss.
@@ -68,7 +70,7 @@ Last updated 26 December 2026. Version 0.7.0: seven more Casablanca districts. V
 - There are no demons on the terraces, because the mosque is in plain view behind them.
 
 - **Decided on 26 December 2026**: the medersa student keeps striking with a misbaha (prayer beads), as drawn in the supplied sheet. This is a deliberate exception to the rule in DESIGN_BRIEF.md against worship used as a weapon.
-- The sprite sheet's author and licence are not recorded. Needed before anything is published.
+- **The hero's sheet has no recorded author or licence.** It is left out of the GitHub upload, and a copy from there needs `assets/heroes.png` added by hand before it runs.
 - The sheet has no seated, dodging or landing poses, so those reuse and tilt other frames.
 - There is no audio delay calibration. The wider timing windows are the workaround.
 - The eleven people with side stories have no portrait.
@@ -78,11 +80,11 @@ Last updated 26 December 2026. Version 0.7.0: seven more Casablanca districts. V
 
 Nothing below is built.
 
-1. **Playtest** with Khalil and Julia; tune timing, difficulty and sound.
+1. **Playtest** with people; tune timing, difficulty and sound.
 2. **The next Gemini batch** in ART_REQUESTS.md, starting with the hero's climbing frames.
 3. **Separate music for each place**, from new recordings Khalil approves.
-4. **People for the districts.** Nobody lives there yet, because their pictures have not arrived. Interiors would follow the same way.
-5. **New jinn**, once their pictures arrive: goat-footed women, goat-headed men, and disguised ones that look like townspeople except for their hooves and only fight back if struck.
+4. **Daytime paintings**, if the made-up daylight is not good enough.
+5. **Bodies for the last four people.**
 
 ## Evidence
 

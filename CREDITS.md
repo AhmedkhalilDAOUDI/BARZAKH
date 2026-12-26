@@ -2,7 +2,9 @@
 
 ## Music
 
-The music is made from these recordings. They were cut into loops, matched in tempo, filtered and levelled for the game.
+Two pieces play while you walk: `audio/BARZAKH_Nahawand_Woven_v7.ogg` at night and `audio/BARZAKH_Sunlit_Medina.ogg` by day. Both were made for this game and supplied for it as original work with no outside recordings in them.
+
+The rest is made from these recordings. They were cut into loops, matched in tempo, filtered and levelled for the game. `walk.wav` is now only heard if a browser cannot play the two pieces above.
 
 | In the game | Recording | By | Licence |
 |---|---|---|---|
@@ -15,8 +17,8 @@ The qraqeb recording also contains men chanting. Only the high ring of the iron 
 
 ## Places, people, animals and demons
 
-43 picture sheets made with Gemini were supplied for this project. They are in `assets/`, and [ASSETS.md](ASSETS.md) lists what each one is used for.
+88 pictures made with Gemini were supplied for this project. They are in `assets/`, and [ASSETS.md](ASSETS.md) lists what each one is used for.
 
 ## Protagonist
 
-The faqih's four outfits come from a sprite sheet supplied by Khalil (`assets/heroes-sheet.webp`). `tools/cut-heroes.py` cuts it into `assets/heroes.png`. The sheet's own author and licence are not recorded here yet.
+The faqih's four outfits come from a sprite sheet supplied by Khalil (`assets/heroes-sheet.webp`). `tools/cut-heroes.py` cuts it into `assets/heroes.png`. The sheet's own author and licence are not recorded, so neither file is uploaded: they stay on Khalil's computer. Screenshots in `evidence/` do show him.

@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAudio } from '../src/audio.js';
@@ -32,4 +34,12 @@ test('every music loop is a whole number of beats, and combat adds iron and skin
   for (const day of [true, false]) { const on = Object.keys(TRACKS).filter((k) => mix(k, 0, day)); assert.deepEqual(on, [day ? 'sunlit' : 'woven']); assert.deepEqual(Object.keys(TRACKS).filter((k) => mix(k, 0, day, () => false)), ['walk']); for (const L of [-1, 1, 2]) assert.ok(!mix('sunlit', L, day) && !mix('woven', L, day) && !mix('walk', L, day)); }
   assert.ok(!mix('iron', 0) && !mix('cafe', 0));
   for (const L of [1, 2]) assert.ok(mix('fight', L) > mix('iron', L) && mix('iron', L) && mix('skin', L) && !mix('cafe', L));
+});
+
+test('the local server really hands over every piece of music', async () => {
+  const p = spawn(process.execPath, ['tools/serve.mjs', '4191'], { cwd: new URL('..', import.meta.url) });
+  try {
+    await once(p.stdout, 'data');
+    for (const { file } of Object.values(TRACKS)) { const r = await fetch('http://127.0.0.1:4191/audio/' + file); assert.equal(r.status, 200, file); assert.match(r.headers.get('content-type'), /^audio/); }
+  } finally { p.kill(); }
 });

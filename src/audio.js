@@ -44,7 +44,7 @@ export function createAudio(cfg) {
   let ctx = null, buf = {}, bus = {}, t0 = 0, beat = 0, level = 0, held = true, ducked = false;
   const tape = {};
   const A = {
-    get beat() { return beat; }, get running() { return !!ctx && ctx.state === 'running'; },
+    get beat() { return beat; }, get playing() { return Object.keys(tape).filter((k) => tape[k].on); }, get running() { return !!ctx && ctx.state === 'running'; },
     unlock() {
       if (ctx) { if (!held && ctx.state !== 'running') ctx.resume().catch(() => {}); return; }
       const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;

@@ -30,7 +30,9 @@ The riad joins the back lane to the Old Medina. The terrace door comes out on th
 | Terrace wall | Climbing hooks from Ba Jilali's side story |
 | Riad to the sixth room | Unhooked from inside the sixth room, for good |
 
-Ways up: two ladders on Spice street, a rope in the back lane, the stairs of the blue house and a ladder on the souk roofs, blocks and ledges on the terraces, and the rough wall.
+Ways up: two ladders on Spice street, a rope and a stack of crates in the back lane, the stairs of the blue house and a ladder on the souk roofs, two ladders on the terraces, and the rough wall there.
+
+Demons and guardians are out only at night. People who stand outdoors are there only by day, except Mi Rahma, who waits up, and Lalla Zhor.
 
 ### Side stories in Casablanca
 

@@ -15,7 +15,7 @@ export const OUTFITS = {
 export const RENAMED = { night: 'alim', ivory: 'medersa', burgundy: 'guerab', charcoal: 'gnawa' };
 
 let sheet;
-export const loadHeroes = async () => { sheet = new Image(); sheet.src = 'assets/heroes.png'; await sheet.decode(); };
+export const loadHeroes = async () => { sheet = new Image(); sheet.src = 'assets/heroes.png'; await sheet.decode().catch(() => { throw new Error('assets/heroes.png is missing. It is not part of the upload: see README.md.'); }); };
 
 // Columns: 0-3 stand, 4-9 walk, 10-14 jump, 15-18 strike, 19-22 raise the hand, 23-25 hurt and fallen.
 // sm sweeps an arc of light between two angles as far as the blow really reaches; lean shears the body, sq presses it down.

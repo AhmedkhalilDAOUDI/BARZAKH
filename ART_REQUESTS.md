@@ -34,7 +34,13 @@ Until a replacement arrives and has been checked, the older artwork stays in the
 
 ## 2. The next batch, in order of value
 
-**Before anything else: the fifteen people with no body in the game.** Lalla Zhor, Maalem Barka, Ba Hmad the water seller, Aghali, Ba Allal, Si Larbi, Tamou, Rachid, Rhimou, Yamina, Brahim, Itto, Moha, Zineb and Salem. Only their names stand in the street. Three frames each are enough: waiting, weight shifted, speaking. Match the portraits.
+**Update, 26 December 2026.** The guardians, demons, hidden jinn, women, regional people, back lane and terraces asked for below have been delivered and are in the game. What is still missing, in order:
+
+1. Bodies for four people: Lalla Zhor, Maalem Barka with his guembri, Ba Hmad the water seller, and Aghali. Only their names stand in the street.
+2. Hero movement (3.1) and hero weapons (section 5).
+3. Daytime versions of the Casablanca streets, without lit lamps, stars or moon. The game makes its own daylight from the night paintings until then.
+
+Rows 2, 3, 5 and 6 of this table, and sections 3.2, 3.3, 3.5, 3.6 and 4b, are kept as a record only.
 
 | # | Sheet | Files | Why it comes first |
 |---|---|---|---|
