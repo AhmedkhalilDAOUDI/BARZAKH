@@ -1,6 +1,6 @@
 # Art requests for Gemini
 
-Written on 26 December 2026 after opening all 43 files of the first delivery, and updated after the seven that followed. It lists only what is missing. Anything already delivered is named in section 6, so that it is not drawn twice.
+Written on 26 December 2026 after opening all 43 files of the first delivery, and updated after the fifteen that followed. It lists only what is missing. Anything already delivered is named in section 6, so that it is not drawn twice.
 
 Until a replacement arrives and has been checked, the older artwork stays in the game. Code draws no new artwork.
 
@@ -158,9 +158,9 @@ One sheet: panel frame that can be stretched from 32 px corners, prayer-free geo
 
 Do not order these again. These are the conditions for using them.
 
-| Coming | Needed so that it fits |
+| Coming, or just arrived | Needed so that it fits |
 |---|---|
-| Seven Casablanca districts | The rules for places in section 1. Hassan II waterfront: no fights will be put there, because the mosque is in plain view. The same for any view close to the cathedral |
+| Seven Casablanca districts (arrived, not built yet) | The rules for places in section 1. Hassan II waterfront: no fights will be put there, because the mosque is in plain view. The same for any view close to the cathedral |
 | Goat-footed women (5) and goat-headed men (3) | The rules for figures in section 1. For each: waiting (2), walking (4), its own wind-up (2), blow (2), hurt (2), fallen (2), noticing (2). The wind-up must read clearly at 60 px high. Anything thrown goes on a separate sheet |
 | Disguised jinn, matching the townspeople | The same poses, face and clothes as the person each one copies, with hooves that can still be seen when the figure is 62 px high. Then for each: turning hostile (2), wind-up (2), blow (2), hurt (2), fallen (2). Nothing else may give them away |
 | Townspeople, back lane, terraces | Sections 3.2, 3.3 and 3.6 |

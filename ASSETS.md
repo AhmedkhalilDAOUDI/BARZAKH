@@ -1,6 +1,6 @@
 # Where the pictures come from
 
-50 pictures made with Gemini are in `assets/`, unchanged: the first 43, and seven more in `assets/gemini-2026-12-26/`. Six Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
+58 pictures made with Gemini are in `assets/`, unchanged: the first 43, and fifteen more in `assets/gemini-2026-12-26/`. Six Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
 
 ```bash
 python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-enemies.py && python3 tools/cut-ghoul.py && python3 tools/cut-vfx.py && python3 tools/cut-barzakh.py
@@ -34,7 +34,8 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 | Original | Why |
 |---|---|
 | `gemini-casablanca-background.jpeg` | One picture for a street almost twice as long, with the mosque in plain view above it. The three night streets are used instead |
-| `gemini-2026-12-26/casa-title-logo.png`, `casa-title-background.jpeg` | Replaced by the sigil and the citywide picture. Kept as an archive |
+| `gemini-2026-12-26/casa-title-logo.png`, `barzakh-readable-title-logo.png`, `casa-title-background.jpeg` | The sigil and the citywide picture are used instead. Kept as an archive |
+| `gemini-2026-12-26/casa-{cfc, bab-marrakech, hassan-ii-waterfront, centre-ville, marche-central, twin-center, cathedrale}-night.jpeg` | Just arrived. Seven Casablanca districts, not built yet |
 | `gemini-environmental-props.jpeg` | The painted rooms already contain their furniture. Kept for later rooms |
 
 ## Changes made to the supplied pictures

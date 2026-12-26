@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for each outfit, and the first seven replacement pictures. The version before it is tagged `baseline-0.5.0`. The first seven-place build is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
+Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for each outfit, and the first five replacement pictures. The version before it is tagged `baseline-0.5.0`. The first seven-place build is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
 
 ## Implemented
 
@@ -10,7 +10,7 @@ Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for eac
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
 - **Exploration map**: every place shows the rooms you have visited, ways out as "?", barred ways in red, and open errands. Idder's drawing names the rest of Casablanca.
 - **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
-- **Artwork** (new): 41 of the first 43 Gemini sheets and 5 of the 7 newer ones are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
+- **Artwork** (new): 41 of the first 43 Gemini sheets and 5 of the 15 newer ones are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
 
 - **Seven places**: Casablanca, Rabat, Tangier, Chefchaouen, Fes, the High Atlas and Erg Chebbi, each with its own light, weather and ground plan.
 - **Story**: skippable intro, an arrival scene and three townspeople in each new place, an ending for each door, and a last scene with Lalla Zhor once all seven are closed. Sources are in LEGENDS.md.
@@ -76,7 +76,8 @@ Nothing below is built.
 1. **Playtest** with Khalil and Julia; tune timing, difficulty and sound.
 2. **The next Gemini batch** in ART_REQUESTS.md, starting with the hero's climbing frames.
 3. **Separate music for each place**, from new recordings Khalil approves.
-4. More of Casablanca: Downtown and Finance City.
+4. **Seven Casablanca districts**, whose pictures arrived on 26 December 2026: CFC, Bab Marrakech, Hassan II waterfront, Centre Ville, Marché Central, Twin Center, Cathédrale.
+5. **New jinn**, once their pictures arrive: goat-footed women, goat-headed men, and disguised ones that look like townspeople except for their hooves and only fight back if struck.
 
 ## Evidence
 
