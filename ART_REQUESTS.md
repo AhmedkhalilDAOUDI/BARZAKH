@@ -69,11 +69,11 @@ One person per row, 390 px high. Columns: waiting, waiting with weight shifted, 
 | 1 | Fatna, about 45, runs a café. Rust kaftan, sleeves pushed up, apron, headscarf tied behind |
 | 2 | Lalla Batoul, about 70, owns a riad. Deep teal kaftan, white scarf, house keys at the belt |
 | 3 | Samira, about 35, night cook. Plum work dress, striped apron, ladle |
-| 4 | Mi Rahma, about 65, sells mint. Cream haik, a basket of mint on her arm |
+| 4 | Mi Rahma, sells mint. Young, teal headscarf, a basket of mint: match her portrait on `gemini-old-medina-npc-portraits.png` |
 
 ### 3.3 People of the regions
 
-Match each face and costume to `gemini-regional-npc-portraits.png`. One person per row, 390 px high. Columns: waiting, weight shifted, speaking, a gesture of their own.
+Match each face and costume to `gemini-regional-npc-portraits.png`. That sheet has nine people to a row, each silent above and speaking below. In order: Hassan, Zahra, Ba Allal, Driss, Mehdi, Lalla Ghita, Yamina, Si Abdeslam, Rhimou; then Si Larbi, Rachid, Tamou, Da Hammou, Itto, Brahim, Moha, Zineb, Salem. Where a description here and a portrait disagree, the portrait is right. One person per row, 390 px high. Columns: waiting, weight shifted, speaking, a gesture of their own.
 
 | File | Rows |
 |---|---|
@@ -115,17 +115,21 @@ References: the seven delivered boss sheets. Same height, same line, same light.
 
 ### By region
 
-| Region | Delivered and usable | Still missing |
-|---|---|---|
-| Casablanca | Street, 9 interiors, background | Section 3.4 and 3.6 |
-| Rabat | Kasbah street, 4 interiors, background | Night version of the street. Arena: a walled garden, 1130 px level. Eels in a pool, 4 frames |
-| Tangier | Port street, 4 interiors, background | Night version. Arena: the cave mouth, 1130 px level. Seagull: stand, walk, take off, fly |
-| Chefchaouen | Blue stairs street, 4 interiors, background | Night version. Arena: the spring at Ras el-Maa. Falling water, 4 frames that loop |
-| Fes | Covered souk street, 4 interiors, background | Night version. Arena: the dye pits. Hanging skins that sway, 4 frames |
-| High Atlas | Village and cliff path, 4 interiors, background | Dusk and snow version. Arena: the frozen lake. Snow drift pieces |
-| Erg Chebbi | Ksar and oasis path, 4 interiors, background | Dusk version. Arena: the uncovered street. Blowing sand, 4 frames |
+The six regional backgrounds are now the long streets themselves, boss arena included, so no region needs a new street or arena.
 
-The daytime streets are used now with a night light laid over them in code. That works for walls, less well for bright sky and sea.
+| Region | In the game now | Still missing |
+|---|---|---|
+| Casablanca | Spice street, 8 rooms | Sections 3.4 and 3.6 |
+| Rabat | Long street, kasbah street, 4 rooms | Eels in a pool, 4 frames. Night version of the kasbah street |
+| Tangier | Long street, port stairs, 4 rooms | Night version of the port stairs. Breaking wave, 4 frames |
+| Chefchaouen | Long street, blue stairs, 4 rooms | Falling water, 4 frames that loop |
+| Fes | Long street, covered souk, 4 rooms | Hanging skins that sway, 4 frames |
+| High Atlas | Long street, village and cliff, 4 rooms | Night version of the cliff path. Falling water, 4 frames |
+| Erg Chebbi | Long street, ksar and oasis, 4 rooms | Night version of the oasis path. Blowing sand, 4 frames |
+
+The second streets were painted by day. The game lays a night tint over them, which suits walls better than open sky and sea.
+
+If a long street is ever repainted: the ground was level in none of the six, and code now stretches parts of them by up to 48 px to make it so. One level walking line from edge to edge would avoid that.
 
 ### By figure
 
@@ -138,7 +142,7 @@ The daytime streets are used now with a night light laid over them in code. That
 | Lalla Aisha | Entering and leaving water, 4 frames |
 | Bosses in general | Second phase: a stronger light in the cracks, waiting row only |
 | Old Medina people | Bodies for Barka with guembri, Ba Hmad, Aghali, Lalla Zhor. Portraits exist for five |
-| Animals | Gull, and a mule foal is not needed. City animals and rural animals are complete |
+| Animals | One gull: stand, walk, take off, fly. City and rural animals are complete |
 
 ### Objects for the side stories
 
@@ -155,6 +159,6 @@ One sheet: panel frame that can be stretched from 32 px corners, prayer-free geo
 
 ## 6. Already delivered: do not draw again
 
-Seven boss sheets, the ember caller and the Old Medina ghoul. Seven backgrounds, one street for each region, 28 regional interiors and 9 more for riads, shops, cafés and bars. City and rural animals. Regional and Old Medina portraits. Six keepsakes, the map of Morocco, props, terrain pieces and climbing pieces.
+Seven boss sheets, the ember caller and the Old Medina ghoul. Seven backgrounds, one street for each region, 24 regional interiors and 9 more for riads, shops, cafés and bars. City and rural animals. Regional and Old Medina portraits. Six keepsakes, the map of Morocco, props, terrain pieces and climbing pieces.
 
 `gemini-quest-npc-sprites.jpeg` has ten people in eight poses each: a mason, a spice seller, one woman, and others that can stand in for unnamed townspeople.

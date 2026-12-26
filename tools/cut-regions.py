@@ -124,3 +124,14 @@ for r, (im, *pair) in enumerate(faces):
     for c, box in enumerate(pair):
         k = min(84 / (box[2] - box[0]), 88 / (box[3] - box[1])); p = shrink(im.crop(box), round((box[2] - box[0]) * k), round((box[3] - box[1]) * k)); out.paste(p, (c * 84 + 42 - p.width // 2, r * 88 + 88 - p.height))
 save(out, 'faces'); assert len(faces) == len(order)
+
+# ---- six keepsakes, 30 x 30 each, and the map of the country with its frame cut off ----
+im = src('gemini-keepsake-icons.jpeg'); W = im.width / 740; out = Image.new('RGBA', (180, 30))
+for i, (x, y) in enumerate([(66, 28), (287, 28), (508, 28), (66, 222), (287, 222), (508, 222)]):  # feather, clay bird, khamsa, bowl, fibula, bone
+    p = im.crop([round(v * W) for v in (x + 18, y + 18, x + 149, y + 149)]); w, h = p.size; px = p.load(); away = bytearray(w * h); q = deque([(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
+    while q:
+        a, b = q.popleft()
+        if 0 <= a < w and 0 <= b < h and not away[b * w + a] and max(px[a, b]) < 62: away[b * w + a] = 1; q.extend(((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)))
+    p.putalpha(Image.frombytes('L', (w, h), bytes(0 if v else 255 for v in away))); box = p.getchannel('A').getbbox(); p = p.crop(box); k = 28 / max(p.size); p = shrink(p, round(p.width * k), round(p.height * k)); out.paste(p, (i * 30 + 15 - p.width // 2, 15 - p.height // 2))
+save(out, 'keepsakes')
+im = src('gemini-morocco-world-map.jpeg'); W = im.width / 1100; save(im.crop([round(v * W) for v in (150, 45, 1070, 565)]).resize((396, 224), Image.LANCZOS), 'morocco')

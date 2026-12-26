@@ -11,7 +11,7 @@ export const pics = {};
 const LONG = { chaouen: 'chefchaouen', desert: 'erg-chebbi' }, file = (id) => id.replace(/^\w+/, (r) => LONG[r] || r);
 const fetchAll = (dir, names) => names.map(([k, f]) => { const im = pics[k] = new Image(); im.src = `assets/${dir}/${f}.png`; return im.decode(); });
 export const loadQuarter = () => Promise.all([...fetchAll('casa', [...PAINTED, ...KIT.map((k) => 'kit-' + k), 'people', 'animals'].map((k) => [k, k])),
-  ...fetchAll('regions', [...ROOMS.filter((m) => m.id !== 'casa' && m.region !== 'casa').map((m) => [m.id, file(m.id)]), ['people2', 'people'], ['wildlife', 'wildlife'], ['faces', 'faces']])]);
+  ...fetchAll('regions', [...ROOMS.filter((m) => m.id !== 'casa' && m.region !== 'casa').map((m) => [m.id, file(m.id)]), ['people2', 'people'], ['wildlife', 'wildlife'], ['faces', 'faces'], ['keepsakes', 'keepsakes'], ['morocco', 'morocco']])]);
 
 // painted portraits, silent and speaking, in the order tools/cut-regions.py lays them down
 const FACES = ['hassan', 'zahra', 'allal', 'driss', 'mehdi', 'ghita', 'yamina', 'abdeslam', 'rhimou', 'larbi', 'rachid', 'tamou', 'hammou', 'itto', 'bilmawen', 'moha', 'zineb', 'salem', 'zhor', 'maalem', 'guerrab', 'rahma', 'aghali'];

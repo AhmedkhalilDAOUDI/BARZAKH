@@ -10,8 +10,7 @@ import { NEIGHBOURS, FINDS, NOTES } from './quests.js';
 import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
 import { loadGhoul } from './demons.js';
 import { loadEnemies } from './enemies.js';
-import { loadQuarter, hasFace, drawPortrait } from './quarter.js';
-import { hex, Buf } from './pix.js';
+import { loadQuarter, hasFace, drawPortrait, pics } from './quarter.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'casa-unseen-v1', body = document.body;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -138,13 +137,13 @@ function buildFits() {
     b.addEventListener('click', () => { pending.outfit = k; if (save) save.outfit = k; sim.save.outfit = k; persist(); audio.play('choose'); buildFits(); $('fits').querySelector(`[data-fit=${k}]`).focus(); }); $('fits').append(b);
   }
 }
-const ICON = { casa: (b, x, c) => { for (const q of [-5, 2]) b.rect(x + q, 1, 4, 11, c); }, rabat: (b, x, c) => { b.rect(x - 4, 3, 9, 9, c); b.rect(x - 6, 6, 13, 6, c); }, tangier: (b, x, c) => { b.rect(x - 2, 3, 5, 9, c); b.rect(x - 4, 1, 9, 2, c); }, chaouen: (b, x, c) => { for (let i = 0; i < 4; i++) b.rect(x - 7 + i * 4, 9 - i * 3, 4, 3 + i * 3, c); }, fes: (b, x, c) => { for (const q of [-5, 1, 7]) b.ell(x + q, 8, 2.8, 3.8, c); }, atlas: (b, x, c) => b.poly([[x - 9, 12], [x - 2, 1], [x + 2, 6], [x + 5, 3], [x + 10, 12]], c), desert: (b, x, c) => b.poly([[x - 10, 12], [x + 2, 3], [x + 5, 7], [x + 11, 12]], c) };
+// where each region lies on the painted map
+const STOP = { casa: [53, 137], rabat: [125, 102], tangier: [172, 20], chaouen: [207, 66], fes: [245, 140], atlas: [156, 178], desert: [326, 212] };
 function buildMap() {
-  const b = new Buf(330, 120), L = hex('#4b4676'), P = hex('#f3e3bf'), D = hex('#6b6488'), Y = hex('#e2a53a'), T = hex('#3d9f98'), open = save.beaten.includes('casa');
-  // the night line: a red heart where you are, a star of light where the door is shut again
-  const sx = (i) => 24 + i * 47; for (let x = 24; x < 306; x += open ? 1 : 7) b.rect(x, 21, open ? 1 : 4, 3, open ? T : L);
-  MAPS.forEach((m, i) => { const x = sx(i), here = m === LAND, done = save.beaten.includes(m.id), on = open || here; b.ell(x + 0.5, 22.5, 7, 7, on ? P : D); b.ell(x + 0.5, 22.5, 4.4, 4.4, here ? hex('#cf5f4a') : done ? Y : hex('#11102c')); ICON[m.id](b, x, on ? hex(done ? '#e2a53a' : '#b3a5b4') : D); });
-  const c = $('mapart'); c.height = 36; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer), 330, 120), 0, 0); buildPlan();
+  const c = $('mapart'), g = c.getContext('2d'), open = save.beaten.includes('casa'); g.drawImage(pics.morocco, 0, 0);
+  // red where you are, gold where the door is shut again, pale where the line runs, dark where it does not
+  for (const m of MAPS) { const done = save.beaten.includes(m.id); for (const [r, col] of [[7, '#11102c'], [5.5, '#f3e3bf'], [4, m === LAND ? '#cf5f4a' : done ? '#e2a53a' : open ? '#3d9f98' : '#4b4676']]) { g.fillStyle = col; g.beginPath(); g.arc(...STOP[m.id], r, 0, 7); g.fill(); } }
+  buildPlan();
   const at = LAMPS.find((l) => Math.abs(l.x - sim.p.x) < 60 && sim.p.y > G - 5 && sim.save.lit.includes(l.id)), box = $('rides'); box.replaceChildren();
   $('districts').replaceChildren(...MAPS.map((m) => { const li = document.createElement('li'), n = document.createElement('b'), t = document.createElement('span'), done = save.beaten.includes(m.id); n.textContent = TALES[m.id].name; t.textContent = [m === LAND ? 'You are here' : '', done ? 'Door closed' : m === LAND || open ? 'Door open' : 'The line is not running'].filter(Boolean).join('. '); li.classList.toggle('open', m === LAND || open); li.append(n, t); return li; }));
   $('districts').hidden = !open;

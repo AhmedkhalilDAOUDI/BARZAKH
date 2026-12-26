@@ -14,6 +14,7 @@ import { clamp, hash } from './pix.js';
 
 const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
 
+const KEEPSAKES = ['feather', 'clay', 'khamsa', 'bowl', 'fibula', 'bone']; // in the order of the picture
 export function createRenderer(canvas, cfg) {
   const out = canvas.getContext('2d', { alpha: false });
   let W = 480, H = 270, lc, lg, bot = 0.76;
@@ -163,7 +164,7 @@ export function createRenderer(canvas, cfg) {
     FOLK.forEach((q) => { const A = art.folk[q.id]; both(A[q.id === 'maalem' ? (beatF < 0.18 || (beatF > 0.33 && beatF < 0.5) || (beatF > 0.66 && beatF < 0.82) ? 1 : 0) : A[2] && Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - POY, q.x > p.x, POX); });
     MAP.cats.forEach(([x, y, c], i) => put(props.cat[c][(T + i * 70) % 260 < 200 ? 0 : 1].img, x, y - 17, i % 2 === 1, 12));
     graze(art.herd, p, T, put);
-    for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const im = props[{ burgundy: 'chest', resonance: 'ring' }[q.id] || 'charm']; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
+    for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const own = KEEPSAKES.indexOf(q.id); if (own >= 0) { g.drawImage(pics.keepsakes, own * 30, 0, 30, 30, Math.round(q.x - cx) - 15, Math.round(q.y - 42 + Math.sin(T * 0.05) * 3 - cy), 30, 30); continue; } const im = props[{ burgundy: 'chest', resonance: 'ring' }[q.id]]; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
 
     // boss
     const B = s.boss;
