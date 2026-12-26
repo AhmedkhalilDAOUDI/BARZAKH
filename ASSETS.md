@@ -15,7 +15,7 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 | `gemini-{six places}-interiors.jpeg` | cut-regions | `regions/<place>-<room>.png` | 24 interiors |
 | `gemini-regional-npc-portraits.png`, `gemini-old-medina-npc-portraits.png` | cut-regions | `regions/faces.png` | Portraits in conversations, 23 people |
 | `gemini-rural-wildlife.jpeg` | cut-regions | `regions/wildlife.png` | Camel, goat, sheep, horse, eagle |
-| `gemini-quest-npc-sprites.jpeg` | cut-casa, cut-regions | `casa/people.png`, `regions/people.png` | The eleven people with side stories |
+| `gemini-quest-npc-sprites.jpeg` | cut-casa, cut-regions | `casa/people.png`, `regions/people.png` | Nineteen people: the eleven with side stories, and eight in the streets whose portraits these figures fit. `src/cast.js` says who is who |
 | `gemini-keepsake-icons.jpeg` | cut-regions | `regions/keepsakes.png` | The six keepsakes |
 | `gemini-morocco-world-map.jpeg` | cut-regions | `regions/morocco.png` | The map screen |
 | `Gemini_Generated_Image_6a848e25.jpeg` | cut-casa | `casa/spice.png` | Spice street |
@@ -26,6 +26,7 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 | `gemini-attack-cast-vfx.jpeg` | cut-vfx | `vfx.png` | What the guerab and the Gnawa musician throw. Water and sound rows only. The row with a raised hand and signs is not used |
 | `old-medina-ghoul-gemini.png` | cut-ghoul | `ghoul-medina.png` | Casablanca's ghouls |
 | `gemini-2026-12-26/barzakh-sigil-logo.png` | cut-barzakh | `sigil.png` | The mark on the title screen |
+| `gemini-2026-12-26/barzakh-readable-title-logo.png` | cut-barzakh | `title-name.png` | The name under the mark |
 | `gemini-2026-12-26/casa-title-citywide.jpeg` | cut-barzakh | `title-city.jpg` | The city behind the title screen |
 | `gemini-2026-12-26/casa-street-{1, 2, 3}-night.jpeg` | cut-barzakh | `regions/casa.png` | Casablanca's long street and the Doorkeeper's arena |
 | `gemini-2026-12-26/casa-{bab-marrakech, marche-central, centre-ville, twin-center, cathedrale, hassan-ii-waterfront, cfc}-night.jpeg` | cut-districts | `casa/{bab, marche, ville, twin, cathedrale, corniche, cfc}.png` | The seven districts |
@@ -35,7 +36,7 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 | Original | Why |
 |---|---|
 | `gemini-casablanca-background.jpeg` | One picture for a street almost twice as long, with the mosque in plain view above it. The three night streets are used instead |
-| `gemini-2026-12-26/casa-title-logo.png`, `barzakh-readable-title-logo.png`, `casa-title-background.jpeg` | The sigil and the citywide picture are used instead. Kept as an archive |
+| `gemini-2026-12-26/casa-title-logo.png`, `casa-title-background.jpeg` | The sigil and the citywide picture are used instead. Kept as an archive |
 | `gemini-environmental-props.jpeg` | The painted rooms already contain their furniture. Kept for later rooms |
 
 ## Changes made to the supplied pictures
@@ -47,8 +48,8 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 - Interiors: daylight in the windows is darkened to night.
 - Erg Chebbi oasis: two landing stages are joined with copied planks.
 - Daytime streets get a night tint while the game runs.
-- One woman's sprite serves three people. Lalla Batoul's and Samira's clothes are recoloured.
+- One woman's sprite serves six people. Lalla Batoul's and Samira's clothes are recoloured.
 
 ## Still drawn by code
 
-The walls of Casablanca's back lane and terraces, the figures of the street people, the ghouls outside Casablanca, lamps, veils, attack effects and the interface. These older pictures stay until a replacement arrives.
+The walls of Casablanca's back lane and terraces, the ghouls outside Casablanca, lamps, veils, attack effects and the interface. These older pictures stay until a replacement arrives.

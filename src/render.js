@@ -3,7 +3,7 @@ import { LANDS } from './lands/index.js';
 import { bakeTitan } from './titans.js';
 import { bakeHero, HOX, HOY } from './hero.js';
 import { bakeFoes, bakeKeeper, medinaGhoul, drawArms, SOX, SOY, BOX, BOY, GOX, GOY, AOX, AOY } from './demons.js';
-import { bakeFolk, POX, POY } from './folk.js';
+import { UNSEEN, nameOf } from './cast.js';
 import { bakeProps, bolt } from './props.js';
 import { paintRoom, sitter, pics } from './quarter.js';
 import { titanSheet, callerSheet } from './enemies.js';
@@ -30,7 +30,7 @@ export function createRenderer(canvas, cfg) {
       art.foes.caller = callerSheet();
     }
     // a room is painted the first time it is entered and kept until the region changes
-    const made = (art.rooms[MAP.id] ||= { level: paintRoom(), folk: Object.fromEntries(FOLK.map((q) => [q.id, sitter(q.id) || bakeFolk([q.look || q.id])[q.look || q.id]])), herd: herd(MAP.animals) });
+    const made = (art.rooms[MAP.id] ||= { level: paintRoom(), folk: Object.fromEntries(FOLK.map((q) => [q.id, sitter(q.id)])), herd: herd([...MAP.animals, ...MAP.cats.map(([x, y, c]) => ({ k: c ? 'cat' : 'calico', x, y, w: 0 }))]) });
     art.level = made.level; art.folk = made.folk; art.herd = made.herd;
   };
   load();
@@ -162,10 +162,7 @@ export function createRenderer(canvas, cfg) {
     for (const q of MAP.gates) if (!s.save.flags.includes(q.id)) { box(q.x, G - 96, q.w, 96, '#6b4526'); for (const y of [80, 48, 16]) box(q.x - 5, G - y, q.w + 10, 7, '#a8783f'); }
     for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id.startsWith('crew')) { if (!got) g.drawImage(pics['kit-sacks'], q.x - 17 - cx, y - 27 - cy); } else if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
-    if (NPC) both(props.seller[(T >> 5) & 1], NPC, G - 54, false, 37);
-    // the musician keeps the same beat everything else does
-    FOLK.forEach((q) => { const A = art.folk[q.id]; both(A[q.id === 'maalem' ? (beatF < 0.18 || (beatF > 0.33 && beatF < 0.5) || (beatF > 0.66 && beatF < 0.82) ? 1 : 0) : A[2] && Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - POY, q.x > p.x, POX); });
-    MAP.cats.forEach(([x, y, c], i) => put(props.cat[c][(T + i * 70) % 260 < 200 ? 0 : 1].img, x, y - 17, i % 2 === 1, 12));
+    FOLK.forEach((q) => { const A = art.folk[q.id]; if (A) both(A[Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - 88, q.x > p.x, 40); });
     graze(art.herd, p, T, put);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const own = KEEPSAKES.indexOf(q.id); if (own >= 0) { g.drawImage(pics.keepsakes, own * 30, 0, 30, 30, Math.round(q.x - cx) - 15, Math.round(q.y - 42 + Math.sin(T * 0.05) * 3 - cy), 30, 30); continue; } const im = props[{ burgundy: 'chest', resonance: 'ring' }[q.id]]; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
 
@@ -248,6 +245,14 @@ export function createRenderer(canvas, cfg) {
     for (let i = bursts.length; i--;) if (bursts[i].t > 8) bursts.splice(i, 1);
     for (const w of waves) { const u = w.r / w.max, n = Math.ceil(w.r * 5), col = w.cold ? ['#aef5e2', '#2f9c8c', '#164c57'] : ['#fff2c8', '#e59a35', '#6e3b12']; g.fillStyle = col[u < 0.4 ? 0 : u < 0.75 ? 1 : 2]; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, e = w.big ? 1 + 0.09 * Math.abs(((a * 8) / 6.283) % 1 - 0.5) : 1; if (u > 0.6 && i % 3 === 0) continue; const X = Math.round(w.x - cx + Math.cos(a) * w.r * e), Y = Math.round(w.y - cy + Math.sin(a) * w.r * e * (w.big ? 0.62 : 1)); g.fillRect(X, Y, w.big && u < 0.6 ? 3 : 1, w.big && u < 0.6 ? 2 : 1); } w.r += w.v * (1.15 - u); }
     for (let i = waves.length; i--;) if (waves[i].r >= waves[i].max * 0.98) waves.splice(i, 1);
+
+    g.globalCompositeOperation = 'source-over';
+    // people whose picture has not arrived: a name to walk up to, never a stand-in body
+    if (!o.title) for (const q of [...FOLK, ...(NPC ? [{ id: 'zhor', x: NPC }] : [])]) if (UNSEEN.includes(q.id)) {
+      const t = nameOf(q.id), x = Math.round(q.x - cx), y = Math.round(G - 80 - cy); g.font = '10px "Medina Pixel"'; g.textAlign = 'center'; const w = Math.ceil(g.measureText(t).width / 2) + 5;
+      g.fillStyle = '#0b0920cc'; g.fillRect(x - w, y - 10, w * 2, 14); g.fillStyle = '#e2a53a'; g.fillRect(x - w, y + 4, w * 2, 1); g.fillRect(x - 2, y + 5, 4, 2); g.fillRect(x - 1, y + 7, 2, 1); g.fillStyle = '#f3e3bf'; g.fillText(t, x, y);
+    }
+    g.globalCompositeOperation = 'lighter';
 
     // telegraphs: a ring closes on the beat the blow lands. Round = parry it. Diamond = get out of the way.
     const tele = (x, y, due, kind) => { const u = due - s.beat; if (!(u >= -0.12 && u <= 1.6)) return; const r = clamp(Math.round(4 + u * 22), 3, 34), im = props.rings[kind][r - 3]; g.drawImage(im, Math.round(x - cx - im.width / 2), Math.round(y - cy - im.height / 2)); if (u < 0.35) { const c = props.rings[kind][1]; g.drawImage(c, Math.round(x - cx - c.width / 2), Math.round(y - cy - c.height / 2)); } };

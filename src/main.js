@@ -9,6 +9,7 @@ import { NEIGHBOURS, FINDS, NOTES } from './quests.js';
 import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
 import { loadGhoul } from './demons.js';
 import { loadEnemies } from './enemies.js';
+import { nameOf } from './cast.js';
 import { loadQuarter, hasFace, drawPortrait, pics } from './quarter.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'casa-unseen-v1', body = document.body;
@@ -275,7 +276,7 @@ function frame(now) {
     }
     const calm = p.ground && !sim.locked, at = (q, r) => Math.abs(q.x - p.x) < r && Math.abs((q.y || G) - p.y) < 4;
     const door = calm && MAP.doors.find((d) => at(d, 15)), who = calm && FOLK.find((q) => at(q, 24)), find = calm && MAP.finds.find((q) => at(q, 18) && !(FINDS[q.id].gone && has(q.id))), gate = calm && MAP.gates.find((q) => !has(q.id) && Math.abs(q.from - p.x) < 17), lamp = calm && LAMPS.find((l) => at(l, 20) && sim.save.lit.includes(l.id));
-    near = !calm ? null : NPC && at({ x: NPC }, 40) ? { t: 'Talk', go: talkZhor } : who ? { t: 'Talk', go: () => talkFolk(who) } : door ? { t: door.t, go: () => passDoor(door) } : gate ? { t: gate.t, go: () => { raise(gate.id); persist(); audio.play('knock'); toast('The bar is off. The lane is open again', 3.6); } }
+    near = !calm ? null : NPC && at({ x: NPC }, 40) ? { t: 'Talk to Lalla Zhor', go: talkZhor } : who ? { t: `Talk to ${nameOf(who.id)}`, go: () => talkFolk(who) } : door ? { t: door.t, go: () => passDoor(door) } : gate ? { t: gate.t, go: () => { raise(gate.id); persist(); audio.play('knock'); toast('The bar is off. The lane is open again', 3.6); } }
       : find ? { t: FINDS[find.id].t, go: () => { const F = FINDS[find.id]; raise(...F.flags); audio.play('charged', { g: 0.6 }); say(F.lines.map((t) => ({ t })), resume); } } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : null;
     let h = near ? (device === 'touch' ? '' : words(`{up}: ${near.t}`)) : ''; if (!h && !sim.locked) { const q = HINTS.find((q) => p.x > q.x0 && p.x < q.x1 && (!q.need || save.picks.includes(q.need)) && (!q.lack || !save.picks.includes(q.lack)) && (!q.veil || !save.broken.includes(q.veil)) && (!q.needflag || has(q.needflag)) && (!q.lackflag || !has(q.lackflag))); if (q) h = words(q.t); }
     $('hint').classList.toggle('on', !!h); if (h) boxed($('hint'), 'textContent', h); const hang = !near && !!climbAt(sim); boxed($('t-act'), 'hidden', !near && !hang); if (near || hang) boxed($('t-act'), 'textContent', near ? near.t : 'Climb');

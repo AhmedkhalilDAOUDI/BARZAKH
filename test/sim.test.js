@@ -275,3 +275,11 @@ test('nobody is struck in the first two seconds after a door', () => {
   const flags = ROOMS.flatMap((m) => m.doors.flatMap((d) => [d.lock, d.sets])).filter(Boolean);
   for (const m of ROOMS) for (const d of m.doors) { const s = rig({ save: { flags: [...flags], broken: ['gate', 'niche'], beaten: ['casa'], picks: ['resonance'] } }); useDoor(s, { to: d.id }); s.p.inv = 0; for (let i = 0; i < 120; i++) { step(s, NONE, i / FPB); assert.ok(!s.ev.splice(0).some((e) => ['wind', 'kindle', 'hurt'].includes(e.t)), d.id); } }
 });
+
+test('everybody has a painted body or a name to walk up to, and no drawn body is left', async () => {
+  const { ROWS, UNSEEN, nameOf } = await import('../src/cast.js'), { readdirSync, readFileSync } = await import('node:fs');
+  const all = [...new Set([...MAPS, ...ROOMS].flatMap((m) => [...(m.folk || []).map((q) => q.id), ...(m.npc ? ['zhor'] : [])]))];
+  assert.equal(all.length, 34);
+  for (const id of all) { assert.notEqual(id in ROWS, UNSEEN.includes(id), id); assert.ok(nameOf(id), id); }
+  for (const f of readdirSync('src', { recursive: true }).filter((n) => String(n).endsWith('.js'))) assert.doesNotMatch(readFileSync('src/' + f, 'utf8'), /bakeFolk|folk\.js|PEOPLE\b|seller\(|props\.(seller|cat)\b/, String(f));
+});

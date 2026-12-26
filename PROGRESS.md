@@ -55,7 +55,9 @@ Last updated 26 December 2026. Version 0.7.0: seven more Casablanca districts. V
 
 ## Known limits
 
-- **Two art styles meet.** The walls of Casablanca's back lane and terraces, the street people, the ghouls outside Casablanca, lamps, veils, the lane bar and the melee light trails are still drawn by code. ART_REQUESTS.md asks for replacements.
+- **Two art styles meet.** The walls of Casablanca's back lane and terraces, the ghouls outside Casablanca, lamps, veils, the lane bar and the melee light trails are still drawn by code. ART_REQUESTS.md asks for replacements.
+- **Fifteen people have no body yet**: Lalla Zhor, Maalem Barka, Ba Hmad, Aghali, Ba Allal, Si Larbi, Tamou, Rachid, Rhimou, Yamina, Brahim, Itto, Moha, Zineb and Salem. The figures drawn by code were rejected and removed on 26 December 2026. Until their pictures arrive, a name stands where each of them does. They talk as before, with their portraits.
+- The boss pictures in use were rejected too. They stay only until the seven new sheets arrive; nothing was put in their place.
 - Bosses have no walking frames, so they glide in a waiting pose.
 - Lalla Batoul and Samira are recoloured copies of Fatna, because the sheets hold one woman.
 - In Casablanca four groups of distant minarets are painted over with sky, and no fight has one in the frame at the same four screen sizes.
@@ -70,7 +72,7 @@ Last updated 26 December 2026. Version 0.7.0: seven more Casablanca districts. V
 - The sheet has no seated, dodging or landing poses, so those reuse and tilt other frames.
 - There is no audio delay calibration. The wider timing windows are the workaround.
 - The eleven people with side stories have no portrait.
-- The game was renamed BARZAKH on 26 December 2026. The folder, the git history and the save key `casa-unseen-v1` keep the old name, so nothing saved is lost. The title screen shows the supplied sigil over the city; the name itself is read out to screen readers and shown in the browser tab.
+- The game was renamed BARZAKH on 26 December 2026. The folder, the git history and the save key `casa-unseen-v1` keep the old name, so nothing saved is lost. The title screen shows the supplied sigil over the city, with the readable BARZAKH title under it.
 
 ## Next
 

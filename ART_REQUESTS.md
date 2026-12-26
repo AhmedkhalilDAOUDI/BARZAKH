@@ -34,6 +34,8 @@ Until a replacement arrives and has been checked, the older artwork stays in the
 
 ## 2. The next batch, in order of value
 
+**Before anything else: the fifteen people with no body in the game.** Lalla Zhor, Maalem Barka, Ba Hmad the water seller, Aghali, Ba Allal, Si Larbi, Tamou, Rachid, Rhimou, Yamina, Brahim, Itto, Moha, Zineb and Salem. Only their names stand in the street. Three frames each are enough: waiting, weight shifted, speaking. Match the portraits.
+
 | # | Sheet | Files | Why it comes first |
 |---|---|---|---|
 | 1 | Hero movement he does not have yet, classic alim | 1 | He is on screen all the time. Climbing borrows two jump frames, and stairs borrow the walk |

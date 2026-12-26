@@ -1,4 +1,4 @@
-"""Cuts assets/gemini-2026-12-26: the menu's sigil and city, and the three night streets joined into Casablanca's long street.
+"""Cuts assets/gemini-2026-12-26: the menu's sigil, title and city, and the three night streets joined into Casablanca's long street.
 Originals are never changed. Run from the project folder: python3 tools/cut-barzakh.py (needs Pillow)."""
 from PIL import Image
 
@@ -6,6 +6,9 @@ SRC, S = 'assets/gemini-2026-12-26/', 0.4
 im = Image.open(SRC + 'barzakh-sigil-logo.png').convert('RGBA')
 im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
 im.resize((960, round(im.height * 960 / im.width)), Image.LANCZOS).save('assets/sigil.png', optimize=True)
+im = Image.open(SRC + 'barzakh-readable-title-logo.png').convert('RGBA')
+im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+im.resize((960, round(im.height * 960 / im.width)), Image.LANCZOS).save('assets/title-name.png', optimize=True)
 Image.open(SRC + 'casa-title-citywide.jpeg').convert('RGB').resize((1920, 1080), Image.LANCZOS).save('assets/title-city.jpg', quality=88)
 
 # ---- the long street: 3 x 1194, all brought to one walking line ----

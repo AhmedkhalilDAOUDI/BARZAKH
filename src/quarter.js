@@ -1,5 +1,6 @@
 // How the Casablanca rooms look. Painted rooms are pictures in assets/casa, cut by tools/cut-casa.py; their collision in rooms.js was fitted to them.
 // The back lane and the terraces go the other way: their collision came first, and pieces from the same sheets are laid on it here.
+import { ROWS } from './cast.js';
 import { paint, kit as house, C } from './world.js';
 import { ROOMS } from './rooms.js';
 import { G, MAP, WORLD_W, SOLIDS, LEDGES } from './level.js';
@@ -19,7 +20,6 @@ export const hasFace = (id) => FACES.includes(id);
 export const drawPortrait = (g, id, open) => { g.clearRect(0, 0, 84, 88); g.drawImage(pics.faces, open ? 84 : 0, FACES.indexOf(id) * 88, 84, 88, 0, 0, 84, 88); };
 
 // people with their own sprites: waiting, shifting, talking
-const ROWS = { fatna: 0, jilali: 1, idder: 2, batoul: 3, samira: 4, younes: 5, hamza: 6, mfeddal: 7, idriss: 8, ali: 9, hmad: 10 };
 const none = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }); // nothing of its own shines
 export const sitter = (id) => {
   if (!(id in ROWS)) return null;
