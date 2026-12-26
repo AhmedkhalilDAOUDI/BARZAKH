@@ -2,6 +2,7 @@
 import { G, MAP, LAND, WORLD_W, ARENA, SOLIDS, LEDGES, VEILS, LAMPS, PICKUPS, SPAWNS, useMap } from './level.js';
 import { mapOf, doorAt, nodeAt } from './rooms.js';
 import { act, bossY } from './bosses.js';
+import { crewIn } from './story.js';
 
 export const BPM = 90, SPB = 60 / BPM, FPB = 60 * SPB;
 export const maxHp = (s) => MAX_HP + ['flame', 'flame2'].filter((k) => s.save.flags.includes(k)).length;
@@ -61,7 +62,11 @@ export function spawn(s) {
   Object.assign(p, { x: l.x + 22, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: maxHp(s), en: Math.max(p.en, 40), inv: 60, buf: null, hold: 0, ground: true });
   wake(s);
 }
-function wake(s) { resetFoes(s); s.locked = false; s.stop = 0; s.boss = !MAP.boss || s.save.beaten.includes(MAP.id) ? null : makeBoss(MAP.boss); }
+function wake(s) { resetFoes(s); s.locked = false; s.stop = 0; stir(s); }
+// The Doorkeeper stands up once more when Lalla Zhor has told the last of it.
+const again = (s) => MAP.id === 'casa' && s.save.flags.includes('last') && !s.save.flags.includes('lastwon');
+export function stir(s) { s.boss = !MAP.boss || (s.save.beaten.includes(MAP.id) && !again(s)) ? null : makeBoss(again(s) ? { ...MAP.boss, hp: Math.round(MAP.boss.hp * 1.25) } : MAP.boss); }
+const doubles = (s) => crewIn(MAP.id, (k) => s.save.flags.includes(k), s.save.beaten).filter((q) => q.double && q.fight);
 // Through a door and out of its partner. Answers false when it is locked.
 export function useDoor(s, d) {
   const h = s.save.flags; if (d.lock && !h.includes(d.lock)) return false;
@@ -74,6 +79,15 @@ export function useDoor(s, d) {
 export function resetFoes(s) {
   s.shots = [];
   s.foes = SPAWNS.map((q, i) => ({ id: i, k: q.k, sp: q.sp || 1, twin: q.twin, x: q.x, y: q.y || G, hx: q.x, hy: q.y || G, vx: 0, vy: 0, face: -1, hp: q.hp || (q.k === 'caller' ? 3 : 6), st: q.k === 'caller' ? 'stand' : 'heap', t: 0, flash: 0, due: 0, n: 0, cd: 60 }));
+  for (const q of doubles(s)) s.foes.push({ id: SPAWNS.length + q.row, k: 'ghoul', man: q.id, row: q.row, sp: 1, x: q.x, y: G, hx: q.x, hy: G, vx: 0, vy: 0, face: -1, hp: 6, st: 'calm', t: 0, flash: 0, due: 0, n: 0, cd: 60 });
+}
+// A double fights only if somebody means it: two separate blows, with no demon about that they could have been meant for.
+function provoke(s, f) {
+  if (s.foes.some((o) => o.hp > 0 && o.st !== 'calm' && o.st !== 'heap' && Math.abs(o.x - f.x) < 220)) return;
+  const since = f.struckAt === undefined ? Infinity : s.tick - f.struckAt; if (since < 40) return;
+  if (since > 300) { f.struckAt = s.tick; emit(s, 'flinch', { x: f.x, y: f.y - 26 }); return; }
+  const k = 'hit-' + f.man; if (!s.save.flags.includes(k)) s.save.flags.push(k);
+  f.st = 'rouse'; f.t = 0; f.cd = 40; emit(s, 'provoked', { x: f.x, y: f.y });
 }
 const makeBoss = (o) => ({ k: o.k, o, x: o.x, y: 0, vy: 0, hide: 0, blows: [], waves: [], st: 'sleep', t: 0, hp: o.hp, max: o.hp, phase: 1, posture: 0, face: -1, flash: 0, i: 0, due: 0, hits: 0, cols: [], walk: 0, plate: !!o.plate, wave: { x: 0, live: false }, hands: o.k !== 'keeper' ? [] : [0, 1].map((n) => ({ n, x: o.x + (n ? 60 : -60), y: G - 40, kind: 'palm', hot: 0, down: 0, live: false })) });
 
@@ -224,7 +238,7 @@ const walled = (s, x0, y0, x1, y1) => { const a = Math.min(x0, x1), b = Math.max
 // Settles a blow in box `a`, swung or thrown, and answers with what it touched. `o.seen` holds whoever this blow has already struck.
 function touch(s, a, o) {
   const got = []; // the first in line comes first, for things that stop there
-  for (const f of [...s.foes].sort((m, n) => (m.x - n.x) * o.dir)) if (f.hp > 0 && !o.seen.has(f) && overlap(a, foeBox(f)) && !walled(s, o.x, o.y, f.x, f.y - 24)) { o.seen.add(f); hurtFoe(s, f, o.dmg, o.heavy, o.dir, o.thrown); got.push('foe'); if (o.one) return got; }
+  for (const f of [...s.foes].sort((m, n) => (m.x - n.x) * o.dir)) if (f.hp > 0 && !o.seen.has(f) && overlap(a, foeBox(f)) && !walled(s, o.x, o.y, f.x, f.y - 24)) { o.seen.add(f); if (f.st === 'calm') { provoke(s, f); continue; } hurtFoe(s, f, o.dmg, o.heavy, o.dir, o.thrown); got.push('foe'); if (o.one) return got; }
   for (const q of s.shots) if (q.own === 'foe' && !q.dead && overlap(a, [q.x - 5, q.x + 5, q.y - 5, q.y + 5]) && !walled(s, o.x, o.y, q.x, q.y)) { q.dead = true; emit(s, 'snuff', { x: q.x, y: q.y }); got.push('fire'); if (o.one) return got; }
   const B = s.boss;
   if (B && B.hp > 0 && B.st !== 'sleep' && B.st !== 'turn' && B.st !== 'intro' && B.hide < 0.5) for (const t of [B, ...B.hands.filter((h) => h.down)]) {
@@ -267,7 +281,7 @@ export function wear(s, k) {
 }
 function hurtFoe(s, f, dmg, heavy, dir, thrown) {
   f.hp -= dmg; f.flash = 6; emit(s, 'hit', { x: f.x - dir * 6, y: f.y - (f.k === 'caller' ? 36 : 26), heavy, dir });
-  if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - 26, k: f.k }); gain(s, 8); return; }
+  if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - 26, k: f.k }); gain(s, 8); if (f.man) { s.save.flags.push('dead-' + f.man); emit(s, 'mandown', { x: f.x, y: f.y, id: f.man }); } return; }
   if (f.st === 'heap') { f.st = 'stalk'; f.t = 0; }
   if (f.st === 'daze') { f.vx = dir * 1; return; }
   if (thrown) return; // a light throw stings but does not stop it, or it could be held at a distance for ever
@@ -281,7 +295,7 @@ export function hurtBoss(s, dmg, x, y, dir = s.p.face) {
 }
 function shockwave(s) {
   const p = s.p; emit(s, 'shock', { x: p.x, y: p.y - 14 }); s.stop = 5;
-  for (const f of s.foes) if (f.hp > 0 && Math.abs(f.x - p.x) < 130 && Math.abs(f.y - p.y) < 90) hurtFoe(s, f, 5, true, Math.sign(f.x - p.x) || 1);
+  for (const f of s.foes) if (f.hp > 0 && f.st !== 'calm' && Math.abs(f.x - p.x) < 130 && Math.abs(f.y - p.y) < 90) hurtFoe(s, f, 5, true, Math.sign(f.x - p.x) || 1);
   for (const q of s.shots) if (q.own === 'foe' && Math.hypot(q.x - p.x, q.y - p.y) < 130) q.dead = true;
   for (const v of VEILS) if (!s.save.broken.includes(v.id) && Math.abs(v.x + 5 - p.x) < 100 && p.y > v.y) { s.save.broken.push(v.id); emit(s, 'veil', { x: v.x + 5, y: v.y + v.h / 2, id: v.id }); }
   const B = s.boss;
@@ -296,8 +310,9 @@ export function claimBeat(s, lead, self) {
 }
 function foes(s) {
   const p = s.p, shut = [...VEILS.filter((v) => !s.save.broken.includes(v.id)), ...MAP.gates.filter((g) => !s.save.flags.includes(g.id))];
+  if (s.foes.some((f) => f.st === 'calm')) { const here = doubles(s); s.foes = s.foes.filter((f) => f.st !== 'calm' || here.some((q) => q.id === f.man && q.x === f.x)); }
   for (const f of s.foes) {
-    if (f.hp <= 0) continue;
+    if (f.hp <= 0 || f.st === 'calm') continue;
     f.t++; if (f.flash) f.flash--;
     const dx = p.x - f.x, dy = p.y - f.y, near = Math.abs(dx) < 280 && p.st !== 'down' && !shut.some((v) => (f.x > v.x) !== (p.x > v.x));
     if (f.k === 'ghoul') {
@@ -378,7 +393,7 @@ function boss(s) {
   if (B.st === 'intro') { B.hands.forEach(idleHand); if (B.t >= 190) { B.st = 'idle'; B.t = 0; } return; }
   if (B.st === 'turn') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 96 : -96), G - 130, 0.08)); if (B.t === 60) { p.hp = Math.min(maxHp(s), p.hp + 2); emit(s, 'mend', { x: p.x, y: p.y - 30 }); } if (B.t > 150) { B.st = 'idle'; B.t = 0; } return; }
   if (B.st === 'daze') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 62 : -62), G - 18, 0.1)); if (B.t > 210) { B.st = 'idle'; B.t = 0; } return; }
-  if (B.st === 'dying') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 70 : -70), G - 14, 0.05)); if (B.t % 14 === 0 && B.t < 190) emit(s, 'crumble', { x: B.x + Math.sin(B.t * 7) * 40, y: G - 20 - ((B.t * 5) % 110) }); if (B.t === 210) { s.save.beaten.push(MAP.id); s.locked = false; s.boss = null; emit(s, 'bossdead', { x: B.x, y: G - 60 }); } return; }
+  if (B.st === 'dying') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 70 : -70), G - 14, 0.05)); if (B.t % 14 === 0 && B.t < 190) emit(s, 'crumble', { x: B.x + Math.sin(B.t * 7) * 40, y: G - 20 - ((B.t * 5) % 110) }); if (B.t === 210) { if (again(s)) s.save.flags.push('lastwon'); if (!s.save.beaten.includes(MAP.id)) s.save.beaten.push(MAP.id); s.locked = false; s.boss = null; emit(s, 'bossdead', { x: B.x, y: G - 60 }); } return; }
 
   if (B.k !== 'keeper') return act(s, B);
   if (B.st === 'idle') {

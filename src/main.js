@@ -1,4 +1,4 @@
-import { createSim, step, spawn, restAt, useDoor, climbAt, freshSave, maxHp, wear, WEAPONS } from './sim.js';
+import { createSim, step, spawn, restAt, useDoor, climbAt, freshSave, maxHp, wear, stir, WEAPONS } from './sim.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { OUTFITS, RENAMED, loadHeroes, HW, HH, HOX, HOY } from './hero.js';
@@ -10,6 +10,7 @@ import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
 import { loadGhoul } from './demons.js';
 import { loadEnemies } from './enemies.js';
 import { nameOf } from './cast.js';
+import { crewIn, crewTalk, title, rahma, rule, reveal, lastDoor, later, released, goals, journal, clues, epilogue, allSettled, ENDINGS } from './story.js';
 import { loadQuarter, hasFace, drawPortrait, pics } from './quarter.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'casa-unseen-v1', body = document.body;
@@ -45,7 +46,9 @@ addEventListener('keydown', (e) => {
   const k = KEYS[e.code], play = mode === 'play';
   if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat) escape(); return; }
   if (e.code === 'KeyM' && (play || top() === 'map')) { if (play) { openMenu('pause'); openMenu('map'); } else back(); return; }
+  if (e.code === 'KeyN' && (play || top() === 'journal')) { if (play) { openMenu('pause'); openMenu('journal'); } else back(); return; }
   if (play) { if (k) { e.preventDefault(); if (!e.repeat) { codes.add(e.code); src.key.add(k); refresh('key'); } } return; }
+  if (asking()) { if (e.code.startsWith('Arrow')) { e.preventDefault(); askMove(e.code === 'ArrowUp' || e.code === 'ArrowLeft' ? -1 : 1); } else if (!e.repeat && ['Space', 'Enter', 'KeyJ', 'KeyX'].includes(e.code)) { e.preventDefault(); askTake(); } return; }
   if (mode === 'talk' || mode === 'intro') { if (!e.repeat && ['Space', 'Enter', 'KeyJ', 'KeyX'].includes(e.code) && document.activeElement !== $('skip')) { e.preventDefault(); advance(); } return; }
   const tag = document.activeElement?.tagName;
   if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { if (tag !== 'SELECT' && tag !== 'INPUT' || tag === 'INPUT') { e.preventDefault(); focusMove(e.code === 'ArrowDown' ? 1 : -1); } }
@@ -66,7 +69,8 @@ function pollPad() {
   if (mode === 'play') { src.pad = new Set(Object.keys(now).filter((k) => now[k])); refresh(Object.values(now).some(Boolean) ? 'pad' : null); if (hit('start')) openMenu('pause'); else if (hit('map')) { openMenu('pause'); openMenu('map'); } }
   else {
     if (src.pad.size) { src.pad.clear(); refresh(); }
-    if (mode === 'talk' || mode === 'intro') { if (hit('jump') || hit('atk')) advance(); else if (hit('start') && mode === 'intro') endIntro(); }
+    if (asking()) { if (hit('down') || hit('right')) askMove(1); if (hit('up') || hit('left')) askMove(-1); if (hit('jump') || hit('atk')) askTake(); }
+    else if (mode === 'talk' || mode === 'intro') { if (hit('jump') || hit('atk')) advance(); else if (hit('start') && mode === 'intro') endIntro(); }
     else { if (hit('down') || hit('right')) focusMove(1); if (hit('up') || hit('left')) focusMove(-1); if (hit('jump')) document.activeElement?.click?.(); if (hit('dodge') || hit('start')) escape(); }
   }
   padPrev = now;
@@ -83,17 +87,17 @@ addEventListener('pointerdown', (e) => { audio.unlock(); const d = e.pointerType
 addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---- screens ----
-const PANELS = ['title', 'pause', 'map', 'outfit', 'controls', 'settings', 'rest', 'end'], top = () => stack.at(-1);
+const PANELS = ['title', 'pause', 'map', 'journal', 'outfit', 'controls', 'settings', 'rest', 'end'], top = () => stack.at(-1);
 const items = () => [...$(top())?.querySelectorAll('button:not(:disabled), input, select') || []].filter((b) => b.offsetParent);
-const focusMove = (d) => { const a = items(); if (!a.length) return; const i = a.indexOf(document.activeElement); a[i < 0 ? 0 : (i + d + a.length) % a.length].focus(); audio.play('tick'); };
+const focusMove = (d) => { if (top() === 'journal') return $('journal').scrollBy(0, d * 90); const a = items(); if (!a.length) return; const i = a.indexOf(document.activeElement); a[i < 0 ? 0 : (i + d + a.length) % a.length].focus(); audio.play('tick'); };
 function show() {
   for (const p of PANELS) $(p).hidden = p !== top();
   const menu = stack.length > 0; body.classList.toggle('busy', menu || mode !== 'play'); $('city').hidden = stack[0] !== 'title'; $('b-pause').hidden = mode !== 'play'; layout();
-  if (menu) items()[0]?.focus({ preventScroll: true }); else document.activeElement?.blur?.();
+  if (menu) { toastT = 0; $('toast').classList.remove('on'); $(top()).scrollTop = 0; items()[0]?.focus({ preventScroll: true }); } else document.activeElement?.blur?.();
 }
 function openMenu(name) {
   release(); codes.clear(); if (mode === 'play') audio.hold(true); mode = 'menu'; stack.push(name);
-  if (name === 'map') buildMap(); if (name === 'outfit') buildFits(); show();
+  if (name === 'map') buildMap(); if (name === 'journal') buildJournal(); if (name === 'outfit') buildFits(); show();
 }
 function back() { if (stack.length > 1) { stack.pop(); if (top() === 'rest') drawRest(); show(); } else if (top() !== 'title') resume(); }
 const escape = () => { if (mode === 'play') openMenu('pause'); else if (mode === 'menu') back(); };
@@ -102,7 +106,7 @@ function toTitle() { persist(); stack = []; look = [1610, 172]; sit = true; newS
 const pending = { outfit: save?.outfit || 'alim' };
 
 const GO = {
-  resume, back, title: toTitle, map: () => openMenu('map'), outfit: () => openMenu('outfit'), controls: () => openMenu('controls'), settings: () => openMenu('settings'),
+  resume, back, title: toTitle, map: () => openMenu('map'), journal: () => openMenu('journal'), outfit: () => openMenu('outfit'), controls: () => openMenu('controls'), settings: () => openMenu('settings'),
   continue() { newSim(save); enter(); },
   new() {
     // starting over erases a real save, so it takes a second press
@@ -140,10 +144,11 @@ function buildFits() {
 // where each region lies on the painted map
 const STOP = { casa: [53, 137], rabat: [125, 102], tangier: [172, 20], chaouen: [207, 66], fes: [245, 140], atlas: [156, 178], desert: [326, 212] };
 function buildMap() {
-  const c = $('mapart'), g = c.getContext('2d'), open = save.beaten.includes('casa'); g.drawImage(pics.morocco, 0, 0);
+  const aim = goals(has, save), c = $('mapart'), g = c.getContext('2d'), open = save.beaten.includes('casa'); g.drawImage(pics.morocco, 0, 0);
   // red where you are, gold where the door is shut again, pale where the line runs, dark where it does not
   for (const m of MAPS) { const done = save.beaten.includes(m.id); for (const [r, col] of [[7, '#11102c'], [5.5, '#f3e3bf'], [4, m === LAND ? '#cf5f4a' : done ? '#e2a53a' : open ? '#3d9f98' : '#4b4676']]) { g.fillStyle = col; g.beginPath(); g.arc(...STOP[m.id], r, 0, 7); g.fill(); } }
-  buildPlan();
+  for (const [, k] of aim) if (STOP[k]) { g.strokeStyle = '#ffe08a'; g.lineWidth = 2; g.beginPath(); g.arc(...STOP[k], 10, 0, 7); g.stroke(); }
+  $('goal').textContent = aim[0][0]; buildPlan(aim.map((q) => q[1]));
   const at = LAMPS.find((l) => Math.abs(l.x - sim.p.x) < 60 && sim.p.y > G - 5 && sim.save.lit.includes(l.id)), box = $('rides'); box.replaceChildren();
   $('districts').replaceChildren(...MAPS.map((m) => { const li = document.createElement('li'), n = document.createElement('b'), t = document.createElement('span'), done = save.beaten.includes(m.id); n.textContent = TALES[m.id].name; t.textContent = [m === LAND ? 'You are here' : '', done ? 'Door closed' : m === LAND || open ? 'Door open' : 'The line is not running'].filter(Boolean).join('. '); li.classList.toggle('open', m === LAND || open); li.append(n, t); return li; }));
   $('districts').hidden = !open;
@@ -152,12 +157,18 @@ function buildMap() {
   if (!go.length) { const p = document.createElement('p'); p.textContent = stops.filter((l) => save.lit.includes(l.id)).length < 2 && !open ? 'Light the lamp at a second tram stop to ride between them.' : 'Stand at a lit tram stop to ride.'; box.append(p); }
 }
 // Each region as a graph of rooms: the ones you have walked, the ways out of them, and what still bars each way.
-function buildPlan() {
+function buildPlan(aim) {
   const seen = (k) => save.rooms.includes(k), here = nodeAt(MAP, sim.p.x), plan = planOf(here), sketch = LAND.id === 'casa' && plan.terraces && has('sketch'), secret = (k) => k === 'sixth' && !seen(k), edge = (k) => LINKS.some(([a, b]) => (a === k && seen(b)) || (b === k && seen(a))), known = (k) => k in plan && nodeRegion(k) === LAND.id && !secret(k) && (seen(k) || sketch || edge(k));
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), mid = ([x, y, w]) => [x + w / 2, y + 0.5]; svg.setAttribute('viewBox', '0 0 5 4'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
   for (const [a, b, bar] of LINKS) if (known(a) && known(b) && (seen(a) || seen(b) || sketch)) { const l = document.createElementNS(NS, 'line'), [x1, y1] = mid(plan[a]), [x2, y2] = mid(plan[b]); for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) l.setAttribute(k, v); if (bar && !has(bar) && !save.broken.includes(bar)) l.setAttribute('class', 'shut'); svg.append(l); }
-  const boxes = Object.keys(plan).filter(known).map((k) => { const d = document.createElement('div'), [x, y, w] = plan[k]; d.style.gridArea = `${y + 1} / ${x + 1} / auto / span ${w}`; d.className = (seen(k) ? 'seen' : '') + (k === here ? ' here' : ''); d.textContent = seen(k) ? nodeName(k) : sketch ? nodeName(k) + ' ?' : '?'; if (k === here) d.setAttribute('aria-current', 'location'); return d; });
+  const boxes = Object.keys(plan).filter(known).map((k) => { const d = document.createElement('div'), [x, y, w] = plan[k]; d.style.gridArea = `${y + 1} / ${x + 1} / auto / span ${w}`; d.className = (seen(k) ? 'seen' : '') + (k === here ? ' here' : '') + (aim.includes(k) ? ' goal' : ''); d.textContent = seen(k) ? nodeName(k) : sketch ? nodeName(k) + ' ?' : '?'; if (k === here) d.setAttribute('aria-current', 'location'); return d; });
   $('plan').replaceChildren(svg, ...boxes); $('notes').replaceChildren(...[...NOTES(has), ...(LAND.id === 'casa' && plan.terraces ? ['The stair arch by the first lamp leads out to Bab Marrakech and the rest of the city.'] : [])].map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+}
+const list = (id, a) => $(id).replaceChildren(...a.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+function buildJournal() {
+  const men = journal(has, save.beaten), known = clues(has), notes = NOTES(has);
+  list('goals', goals(has, save).map((q) => q[0])); list('clues', known); list('promises', notes); $('j-crew').hidden = !men.length; $('j-clues').hidden = !known.length; $('j-notes').hidden = !notes.length;
+  $('crew').replaceChildren(...men.map(([name, double, man]) => { const d = document.createElement('div'), dt = document.createElement('dt'); dt.textContent = name; d.append(dt, ...[double, man].map((t) => { const dd = document.createElement('dd'); dd.textContent = t; return dd; })); return d; }));
 }
 const drawRest = () => { $('lampname').textContent = LAMPS.find((l) => l.id === save.lamp).name; };
 
@@ -173,17 +184,27 @@ const REWARD = { cellarkey: 'You have the cellar key', hooks: 'You have the maso
 // Flags are saved when the talk ends, so a reload in mid-sentence simply lets you have it again.
 function sayFor(name, talk) {
   const was = [...save.flags], ls = talk(has, raise), won = save.flags.find((k) => !was.includes(k) && REWARD[k]);
-  say(ls.map((t) => (Array.isArray(t) ? { who: t[0], t: t[1] } : { who: name, t })), () => { resume(); if (won) { if (won.startsWith('flame')) sim.p.hp = maxHp(sim); audio.play('charged'); toast(REWARD[won], 4); } });
+  say(voice(ls, name), () => { resume(); if (won) { if (won.startsWith('flame')) sim.p.hp = maxHp(sim); audio.play('charged'); toast(REWARD[won], 4); } });
 }
+// Lines may be plain words, [who, words], or an object with `ask`: answers to choose from, each bringing its own lines.
+const voice = (ls, who, face) => ls.map((t) => (typeof t === 'string' ? { who, t, face } : Array.isArray(t) ? { who: t[0], t: t[1] } : { ...t, more: (x) => voice(x, who, face) }));
 let lines = [], li = 0, shown = 0, lineT = 0, onDone = null;
 function say(ls, done) { release(); lines = ls; li = 0; onDone = done; mode = mode === 'intro' ? 'intro' : 'talk'; audio.duck(true); show(); putLine(); $('talk').hidden = false; }
-function putLine() { const l = lines[li]; shown = 0; lineT = 0; drawFace(l, true); $('who').textContent = l.who || ''; $('who').hidden = !l.who; $('line').textContent = ''; $('liveline').textContent = (l.who ? l.who + ': ' : '') + l.t; if (l.look) look = l.look; }
-function advance() { const l = lines[li]; if (!l || lineT < 0.18) return; if (shown < l.t.length) { shown = l.t.length; $('line').textContent = l.t; return; } if (++li < lines.length) return putLine(); $('talk').hidden = true; audio.duck(false); lines = []; const d = onDone; onDone = null; d?.(); }
+const asking = () => mode === 'talk' && !$('asks').hidden, answers = () => [...$('asks').children]; let askT = 0;
+const askMove = (d) => { const a = answers(), i = a.indexOf(document.activeElement); a[i < 0 ? 0 : (i + d + a.length) % a.length].focus(); audio.play('tick'); };
+const askTake = () => { const b = answers().find((q) => q === document.activeElement); if (b) b.click(); else answers()[0].focus(); };
+function putAsks(l) {
+  $('asks').replaceChildren(...l.ask.map(([t, go]) => { const b = document.createElement('button'); b.textContent = t; b.addEventListener('click', () => { if (performance.now() - askT < 300) return; audio.play('choose'); lines.splice(li + 1, 0, ...l.more(go())); onward(); }); return b; }));
+  askT = performance.now(); $('asks').hidden = false; $('next').hidden = true; answers()[0].focus({ preventScroll: true });
+}
+function onward() { if (++li < lines.length) return putLine(); $('talk').hidden = true; audio.duck(false); lines = []; const d = onDone; onDone = null; d?.(); }
+function putLine() { const l = lines[li]; $('asks').hidden = true; $('next').hidden = false; shown = 0; lineT = 0; drawFace(l, true); $('who').textContent = l.who || ''; $('who').hidden = !l.who; $('line').textContent = ''; $('liveline').textContent = (l.who ? l.who + ': ' : '') + l.t; if (l.look) look = l.look; }
+function advance() { const l = lines[li]; if (!l || lineT < 0.18) return; if (shown < l.t.length) { shown = l.t.length; $('line').textContent = l.t; if (l.ask) putAsks(l); return; } if (!l.ask) onward(); }
 $('next').addEventListener('click', advance);
 function tickTalk(dt) {
   const l = lines[li]; if (!l) return; drawFace(l, shown < l.t.length); lineT += dt; if (shown >= l.t.length) return;
   // commas and full stops breathe
-  shown = Math.min(l.t.length, shown + dt * (/[.?!]/.test(l.t[Math.floor(shown) - 1] || '') ? 4 : /,/.test(l.t[Math.floor(shown) - 1] || '') ? 9 : 42)); $('line').textContent = l.t.slice(0, Math.floor(shown));
+  shown = Math.min(l.t.length, shown + dt * (/[.?!]/.test(l.t[Math.floor(shown) - 1] || '') ? 4 : /,/.test(l.t[Math.floor(shown) - 1] || '') ? 9 : 42)); $('line').textContent = l.t.slice(0, Math.floor(shown)); if (l.ask && shown >= l.t.length) putAsks(l);
 }
 function drawFace(l, talking) {
   const c = $('face'), id = l.face || (l.who === Z ? 'zhor' : ''), on = hasFace(id); if (c.hidden === on) c.hidden = !on; if (!on) return;
@@ -192,6 +213,7 @@ function drawFace(l, talking) {
 }
 function talkFolk(q) {
   sim.p.face = q.x > sim.p.x ? 1 : -1; if (NEIGHBOURS[q.id]) return sayFor(...NEIGHBOURS[q.id]);
+  const kin = q.id === 'rahma' && rahma(has, raise, save.beaten); if (kin) { if (!save.met.includes('rahma')) save.met.push('rahma'); return say(voice(kin, 'Mi Rahma', 'rahma'), resume); }
   const w = TALES[MAP.id].people[q.id], m = save.met, ls = save.beaten.includes(MAP.id) ? w.done : m.includes(q.id) ? w.again : w.first; if (!m.includes(q.id)) m.push(q.id);
   say(ls.map((t) => ({ who: w.name, t, face: q.id })), resume);
 }
@@ -201,7 +223,8 @@ function intro() {
     { t: 'Casablanca, 2026. The last tram of the night runs empty.', look: [2900, 165] },
     { t: 'Three weeks ago, crews widening Trench Road opened a wall that was on no plan.', look: [2960, 270] },
     { t: 'Behind it stood a doorway, bricked shut. The bricks had been laid from this side.', look: [3140, 300] },
-    { t: 'They packed up and went home. That night, something began to knock.', look: [3150, 330] },
+    { t: 'The seven men of the night crew went home. That night, something began to knock.', look: [3150, 330] },
+    { t: 'They had the right faces and the right names. It was their families who first began to lower their voices.', look: [2790, 300] },
     { t: 'Since then the Old Medina has not kept its shape after dark. Walls wander, and horned things walk the alleys.', look: [1700, 250] },
     { t: 'A travelling faqih heard of it, and stayed on past the last stop.', look: [330, 320] },
   ], endIntro);
@@ -209,16 +232,24 @@ function intro() {
 function endIntro() { if (mode !== 'intro') return; lines = []; $('talk').hidden = true; $('skip').hidden = true; body.classList.remove('intro'); look = null; audio.duck(false); save.intro = true; resume(); toast('Old Medina'); }
 $('skip').addEventListener('click', endIntro);
 function talkZhor() {
-  const m = save.met, res = save.picks.includes('resonance');
-  if (save.beaten.length === MAPS.length && !m.includes('finale')) { m.push('finale'); sim.p.face = NPC > sim.p.x ? 1 : -1; say(FINALE, () => closing('Seven doors', ['The tea lasts until morning. She corrects him twice.', 'All seven doors are closed, and somebody knows why.'])); return; }
-  const ls = save.beaten.includes('casa') ? [{ who: Z, t: 'Listen. Do you hear that?' }, { who: Z, t: 'No. Neither do I. Sit, the tea is still hot.' }]
+  const m = save.met, res = save.picks.includes('resonance'), all = save.beaten.length === MAPS.length, over = ['end-open', 'end-owed', 'end-shut'].some(has); sim.p.face = NPC > sim.p.x ? 1 : -1;
+  if (has('end-shut')) return say(voice(['She is quieter tonight. She heard him.', [F, 'It is not too late to open it.'], ...lastDoor(has, raise, theEnd).slice(2)], Z), () => theEnd.close());
+  if (over) return say(voice(later(has), Z), resume);
+  if (has('lastwon')) return say(voice(lastDoor(has, raise, theEnd), Z), () => theEnd.close());
+  if (has('last')) return say(voice(['It is standing in front of her door again. Go and say so, faqih.'], Z), resume);
+  if (all && allSettled(has)) { const ls = m.includes('finale') ? [] : FINALE; if (!m.includes('finale')) m.push('finale'); return say(voice([...ls, ...reveal(has, raise)], Z), () => { stir(sim); resume(); }); }
+  if (all && !m.includes('finale')) { m.push('finale'); say([...FINALE, { who: Z, t: 'The seven who came home, though. Have you spoken to every one of them? Do that, and then come and ask me to stand up.' }], () => closing('Seven doors', ['The tea lasts until morning. She corrects him twice.', 'All seven doors are closed, and somebody knows why.'])); return; }
+  const told = rule(has, raise), ls = told.length && m.includes('zhor') ? [] : save.beaten.includes('casa') ? [{ who: Z, t: 'Listen. Do you hear that?' }, { who: Z, t: 'No. Neither do I. Sit, the tea is still hot.' }]
     : res && !m.includes('ring') ? [{ who: Z, t: 'So that was the humming. An old brass ring.' }, { who: Z, t: 'Let it ring at the veil by the wall. And at the one near the tram, if you are curious.' }]
     : m.includes('zhor') ? [{ who: Z, t: res ? 'Three knocks. Answer all three. It is only good manners.' : 'The roofs, up the stairs of the blue house. Mind my laundry.' }, ...(has('bar') ? [] : [{ who: Z, t: 'They barred the lane behind me. Go round: the spice street, or through Batoul\'s riad.' }])]
     : [{ who: Z, t: 'You came off the last tram. Nobody gets off here at night. Not this month.' }, { who: F, t: 'I was told the street knocks.' }, { who: Z, t: 'It does. Three times, then it waits. As if it had been taught.' }, { who: Z, t: 'They opened that wall, and now there are things in the alleys with horns on their heads and our washing on their backs.' }, { who: F, t: 'Then something is asking to be let in.' }, { who: Z, t: 'Or to be shut out, properly this time. The way there is veiled, past the souk wall.' }, { who: Z, t: 'Something hums up on the roofs, though. By my laundry. Take the stairs of the blue house.' }, { who: Z, t: 'You will have to go round to reach it. They have barred the lane behind me. Try the spice street, or ask Batoul if you may walk through her riad.' }, { who: Z, t: 'And when it knocks, answer. Three answers, and any door must open. It is only good manners.' }];
   if (!m.includes('zhor')) m.push('zhor'); else if (res && !m.includes('ring')) m.push('ring');
-  sim.p.face = NPC > sim.p.x ? 1 : -1; say(ls, resume);
+  say(voice([...ls, ...told], Z), resume);
 }
-let toastT = 0; const toast = (t, s = 3) => { $('toast').textContent = t; $('toast').classList.add('on'); toastT = s; };
+function talkCrew(q) { sim.p.face = q.x > sim.p.x ? 1 : -1; sayFor(title(q, has), (h, set) => crewTalk(q, h, set)); }
+// Only one ending is kept: opening the door later replaces having shut it.
+const theEnd = (e) => { save.flags = save.flags.filter((k) => !k.startsWith('end-') || k === e); theEnd.close = () => closing(ENDINGS[e][0], [ENDINGS[e][1], ...epilogue(has)]); };
+let toastT = 0; const toast = (t, s = 3) => { if (toastT > 3 && $('toast').textContent === aimed) aimed = ''; $('toast').textContent = t; $('toast').classList.add('on'); toastT = s; };
 
 function onEvent(e) {
   R.onEvent(e, sim); const pan = Math.max(-0.7, Math.min(0.7, ((e.x ?? sim.p.x) - R.cam.x - R.size[0] / 2) / 300)); audio.play(e.t, { pan });
@@ -233,16 +264,21 @@ function onEvent(e) {
     case 'bosswake': $('bossname').textContent = TALES[MAP.id].boss; toast(TALES[MAP.id].boss, 3.4); break;
     case 'daze': toast(MAP.boss.k === 'antaeus' ? 'He has left the ground. Strike!' : 'It is on its knees. Strike!', 2.4); break;
     case 'pickup': persist(); audio.play('charged'); if (e.id === 'resonance') say([{ t: 'A brass ring, still humming. It fits his finger as if it had been cast for it.' }, { t: words('Resonance: hold {strike} until the ring sings, then let go. The shockwave spends stored light and breaks veils.') }], resume); else if (KEEPS[e.id]) say([{ t: KEEPS[e.id][0] + '.' }, { t: KEEPS[e.id][1] }], resume); else toast('A water seller\'s costume. Change in Outfits', 4); break;
-    case 'bossdead': if (MAP.id === 'casa' && !save.outfits.includes('gnawa')) save.outfits.push('gnawa'); persist(); setTimeout(ending, 1900); break;
+    case 'flinch': audio.play('tap'); toast('He steps back. He has not raised a hand.'); break;
+    case 'provoked': audio.play('rouse'); toast('He has stopped pretending to be anybody.'); persist(); break;
+    case 'mandown': toast('An empty robe, and nobody in it. He had only wanted to stay.', 4.5); persist(); break;
+    case 'bossdead': if (MAP.id === 'casa' && !save.outfits.includes('gnawa')) save.outfits.push('gnawa'); persist(); falling = true; setTimeout(ending, 1900); break;
   }
 }
 const clock = () => { const m = Math.floor(save.time / 3600), s = Math.floor(save.time / 60) % 60; return `Time ${m}:${String(s).padStart(2, '0')}. Falls: ${save.falls}. Doors closed: ${save.beaten.length} of ${MAPS.length}. Keepsakes: ${Object.keys(KEEPS).filter((k) => save.picks.includes(k)).length} of ${Object.keys(KEEPS).length}.`; };
-function closing(head, text) { persist(); $('endhead').textContent = head; $('endtext').replaceChildren(...text.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); $('stats').textContent = clock(); $('b-coat').hidden = LAND.id !== 'casa'; openMenu('end'); }
+function closing(head, text) { falling = false; persist(); $('endhead').textContent = head; $('endtext').replaceChildren(...text.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); $('stats').textContent = clock(); $('b-coat').hidden = LAND.id !== 'casa'; openMenu('end'); }
 function ending() {
+  if (stack[0] === 'title') falling = false;
   if (mode !== 'play' || !save.beaten.includes(LAND.id)) { if (mode === 'menu' && stack[0] !== 'title') setTimeout(ending, 600); return; }
   if (!sim.p.ground) { setTimeout(ending, 30); return; } // let a jump land before the scene freezes
-  const T = TALES[LAND.id], all = save.beaten.length === MAPS.length;
-  say(all ? [...T.end, { t: LAST }] : T.end, () => (T.after ? closing(T.after[0], T.after.slice(1)) : closing('The door is shut', [all ? 'That was the last of them. Go back to Lalla Zhor in the Old Medina.' : 'The night line is still running. Take it from any lit stop.'])));
+  if (LAND.id === 'casa' && has('lastwon')) return say(voice(lastDoor(has, raise, theEnd)), () => theEnd.close());
+  const T = TALES[LAND.id], all = save.beaten.length === MAPS.length, home = voice(released(LAND.id));
+  say(all ? [...T.end, ...home, { t: LAST }] : [...T.end, ...home], () => (T.after ? closing(T.after[0], T.after.slice(1)) : closing('The door is shut', [all ? 'That was the last of them. Go back to Lalla Zhor in the Old Medina.' : 'The night line is still running. Take it from any lit stop.'])));
 }
 
 // ---- picture size: whole device pixels per art pixel, so nothing blurs ----
@@ -259,14 +295,16 @@ function layout() {
 addEventListener('resize', layout);
 
 // ---- loop ----
-let last = 0, acc = 0, lastBeat = 0;
+let last = 0, acc = 0, lastBeat = 0, men = [], aimed = '', falling = false; // falling: a guardian is down and its last scene is still to come
 const boxed = (el, prop, v) => { if (el[prop] !== v) el[prop] = v; };
 function frame(now) {
   requestAnimationFrame(frame); if (mode === 'load') { last = now; return; }
   let dt = Math.min(0.1, (now - last) / 1000); last = now; if (Math.abs(dt - 1 / 60) < 0.0025) dt = 1 / 60;
   pollPad();
-  const p = sim.p, B = sim.boss, fighting = !!(B && B.st !== 'sleep') || sim.foes.some((f) => f.st !== 'heap' && Math.abs(f.x - p.x) < 260 && Math.abs(f.y - p.y) < 120);
+  const p = sim.p, B = sim.boss, fighting = !!(B && B.st !== 'sleep') || sim.foes.some((f) => f.st !== 'heap' && f.st !== 'calm' && Math.abs(f.x - p.x) < 260 && Math.abs(f.y - p.y) < 120);
   const beat = audio.tick(dt, mode === 'menu' && ['title', 'end'].includes(stack[0]) ? -1 : mode === 'play' && B && B.st !== 'sleep' && B.st !== 'dying' ? 2 : mode === 'play' && fighting ? 1 : 0);
+  if (stack[0] === 'title') men = []; else if (mode !== 'talk' || men.at !== MAP.id) { men = crewIn(MAP.id, has, save.beaten).filter((q) => !q.double || !sim.foes.some((f) => f.man === q.id && f.st !== 'calm')); men.at = MAP.id; }
+  if (mode === 'play' && toastT <= 0 && !falling && !fighting && !sim.locked) { const [t] = goals(has, save)[0]; if (t !== aimed) { aimed = t; toast(t, 5); } }
   if (mode === 'play') {
     acc += dt; const n = Math.min(6, Math.floor(acc * 60 + 1e-6)); acc = n === 6 ? 0 : acc - n / 60;
     for (let i = 0; i < n && mode === 'play'; i++) {
@@ -275,8 +313,8 @@ function frame(now) {
       edges = {}; const ev = sim.ev.splice(0); for (const e of ev) onEvent(e);
     }
     const calm = p.ground && !sim.locked, at = (q, r) => Math.abs(q.x - p.x) < r && Math.abs((q.y || G) - p.y) < 4;
-    const door = calm && MAP.doors.find((d) => at(d, 15)), who = calm && FOLK.find((q) => at(q, 24)), find = calm && MAP.finds.find((q) => at(q, 18) && !(FINDS[q.id].gone && has(q.id))), gate = calm && MAP.gates.find((q) => !has(q.id) && Math.abs(q.from - p.x) < 17), lamp = calm && LAMPS.find((l) => at(l, 20) && sim.save.lit.includes(l.id));
-    near = !calm ? null : NPC && at({ x: NPC }, 40) ? { t: 'Talk to Lalla Zhor', go: talkZhor } : who ? { t: `Talk to ${nameOf(who.id)}`, go: () => talkFolk(who) } : door ? { t: door.t, go: () => passDoor(door) } : gate ? { t: gate.t, go: () => { raise(gate.id); persist(); audio.play('knock'); toast('The bar is off. The lane is open again', 3.6); } }
+    const door = calm && MAP.doors.find((d) => at(d, 15)), who = calm && FOLK.find((q) => at(q, 24)), man = calm && men.filter((q) => at(q, 24)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0], find = calm && MAP.finds.find((q) => at(q, 18) && !(FINDS[q.id].gone && has(q.id))), gate = calm && MAP.gates.find((q) => !has(q.id) && Math.abs(q.from - p.x) < 17), lamp = calm && LAMPS.find((l) => at(l, 20) && sim.save.lit.includes(l.id));
+    near = !calm ? null : NPC && at({ x: NPC }, 40) ? { t: 'Talk to Lalla Zhor', go: talkZhor } : who ? { t: `Talk to ${nameOf(who.id)}`, go: () => talkFolk(who) } : man ? { t: `Talk to ${title(man, has).replace(/^(A|The) /, (w) => w.toLowerCase())}`, go: () => talkCrew(man) } : door ? { t: door.t, go: () => passDoor(door) } : gate ? { t: gate.t, go: () => { raise(gate.id); persist(); audio.play('knock'); toast('The bar is off. The lane is open again', 3.6); } }
       : find ? { t: FINDS[find.id].t, go: () => { const F = FINDS[find.id]; raise(...F.flags); audio.play('charged', { g: 0.6 }); say(F.lines.map((t) => ({ t })), resume); } } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : null;
     let h = near ? (device === 'touch' ? '' : words(`{up}: ${near.t}`)) : ''; if (!h && !sim.locked) { const q = HINTS.find((q) => p.x > q.x0 && p.x < q.x1 && (!q.need || save.picks.includes(q.need)) && (!q.lack || !save.picks.includes(q.lack)) && (!q.veil || !save.broken.includes(q.veil)) && (!q.needflag || has(q.needflag)) && (!q.lackflag || !has(q.lackflag))); if (q) h = words(q.t); }
     $('hint').classList.toggle('on', !!h); if (h) boxed($('hint'), 'textContent', h); const hang = !near && !!climbAt(sim); boxed($('t-act'), 'hidden', !near && !hang); if (near || hang) boxed($('t-act'), 'textContent', near ? near.t : 'Climb');
@@ -289,7 +327,7 @@ function frame(now) {
   if (mode === 'menu' && stack[0] !== 'title' && !fade && frame.still === sig()) return; frame.still = sig();
   // on narrow screens the title camera slides over to keep the seated hero in view
   const view = stack[0] === 'title' ? [Math.max(look[0], sim.p.x + 34 - R.size[0] / 2), look[1]] : look;
-  R.draw(sim, { beat, look: view, title: stack[0] === 'title', fade, sit: sit && mode !== 'play', hud: mode === 'play' || mode === 'talk', hideHero: false, fight: mode === 'play' && fighting });
+  R.draw(sim, { beat, men, look: view, title: stack[0] === 'title', fade, sit: sit && mode !== 'play', hud: mode === 'play' || mode === 'talk', hideHero: false, fight: mode === 'play' && fighting });
 }
 // a paused picture only needs repainting when the outfit or the window changes
 const sig = () => layout.sig + sim.save.outfit + stack.length;

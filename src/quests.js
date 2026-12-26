@@ -30,9 +30,9 @@ export const NEIGHBOURS = {
   }],
   samira: ['Samira, cook', (h, set) => {
     if (h('q-crew-done')) return ['Seven bowls tonight. Two came in, sat down, and did not say anything. They ate, though.', 'The others will come. Soup is patient.'];
-    if (h('q-crew') && sacks(h) === 7) { set('q-crew-done', 'flame2'); return [[f, 'Seven sacks. One in every part of the city I walked through.'], 'So they did not go home. Each one went a different way, as far as he could, and put the thing down.', 'I will keep them behind the counter. A man comes back for his gloves sooner than for his pride.', 'The foreman left his lamp with me that night. It has not gone out once. Take it, you walk in worse places than I do.']; }
+    if (h('q-crew') && sacks(h) === 7) { set('q-crew-done', 'flame2'); return [[f, 'Seven sacks. One in every part of the city I walked through.'], 'So none of them went straight home. Each one went a different way, as far as he could, and put the thing down. Then who was it that knocked at his mother\'s door?', 'I will keep them behind the counter. A man comes back for his gloves sooner than for his pride.', 'The foreman left his lamp with me that night. It has not gone out once. Take it, you walk in worse places than I do.']; }
     if (h('q-crew')) return [`Seven of them, and a sack each. You have found ${sacks(h)}.`, 'They are not hiding. They only walked until they could not hear it. Try the gate, the market, the centre, the gardens, the sea. And look high up.'];
-    set('q-crew'); return [h('q-ledger-done') ? 'Under the café? So that is where the draught comes from.' : 'Soup for the night crews. Three weeks with no crew. I still make the soup.', 'The man on the digger said the wall came down like it had been waiting. Then he put his helmet on my counter and walked out.', 'Seven of them, and not one has come back for his pay. If you go out past Bab Marrakech, look for their work sacks. I would like to know how far they got.'];
+    set('q-crew'); return [h('q-ledger-done') ? 'Under the café? So that is where the draught comes from.' : 'Soup for the night crews. Three weeks with no crew. I still make the soup.', 'The man on the digger said the wall came down like it had been waiting. Then he put his helmet on my counter and walked out.', 'They went home, their mothers say. Not one of them has come for his pay, or his soup. If you go out past Bab Marrakech, look for their work sacks. I would like to know how far they got.'];
   }],
 };
 // One errand in each region: somebody asks, something waits high up, and the thanks opens a locked room with a small piece of the region's past in it.
@@ -73,6 +73,8 @@ export const FINDS = {
   ...got('atlas', ['Handprints in soot, high on the rock. Large ones, small ones, one missing a finger.', 'Every winter that somebody waited out the snow here, they left a hand to say that they had.'], 'A shepherd\'s crook, with a knot carved into the handle.'),
   ...got('desert', ['Rows of sleeping mats under the sand, and cups enough for a whole village.', 'One door did open, then. They came down here, and they sat out the storm together.'], 'A camel bell, green with age.'),
   ledger: { t: 'Take', flags: ['ledger'], lines: ['A green account book, stiff with rain. Every page is glasses of tea.'], gone: true },
+  salt: { t: 'Take', flags: ['salt'], lines: ['A paper twist of coarse salt, on the grocers\' shelf. The price is written on it, so he leaves the price.'], gone: true },
+  prints: { t: 'Look', flags: ['prints'], lines: ['Wet prints on the stone, coming up out of the sea. Two hooves, deep, as if they were carrying something.', 'Beside them, a child\'s bare feet. They start at the top step, where somebody was put down.'] },
   mark1: { t: 'Look', flags: ['mark1'], lines: ['A knot with three loops, cut into the brick above the café.'] },
   mark2: { t: 'Look', flags: ['mark2'], lines: ['A knot with three loops, low on the parapet. The edges are worn soft.'] },
   mark3: { t: 'Look', flags: ['mark3'], lines: ['A knot with three loops, an arm\'s length from the veil. Whoever cut it was not in a hurry.'] },

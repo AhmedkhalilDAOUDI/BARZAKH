@@ -5,7 +5,7 @@ import { bakeHero, HOX, HOY } from './hero.js';
 import { bakeFoes, bakeKeeper, medinaGhoul, drawArms, SOX, SOY, BOX, BOY, GOX, GOY, AOX, AOY } from './demons.js';
 import { UNSEEN, nameOf } from './cast.js';
 import { bakeProps, bolt } from './props.js';
-import { paintRoom, sitter, pics } from './quarter.js';
+import { paintRoom, sitter, crewman, pics } from './quarter.js';
 import { titanSheet, callerSheet } from './enemies.js';
 import { herd, graze } from './animals.js';
 import { G, MAP, LAND, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
@@ -163,6 +163,7 @@ export function createRenderer(canvas, cfg) {
     for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id.startsWith('crew')) { if (!got) g.drawImage(pics['kit-sacks'], q.x - 17 - cx, y - 27 - cy); } else if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
     FOLK.forEach((q) => { const A = art.folk[q.id]; if (A) both(A[Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - 88, q.x > p.x, 40); });
+    for (const q of o.men || []) both(crewman(q.row)[Math.abs(q.x - p.x) < 44 ? 5 : ((T >> 5) + q.row) % 2], q.x, G - 88, q.x > p.x, 40);
     graze(art.herd, p, T, put);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const own = KEEPSAKES.indexOf(q.id); if (own >= 0) { g.drawImage(pics.keepsakes, own * 30, 0, 30, 30, Math.round(q.x - cx) - 15, Math.round(q.y - 42 + Math.sin(T * 0.05) * 3 - cy), 30, 30); continue; } const im = props[{ burgundy: 'chest', resonance: 'ring' }[q.id]]; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
 
@@ -187,6 +188,8 @@ export function createRenderer(canvas, cfg) {
     }
     // foes
     for (const f of s.foes) {
+      if (f.st === 'calm') continue;
+      if (f.man) { const M = crewman(f.row), fr = M[f.st === 'strike' ? 5 : f.st === 'wind' || f.st === 'hurt' || f.st === 'daze' ? 1 : Math.abs(f.vx) > 0.2 ? 2 + (T >> 3) % 3 : 0]; both(fr, f.x, f.y - 88, f.face < 0, 40); if (f.flash) glows.push([fr.img, f.x, f.y - 88, f.face < 0, 40]); continue; }
       const A = F[f.k], due = f.due - s.beat, i3 = due < 0.42 ? 2 : f.t < 8 ? 0 : 1, moving = Math.abs(f.vx) > 0.2;
       const fr = f.k === 'ghoul'
         ? f.st === 'heap' ? A.heap[0] : f.st === 'rouse' ? (f.t < 10 ? A.heap[0] : f.t < 18 ? A.hurt[1] : A.wind[0]) : f.st === 'wind' ? (f.alt ? A.wind2[0] : A.wind[i3]) : f.st === 'strike' ? A[f.alt ? 'strike2' : 'strike'][f.t < 7 ? 0 : f.t < 22 ? 1 : 2] : f.st === 'hurt' || f.st === 'daze' ? A.hurt[f.t < 8 ? 0 : 1] : moving ? A.walk[(T >> 3) % A.walk.length] : A.idle[(T >> 4) % 4]
@@ -211,13 +214,13 @@ export function createRenderer(canvas, cfg) {
     const light = (im, x, y, r, a) => { x -= cx; y -= cy; if (x < -r || x > W + r || y < -r || y > H + r) return; lg.globalAlpha = clamp(a, 0, 1); lg.drawImage(im, Math.round(x - r), Math.round(y - r), r * 2, r * 2); };
     for (const l of level.lights) light(l.cold ? cold : warm, l.x, l.y, l.r, l.k * (l.beat ? 0.86 + (calm ? 0.07 : pulse * 0.14) + hash((T / 5) | 0, l.x | 0) * 0.05 : 1));
     LAMPS.forEach((l) => s.save.lit.includes(l.id) && light(warm, l.x, G - 64, 118, 0.9 + (calm ? 0 : pulse * 0.1)));
-    if (NPC) light(warm, NPC + 18, G - 8, 50, 0.6); for (const q of FOLK) light(warm, q.x, G - 34, 46, 0.4);
+    if (NPC) light(warm, NPC + 18, G - 8, 50, 0.6); for (const q of [...FOLK, ...(o.men || [])]) light(warm, q.x, G - 34, 46, 0.4);
     if (!o.hideHero) { const tipx = p.x + hf.tip[0] * p.face, tipy = p.y + hf.tip[1]; light(warm, tipx, tipy, p.st === 'charge' ? 70 + p.t : 62, 0.55 + (calm ? 0 : pulse * 0.12) + p.en / 400); light(cold, p.x, p.y - 28, 58, 0.34); }
     for (const q of s.shots) light(q.own === 'hero' ? cold : warm, q.x, q.y, 40, 0.9);
     for (const q of MAP.finds) if (!s.save.flags.includes(q.id)) light(warm, q.x, (q.y || G) - 30, 46, 0.7);
     for (const v of VEILS) if (!s.save.broken.includes(v.id)) light(jade, v.x + 5, v.y + 34, 80, 0.8);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) light(warm, q.x, q.y - 30, 56, 0.9);
-    for (const f of s.foes) if (f.st !== 'heap') light(f.k === 'caller' ? warm : cold, f.x, f.y - (f.k === 'caller' && f.st === 'wind' ? 84 : 36), f.st === 'wind' ? 58 : 44, 0.7), f.k === 'caller' && light(warm, f.x, f.y - 34, 56, 0.6);
+    for (const f of s.foes) if (f.st !== 'heap' && f.st !== 'calm') light(f.k === 'caller' ? warm : cold, f.x, f.y - (f.k === 'caller' && f.st === 'wind' ? 84 : 36), f.st === 'wind' ? 58 : 44, 0.7), f.k === 'caller' && light(warm, f.x, f.y - 34, 56, 0.6);
     if (B && art.titan && B.st !== 'sleep') { const k = 1 - B.hide; light(art.titan.cold ? jade : warm, B.x, G - 70 - B.y, 120, 0.8 * k * (B.st === 'intro' ? clamp(B.t / 190, 0, 1) : 1)); for (const w of B.waves) light(art.titan.cold ? jade : rose, w.x, G - 14, 60, 1); }
     else if (B && B.st !== 'sleep') { if (B.wave.live) light(rose, B.wave.x, G - 14, 70, 1); light(B.phase === 2 ? rose : warm, B.x, G - 92, 128, B.st === 'intro' ? clamp(B.t / 190, 0, 1) : 0.85); for (const h of B.hands) if (h.hot) light(h.hot === 2 ? rose : warm, h.x, h.y, 60, 0.8); }
     for (const w of waves) light(w.cold ? jade : warm, w.x, w.y, Math.min(w.r * 1.7 + 12, 190), 0.8 * (1 - w.r / w.max));

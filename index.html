@@ -35,6 +35,7 @@
     <b id="who"></b>
     <p id="line" aria-hidden="true"></p>
     <p id="liveline" class="sr" aria-live="polite"></p>
+    <div id="asks" role="group" aria-label="Your answer" hidden></div>
     <button id="next">Next</button>
   </section>
   <button id="skip" hidden>Skip intro</button>
@@ -43,6 +44,7 @@
     <h2>Paused</h2>
     <nav class="menu">
       <button data-go="resume">Resume</button>
+      <button data-go="journal">Journal</button>
       <button data-go="map">Map</button>
       <button data-go="outfit">Outfits</button>
       <button data-go="controls">Controls</button>
@@ -54,11 +56,25 @@
 
   <section id="map" class="panel wide" role="dialog" aria-label="Map" hidden>
     <h2>Map</h2>
+    <p id="goal"></p>
     <div id="plan" role="group" aria-label="Places you have been here, and the ways between them"></div>
     <ul id="notes" aria-label="Promises to keep"></ul>
     <div id="rides"></div>
     <canvas id="mapart" width="396" height="224" role="img" aria-label="Morocco, with the seven stops of the night line"></canvas>
     <ul id="districts"></ul>
+    <button class="back" data-go="back">Back</button>
+  </section>
+
+  <section id="journal" class="panel wide" role="dialog" aria-label="Journal" hidden>
+    <h2>Journal</h2>
+    <h3>What to do now</h3>
+    <ul id="goals"></ul>
+    <div id="j-crew"><h3>The night crew</h3>
+    <dl id="crew"></dl></div>
+    <div id="j-clues"><h3>What is known</h3>
+    <ul id="clues"></ul></div>
+    <div id="j-notes"><h3>Promises to keep</h3>
+    <ul id="promises"></ul></div>
     <button class="back" data-go="back">Back</button>
   </section>
 
@@ -84,7 +100,7 @@
         <tr><th>Drop down</th><td>↓ + jump</td><td>Down + A</td><td>↓ + Jump</td></tr>
         <tr><th>Climb</th><td>Hold ↑ or E, ↓</td><td>Up, Down</td><td>Hold Climb, ↓</td></tr>
         <tr><th>Talk, doors, rest</th><td>↑ or E</td><td>Up</td><td>On-screen prompt</td></tr>
-        <tr><th>Pause, map</th><td>Esc, M</td><td>Start, Back</td><td>Pause</td></tr>
+        <tr><th>Pause, map, journal</th><td>Esc, M, N</td><td>Start, Back</td><td>Pause</td></tr>
       </tbody>
     </table>
     <p>Enemies strike on the beat. A round ring closes as the blow lands: parry it. A diamond cannot be parried: jump, dodge or raise the barrier.</p>

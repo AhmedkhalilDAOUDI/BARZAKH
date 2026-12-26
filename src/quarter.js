@@ -11,7 +11,7 @@ export const pics = {};
 // what the picture of a room in one of the six regions is called; the sheets spell two regions out
 const LONG = { chaouen: 'chefchaouen', desert: 'erg-chebbi' }, file = (id) => id.replace(/^\w+/, (r) => LONG[r] || r);
 const fetchAll = (dir, names) => names.map(([k, f]) => { const im = pics[k] = new Image(); im.src = `assets/${dir}/${f}.png`; return im.decode(); });
-export const loadQuarter = () => Promise.all([...fetchAll('casa', [...PAINTED, ...KIT.map((k) => 'kit-' + k), 'people', 'animals'].map((k) => [k, k])),
+export const loadQuarter = () => Promise.all([...fetchAll('casa', [...PAINTED, ...KIT.map((k) => 'kit-' + k), 'people', 'folk', 'crew', 'animals'].map((k) => [k, k])),
   ...fetchAll('regions', [...ROOMS.filter((m) => m.id === 'casa' || m.region !== 'casa').map((m) => [m.id, file(m.id)]), ['people2', 'people'], ['wildlife', 'wildlife'], ['faces', 'faces'], ['keepsakes', 'keepsakes'], ['morocco', 'morocco']]), ...fetchAll('.', [['vfx', 'vfx']])]);
 
 // painted portraits, silent and speaking, in the order tools/cut-regions.py lays them down
@@ -21,10 +21,14 @@ export const drawPortrait = (g, id, open) => { g.clearRect(0, 0, 84, 88); g.draw
 
 // people with their own sprites: waiting, shifting, talking
 const none = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }); // nothing of its own shines
+const cell = (sheet, i, r) => { const c = document.createElement('canvas'); c.width = 84; c.height = 92; c.getContext('2d').drawImage(sheet, -i * 84, -r * 92); return { img: c, fx: none }; };
 export const sitter = (id) => {
   if (!(id in ROWS)) return null;
-  return [0, 1, 2].map((i) => { const c = document.createElement('canvas'); c.width = 84; c.height = 92; const r = ROWS[id]; c.getContext('2d').drawImage(r < 5 ? pics.people : pics.people2, -i * 84, -(r % 5 + (r > 9 ? 5 : 0)) * 92); return { img: c, fx: none }; });
+  const r = ROWS[id]; if (r >= 20) return [0, 0, r < 24 ? 1 : 3].map((i) => cell(pics.folk, i, r - 20));
+  return [0, 1, 2].map((i) => cell(r < 5 ? pics.people : pics.people2, i, r % 5 + (r > 9 ? 5 : 0)));
 };
+const crew = []; // the night crew: waiting (2), walking (3), talking to the right (1) and the left (2)
+export const crewman = (row) => (crew[row] ||= Array.from({ length: 8 }, (_, i) => cell(pics.crew, i, row)));
 
 const WALLS = {
   back: () => {

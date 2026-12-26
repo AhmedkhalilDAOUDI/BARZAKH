@@ -29,7 +29,7 @@ export const DISTRICTS = (room) => {
       doors: [{ id: 'mc-bab', x: 270, to: 'bm-marche', t: 'Bab Marrakech' }, { id: 'mc-hall', x: 600, to: 'cv-hall', t: 'Centre-ville' }, { id: 'mc-sea', x: 862, to: 'co-marche', t: 'The waterfront' }],
       tops: [[62, 375, 272], [170, 300, 215], [145, 230, 158], [0, 110, 119], [492, 552, 296], [550, 647, 312], [645, 702, 296], [950, 1090, 322], [1000, 1190, 268], [820, 905, 276], [955, 1085, 226], [965, 1065, 188]],
       climbs: [{ x: 224, y: 272, show: true }, { x: 520, y: 296 }, { x: 1056, y: 322, k: 'stairs' }, { x: 1078, y: 226, y1: 268 }],
-      finds: [{ id: 'crew2', x: 40, y: 119 }], foes: [{ k: 'ghoul', x: 490 }, { k: 'ghoul', x: 740, twin: true }, { k: 'ghoul', x: 1120 }, { k: 'caller', x: 1010, y: 322 }],
+      finds: [{ id: 'crew2', x: 40, y: 119 }, { id: 'salt', x: 268, y: 215 }], foes: [{ k: 'ghoul', x: 490 }, { k: 'ghoul', x: 740, twin: true }, { k: 'ghoul', x: 1120 }, { k: 'caller', x: 1010, y: 322 }],
       animals: [{ k: 'cat', x: 690, y: 296, w: 14 }, { k: 'calico', x: 330, y: 272, w: 40 }, { k: 'pigeon', x: 1120, y: 268, w: 50 }], glow: [[35, 318, 100], [272, 335, 90], [437, 337, 90], [472, 325, 80], [597, 227, 120], [560, 266, 70], [634, 266, 70], [722, 325, 80], [757, 337, 90], [1158, 318, 100]],
     }),
     // fire escapes and balconies on both banks of the tram line
@@ -66,7 +66,7 @@ export const DISTRICTS = (room) => {
       doors: [{ id: 'co-bab', x: 212, to: 'bm-sea', t: 'Bab Marrakech' }, { id: 'co-marche', x: 897, to: 'mc-sea', t: 'Marché Central' }],
       tops: [[485, 860, 288], [915, 1082, 292], [1072, 1190, 208], [925, 1066, 212], [1090, 1175, 154]],
       climbs: [{ x: 495, y: 288, k: 'stairs' }, { x: 772, y: 288 }, { x: 966, y: 292 }, { x: 1040, y: 292, k: 'stairs' }, { x: 1076, y: 208, y1: 292, k: 'stairs' }],
-      finds: [{ id: 'crew6', x: 1030, y: 212 }],
+      finds: [{ id: 'crew6', x: 1030, y: 212 }, { id: 'prints', x: 1125 }],
       animals: [{ k: 'pigeon', x: 620, y: 288, w: 60 }, { k: 'pigeon', x: 330, w: 50 }, { k: 'cat', x: 1130, y: 208, w: 30 }], glow: [[95, 325, 110], [174, 328, 70], [212, 318, 70], [527, 233, 70], [571, 233, 70], [617, 233, 70], [664, 233, 70], [702, 231, 70], [610, 324, 80], [664, 324, 80], [716, 324, 80], [975, 247, 70], [957, 162, 70], [1063, 164, 70], [1137, 330, 120]],
     }),
     // glass and concrete: a deck over the tram, and a fire escape to the last roof

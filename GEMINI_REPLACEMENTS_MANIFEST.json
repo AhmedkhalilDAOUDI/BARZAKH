@@ -133,5 +133,266 @@
     "mode": "RGBA",
     "bytes": 4615637,
     "sha256": "3f536c8d0cff31883b2d2c5af12f2bae01aedd20d5f2559b1d1c71a31bb13177"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-women.png",
+    "original": "Gemini_Generated_Image_3709c41b13da947a (1).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5152114,
+    "sha256": "c531d0d52de380b4c25fbcfcfa45ca44befd4e14264c13b191920f73e3c927f3"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/folk-rabat-tangier.png",
+    "original": "Gemini_Generated_Image_3709c41b13da947a (2).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5506032,
+    "sha256": "f6f91db3a9aa2455e5c8f780dff62b064771b43d0498805d32d28c6f4922506b"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/folk-tangier-chaouen.png",
+    "original": "Gemini_Generated_Image_3709c41b13da947a (3).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5667476,
+    "sha256": "cb57b08ee03dd545aeb81c7f132ad656c2b591f8da194e3f0d901eba75a19d0b"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/folk-chaouen-fes.png",
+    "original": "Gemini_Generated_Image_3709c41b13da947a (4).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5444188,
+    "sha256": "e6ac912a323db1c4b8c6ba738dbf56aac21f71a0c496036e15fb3215911e30ba"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/folk-atlas.png",
+    "original": "Gemini_Generated_Image_3709c41b13da947a (5).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6091729,
+    "sha256": "0a60350437cb8acad944d138b7c381a85530c26e5dd89e8f67e58963628844b7"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/folk-desert.png",
+    "original": "Gemini_Generated_Image_3709c41b13da947a (6).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5420277,
+    "sha256": "755adadf236dfe023b72e22d68d722b5ee3ad5b9e1824ba090866e3506406493"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-back-lane-night.jpeg",
+    "original": "Gemini_Generated_Image_3709c41b13da947a.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2505181,
+    "sha256": "d8319e96788b68e120486499e6649036d90b2f5f918effeafb0aa79989f2d564"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-terraces-night.jpeg",
+    "original": "Gemini_Generated_Image_3709c41b13da947a (1).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2571148,
+    "sha256": "5d7878fa48387fc76a9a820b1b34531f0050fab1cd651a6d8ea450546af81886"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-medina-stalker.png",
+    "original": "Gemini_Generated_Image_2ace9a55d91449de.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5657790,
+    "sha256": "a22232d66e99e8be528431f65f7dfff3fafdc2330cb769c620829b05a0efe6d7"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-rooftop-ambusher.png",
+    "original": "Gemini_Generated_Image_2ace9a55d91449de (1).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6355753,
+    "sha256": "80a06eb54974666f7ba7687b7ff259459565891eb862fd4f27ac7f20d058b457"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-ash-caster.png",
+    "original": "Gemini_Generated_Image_2ace9a55d91449de (2).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5800581,
+    "sha256": "9ef706643f084a206dba3a2b8e3bf99415281566d87c009f32f92aaf059147db"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-illusionist.png",
+    "original": "Gemini_Generated_Image_2ace9a55d91449de (3).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6218764,
+    "sha256": "32e010b80e7d1874cc5aa67a5af1cc5d3beb7a14367a1a57730499bdf152d13f"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-heavy-guardian.png",
+    "original": "Gemini_Generated_Image_2ace9a55d91449de (4).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6990572,
+    "sha256": "7c140653eda5be1fd801e5928bab1f17b443259ce352ce53f42932471970bd62"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-goat-charger.png",
+    "original": "Gemini_Generated_Image_2ace9a55d91449de (5).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6657915,
+    "sha256": "d9f5aec5ed06a51ac323cfcf89c2e43deacbde5c2c8d7e35220fc746c945f111"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-goat-sentinel.png",
+    "original": "Gemini_Generated_Image_2ace9a55d91449de (6).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6291046,
+    "sha256": "ba181e6fe7a761cd29bbe8476df118b79c280b883a23bc6336a169511e2c5f84"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-desert-caster.jpeg",
+    "original": "Gemini_Generated_Image_2ace9a55d91449de.jpeg",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGB",
+    "bytes": 2464027,
+    "sha256": "939cdb1a3c22908d5f8b71ed764196c8414dc5c4b39d81abcd47d94720cc95fd"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-hidden-fatna.png",
+    "original": "Gemini_Generated_Image_fdbec44260eae299.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5152715,
+    "sha256": "717efc405e345fd25937da9c284423e7e9f32fb688270842825c3d42e6c425af"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-hidden-lalla-batoul.png",
+    "original": "Gemini_Generated_Image_fdbec44260eae299 (1).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5092111,
+    "sha256": "ccc70a438d3404aaba7d880a9dadd287f889bd674f7eb5a15c092b2c56c865cf"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-hidden-zahra.png",
+    "original": "Gemini_Generated_Image_fdbec44260eae299 (2).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5266267,
+    "sha256": "3f24d62e04269d1185e01500ce9c15873ab816d85d4be52c48658f63324e870e"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-hidden-hassan.png",
+    "original": "Gemini_Generated_Image_fdbec44260eae299 (3).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5399149,
+    "sha256": "dada574e2af614346af8972d3c95c3512a1e864e0bf019c4be3ade93da74deb7"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-hidden-driss.png",
+    "original": "Gemini_Generated_Image_fdbec44260eae299 (4).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5387442,
+    "sha256": "1dcfac9e720a41251e3c794b215d399102bb46663cb92b86873cfbf2a142fe94"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/jinn-hidden-rachid.png",
+    "original": "Gemini_Generated_Image_fdbec44260eae299 (5).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5314625,
+    "sha256": "3eb7daf611da6937eb5ad32205af32b4dc7ef9e9de9431ec9122f8985cda9ec4"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/boss-doorkeeper-new.png",
+    "original": "Gemini_Generated_Image_2d32bb6ce1bf7d95.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 7232848,
+    "sha256": "66c8e1fbac1fb49d6e7b9f95b8ee2b3b3ce9a685b734295eb8d00f2d858c482c"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/boss-rabat-warden-new.png",
+    "original": "Gemini_Generated_Image_2d32bb6ce1bf7d95 (1).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 7661917,
+    "sha256": "418133fd438725c89842fe0b1fc2c5adaaf1771138af38eea83e5fff258ec5c3"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/boss-tangier-antaeus-new.png",
+    "original": "Gemini_Generated_Image_2d32bb6ce1bf7d95 (2).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 7274605,
+    "sha256": "f5c8a91f247a658398c2dcc8f8875b945b5090552d14f033039d03d12708ba30"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/boss-lalla-aisha-new.png",
+    "original": "Gemini_Generated_Image_2d32bb6ce1bf7d95 (3).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6884000,
+    "sha256": "f9580a36d9ea051257742208d28945dc60bfebc77db4265584d03739cce80a68"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/boss-boughattat-new.png",
+    "original": "Gemini_Generated_Image_2d32bb6ce1bf7d95 (4).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 7555989,
+    "sha256": "b556c6ba07369ab1c55ef458ec6b736791a738cccc9d480c2c5739ab1df30bf4"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/boss-mule-of-graves-new.png",
+    "original": "Gemini_Generated_Image_2d32bb6ce1bf7d95 (5).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 7283170,
+    "sha256": "27a8bc4489736c5b528b7f04772a0aea5a8eeccf759bdeeef309b7ae111b673c"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/boss-ghoula-new.png",
+    "original": "Gemini_Generated_Image_2d32bb6ce1bf7d95 (6).png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 7946729,
+    "sha256": "74a671dca12fa024b3810e9a3681c4799148656c2d78123684488f2cf3039d97"
   }
 ]
