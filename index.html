@@ -58,11 +58,14 @@
   <section id="map" class="panel wide" role="dialog" aria-label="Map" hidden>
     <h2>Map</h2>
     <p id="goal"></p>
-    <div id="plan" role="group" aria-label="Places you have been here, and the ways between them"></div>
-    <ul id="notes" aria-label="Promises to keep"></ul>
+    <div id="views" role="group" aria-label="Which map"></div>
+    <div id="plan" role="group" aria-label="Places you know, and the ways between them. Choose one to see inside"></div>
+    <ul id="legend" aria-label="What the marks mean"><li><i class="here"></i>You are here</li><li><i class="seen"></i>Walked</li><li><i></i>Not walked yet</li><li><i class="goal"></i>What to do now</li><li><i class="way"></i>Open way</li><li><i class="way shut"></i>Shut for now</li></ul>
+    <div id="place" aria-live="polite"></div>
     <div id="rides"></div>
-    <canvas id="mapart" width="396" height="224" role="img" aria-label="Morocco, with the seven stops of the night line"></canvas>
-    <ul id="districts"></ul>
+    <ul id="notes" aria-label="Promises to keep"></ul>
+    <div id="morocco"><canvas id="mapart" width="396" height="224" role="img" aria-label="Morocco, with the seven stops of the night line"></canvas>
+    <ul id="districts"></ul></div>
     <button class="back" data-go="back">Back</button>
   </section>
 

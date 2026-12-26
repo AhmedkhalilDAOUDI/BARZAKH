@@ -134,7 +134,7 @@ for (const m of SIX) {
 }
 
 // ---- the Casablanca quarter as a graph ----
-import { ROOMS, doorAt, nodeAt, nodeRegion, planOf, mapOf, regionOf, CITY, PLAN, LINKS } from '../src/rooms.js';
+import { ROOMS, doorAt, nodeAt, nodeRegion, planOf, mapOf, regionOf, CITY, PLAN, LINKS, waysOf } from '../src/rooms.js';
 import { NEIGHBOURS, FINDS } from '../src/quests.js';
 import { useDoor, maxHp } from '../src/sim.js';
 import { CALM, FLOOR } from '../src/districts.js';
@@ -216,6 +216,12 @@ test('quarter: a tall block has a step on both sides', () => {
 
 test('ids of doors, people, finds and lamps are unique across every room', () => {
   for (const k of ['doors', 'folk', 'finds', 'lamps', 'gates']) { const ids = ROOMS.flatMap((m) => m[k].map((q) => q.id)); assert.deepEqual(ids.filter((q, i) => ids.indexOf(q) !== i), []); }
+});
+test('the map lists every way out of a place, says why a way is shut, and keeps the sixth room to itself', () => {
+  const v = { flags: [], broken: [], rooms: [] }, all = [...Object.keys(PLAN), ...Object.keys(CITY)], to = (k, o = v) => waysOf(k, o).map((q) => q.to);
+  for (const [a, b] of LINKS) if (![a, b].includes('sixth')) { assert.ok(to(a).includes(b), a + b); assert.ok(to(b).includes(a), b + a); }
+  for (const k of all) { assert.ok(!to(k).includes('sixth') && waysOf(k, v).length, k); for (const q of waysOf(k, v)) if (!q.to) assert.ok(q.shut); }
+  assert.ok(to('riad', { ...v, rooms: ['sixth'] }).includes('sixth')); const bar = (o) => waysOf('casa-w', o).find((q) => q.to === 'casa-m').shut; assert.ok(bar(v)); assert.equal(bar({ ...v, flags: ['bar'] }), '');
 });
 test('stairs are walked along their slope, and a ladder is left by a step at its foot', () => {
   const m = ROOMS.find((q) => q.id === 'twin'), c = m.climbs[0], s = rig({ save: { lamp: 'twinlamp', lit: ['twinlamp'] } }); s.p.x = c.x1; s.p.y = G;

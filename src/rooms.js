@@ -126,3 +126,15 @@ export const nodeName = (id) => STREET[id] || LONG[id] || ROOMS.find((m) => m.id
 export const nodeRegion = (id) => (id in STREET ? 'casa' : ROOMS.find((m) => m.id === id).region || id);
 export const LINKS = [['casa-w', 'casa-m', 'bar'], ['casa-m', 'casa-e', 'gate']];
 for (const m of ROOMS) for (const d of m.doors) { const [n, e] = doorAt(d.to), a = nodeAt(m, d.x), b = nodeAt(n, e.x); if (a < b) LINKS.push([a, b, d.lock || d.sets || e.lock || e.sets]); }
+// The ways out of a place, for the map: where each leads, whether it is up off the street, and what still bars it. A room nobody knows of is left out.
+export const spanOf = (node) => ({ 'casa-w': [0, 1290], 'casa-m': [1290, 2388], 'casa-e': [2388, MAPS[0].w] }[node]);
+export const roomOf = (node) => (node in STREET ? MAPS[0] : ROOMS.find((m) => m.id === node));
+export function waysOf(node, save) {
+  const m = roomOf(node), has = (k) => save.flags.includes(k), ways = [];
+  if (node === 'casa-w') ways.push({ to: 'casa-m', x: 1284, y: G, shut: has('bar') ? '' : 'Barred from the far side. Another way round leads behind it.' });
+  if (node === 'casa-m') ways.push({ to: 'casa-w', x: 1296, y: G, shut: has('bar') ? '' : 'The bar can be lifted from this side.' });
+  if (node === 'casa-m' || node === 'casa-e') ways.push({ to: node === 'casa-m' ? 'casa-e' : 'casa-m', x: node === 'casa-m' ? 2382 : 2394, y: G, shut: save.broken.includes('gate') ? '' : 'A veil. Only Resonance breaks it.' });
+  for (const d of m.doors) { const [n, e] = doorAt(d.to), to = nodeAt(n, e.x); if (nodeAt(m, d.x) === node && (to !== 'sixth' || save.rooms.includes('sixth'))) ways.push({ to, x: d.x, y: d.y || G, shut: d.lock && !has(d.lock) ? d.deny : '' }); }
+  for (const c of m.climbs) if (c.need && !has(c.need)) ways.push({ x: c.x1 ?? c.x, y: c.y1, shut: 'Rough brick. It takes a mason\'s hooks to climb.' });
+  return ways.sort((a, b) => a.x - b.x);
+}

@@ -4,7 +4,7 @@ import { createAudio } from './audio.js';
 import { OUTFITS, RENAMED, loadHeroes, HW, HH, HOX, HOY } from './hero.js';
 import { G, MAP, LAND, LAMPS, NPC, FOLK, HINTS, SOLIDS, WORLD_W, ARENA } from './level.js';
 import { MAPS } from './maps.js';
-import { mapOf, nodeAt, nodeName, nodeRegion, doorAt, planOf, LINKS, ROOMS, regionOf } from './rooms.js';
+import { mapOf, nodeAt, nodeName, nodeRegion, PLAN, CITY, planOf, spanOf, roomOf, waysOf, LINKS, ROOMS, regionOf } from './rooms.js';
 import { NEIGHBOURS, FINDS, NOTES } from './quests.js';
 import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
 import { isDay, hour } from './clock.js';
@@ -98,7 +98,7 @@ function show() {
 }
 function openMenu(name) {
   release(); codes.clear(); if (mode === 'play') audio.hold(true); mode = 'menu'; stack.push(name);
-  if (name === 'map') buildMap(); if (name === 'journal') buildJournal(); if (name === 'outfit') buildFits(); show();
+  if (name === 'map') buildMap(); if (name === 'journal') buildJournal(); if (name === 'outfit') buildFits(); show(); if (name === 'map') $('plan').querySelector('.here')?.scrollIntoView({ block: 'nearest' });
 }
 function back() { if (stack.length > 1) { stack.pop(); if (top() === 'rest') drawRest(); show(); } else if (top() !== 'title') resume(); }
 const escape = () => { if (mode === 'play') openMenu('pause'); else if (mode === 'menu') back(); };
@@ -154,18 +154,43 @@ function buildMap() {
   $('goal').textContent = aim[0][0]; buildPlan(aim.map((q) => q[1]));
   const at = LAMPS.find((l) => Math.abs(l.x - sim.p.x) < 60 && sim.p.y > G - 5 && sim.save.lit.includes(l.id)), box = $('rides'); box.replaceChildren();
   $('districts').replaceChildren(...MAPS.map((m) => { const li = document.createElement('li'), n = document.createElement('b'), t = document.createElement('span'), done = save.beaten.includes(m.id); n.textContent = TALES[m.id].name; t.textContent = [m === LAND ? 'You are here' : '', done ? 'Door closed' : m === LAND || open ? 'Door open' : 'The line is not running'].filter(Boolean).join('. '); li.classList.toggle('open', m === LAND || open); li.append(n, t); return li; }));
-  $('districts').hidden = !open;
+  $('morocco').hidden = !open;
   const stops = ROOMS.filter((m) => regionOf(m) === LAND).flatMap((m) => m.lamps).filter((l) => l.stop), go = at?.stop && !sim.locked ? [...stops.filter((l) => l !== at && save.lit.includes(l.id)).map((l) => [l, l.name]), ...(open ? MAPS.filter((m) => m !== LAND).map((m) => [m.lamps[0], TALES[m.id].name]) : [])] : [];
   for (const [l, t] of go) { const r = document.createElement('button'); r.textContent = 'Ride to ' + t; r.addEventListener('click', () => ride(l)); box.append(r); }
   if (!go.length) { const p = document.createElement('p'); p.textContent = stops.filter((l) => save.lit.includes(l.id)).length < 2 && !open ? 'Light the lamp at a second tram stop to ride between them.' : 'Stand at a lit tram stop to ride.'; box.append(p); }
 }
-// Each region as a graph of rooms: the ones you have walked, the ways out of them, and what still bars each way.
-function buildPlan(aim) {
-  const seen = (k) => save.rooms.includes(k), here = nodeAt(MAP, sim.p.x), plan = planOf(here), sketch = LAND.id === 'casa' && plan.terraces && has('sketch'), secret = (k) => k === 'sixth' && !seen(k), edge = (k) => LINKS.some(([a, b]) => (a === k && seen(b)) || (b === k && seen(a))), known = (k) => k in plan && nodeRegion(k) === LAND.id && !secret(k) && (seen(k) || sketch || edge(k));
-  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), mid = ([x, y, w]) => [x + w / 2, y + 0.5]; svg.setAttribute('viewBox', '0 0 5 4'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  for (const [a, b, bar] of LINKS) if (known(a) && known(b) && (seen(a) || seen(b) || sketch)) { const l = document.createElementNS(NS, 'line'), [x1, y1] = mid(plan[a]), [x2, y2] = mid(plan[b]); for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) l.setAttribute(k, v); if (bar && !has(bar) && !save.broken.includes(bar)) l.setAttribute('class', 'shut'); svg.append(l); }
-  const boxes = Object.keys(plan).filter(known).map((k) => { const d = document.createElement('div'), [x, y, w] = plan[k]; d.style.gridArea = `${y + 1} / ${x + 1} / auto / span ${w}`; d.className = (seen(k) ? 'seen' : '') + (k === here ? ' here' : '') + (aim.includes(k) ? ' goal' : ''); d.textContent = seen(k) ? nodeName(k) : sketch ? nodeName(k) + ' ?' : '?'; if (k === here) d.setAttribute('aria-current', 'location'); return d; });
-  $('plan').replaceChildren(svg, ...boxes); $('notes').replaceChildren(...[...NOTES(has), ...(LAND.id === 'casa' && plan.terraces ? ['The stair arch by the first lamp leads out to Bab Marrakech and the rest of the city.'] : [])].map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+// Each region as a graph of rooms: the ones you have walked, the ways between them, and what still bars each way.
+// Choosing a place opens its floor plan below, drawn from the same surfaces the game is walked on.
+let view = null, pick = null, aims = [];
+const NS = 'http://www.w3.org/2000/svg', shape = (tag, o) => { const e = document.createElementNS(NS, tag); for (const k in o) e.setAttribute(k, o[k]); return e; }, tag = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t) e.textContent = t; return e; };
+const seen = (k) => save.rooms.includes(k), hereNode = () => nodeAt(MAP, sim.p.x);
+function buildPlan(aim, plan = planOf(hereNode())) {
+  aims = aim; view = plan; const here = hereNode(), old = plan === PLAN && LAND.id === 'casa', sketch = old && has('sketch'), secret = (k) => k === 'sixth' && !seen(k), edge = (k) => LINKS.some(([a, b]) => (a === k && seen(b)) || (b === k && seen(a))), known = (k) => k in plan && nodeRegion(k) === LAND.id && !secret(k) && (seen(k) || sketch || edge(k));
+  const svg = shape('svg', { viewBox: '0 0 5 4', preserveAspectRatio: 'none', 'aria-hidden': 'true' }), mid = ([x, y, w]) => [x + w / 2, y + 0.5];
+  for (const [a, b, bar] of LINKS) if (known(a) && known(b) && (seen(a) || seen(b) || sketch)) { const [x1, y1] = mid(plan[a]), [x2, y2] = mid(plan[b]), l = shape('line', { x1, y1, x2, y2 }); if (bar && !has(bar) && !save.broken.includes(bar)) l.setAttribute('class', 'shut'); svg.append(l); }
+  pick = known(here) ? here : Object.keys(plan).find((k) => known(k) && seen(k));
+  const boxes = Object.keys(plan).filter(known).map((k) => {
+    const d = tag('button', [seen(k) ? 'seen' : '', k === here ? 'here' : '', aim.includes(k) ? 'goal' : ''].join(' ').trim()), [x, y, w] = plan[k], [x0, x1] = spanOf(k) || [0, 1e4], stop = seen(k) && roomOf(k).lamps.find((l) => l.stop && l.x >= x0 && l.x < x1);
+    d.style.gridArea = `${y + 1} / ${x + 1} / auto / span ${w}`; d.append(tag('span', '', seen(k) ? nodeName(k) : sketch ? nodeName(k) + ' ?' : '?')); if (stop) d.append(tag('small', save.lit.includes(stop.id) ? 'lit' : '', 'Tram')); if (k === here) d.setAttribute('aria-current', 'location'); if (!seen(k)) d.setAttribute('aria-label', (sketch ? nodeName(k) + ', ' : '') + 'not walked yet');
+    d.dataset.node = k; d.addEventListener('click', () => { audio.play('tick'); pick = k; drawPlace(); }); return d;
+  });
+  $('plan').replaceChildren(svg, ...boxes);
+  $('views').hidden = LAND.id !== 'casa'; $('views').replaceChildren(...[[PLAN, 'Old Medina'], [CITY, 'The whole city']].map(([p, t]) => { const b = tag('button', '', t); b.setAttribute('aria-pressed', p === plan); b.addEventListener('click', () => { audio.play('tick'); buildPlan(aims, p); $('views').children[p === PLAN ? 0 : 1].focus({ preventScroll: true }); }); return b; }));
+  $('notes').replaceChildren(...NOTES(has).map((t) => tag('li', '', t))); drawPlace();
+}
+function drawPlace() {
+  for (const b of $('plan').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.node === pick);
+  const box = $('place'); if (!pick) return box.replaceChildren(); const been = seen(pick), here = pick === hereNode(), name = been ? nodeName(pick) : 'Not walked yet';
+  if (!been) { const from = LINKS.filter(([a, b]) => (a === pick && seen(b)) || (b === pick && seen(a))).map(([a, b]) => (a === pick ? b : a)); return box.replaceChildren(tag('h3', '', name), tag('p', '', from.length ? 'The way in is from ' + from.map(nodeName).join(' or ') + '.' : 'Idder drew it, but you have not found the way yet.')); }
+  const m = roomOf(pick), [x0, x1] = spanOf(pick) || [0, m.w], ways = waysOf(pick, save), inside = (x) => x >= x0 && x <= x1, top = Math.min(300, ...m.ledges.filter((l) => l.x < x1 && l.x + l.w > x0).map((l) => l.y)) - 56, w = x1 - x0, h = G + 14 - top;
+  const fig = tag('div', 'floor'), svg = shape('svg', { viewBox: `${x0} ${top} ${w} ${h}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' }), put = (e, x, y) => { e.style.left = (x - x0) / w * 100 + '%'; e.style.top = (y - top) / h * 100 + '%'; fig.append(e); };
+  fig.style.aspectRatio = `${w} / ${Math.max(h, w * 0.2)}`; svg.append(shape('line', { class: 'ground', x1: x0, y1: G, x2: x1, y2: G }));
+  for (const l of m.ledges) svg.append(shape('line', { x1: l.x, y1: l.y, x2: l.x + l.w, y2: l.y }));
+  for (const c of m.climbs) svg.append(shape('line', { class: c.need && !has(c.need) ? 'shut' : c.k === 'stairs' ? 'stairs' : 'rungs', x1: c.x, y1: c.y, x2: c.x1 ?? c.x, y2: c.y1 }));
+  fig.append(svg); for (const l of m.lamps) if (inside(l.x)) put(tag('i', 'lamp' + (save.lit.includes(l.id) ? ' lit' : '')), l.x, G);
+  ways.forEach((q, i) => put(tag('b', q.shut ? 'shut' : '', String(i + 1)), q.x, q.y)); if (here) put(tag('i', 'me'), sim.p.x, sim.p.y);
+  const ol = tag('ol'); for (const q of ways) { const li = tag('li', q.shut ? 'shut' : ''), up = q.y < G - 4 && q.to ? ', from the upper level' : ''; li.append(tag('span', '', q.to ? (seen(q.to) ? nodeName(q.to) : 'Somewhere new') + up : 'A climb')); if (q.shut) li.append(tag('small', '', q.shut)); ol.append(li); }
+  box.replaceChildren(tag('h3', '', name + (here ? ': you are here' : '')), fig, ol);
 }
 const list = (id, a) => $(id).replaceChildren(...a.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
 function buildJournal() {
