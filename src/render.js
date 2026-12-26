@@ -2,7 +2,7 @@ import { glowSprite } from './world.js';
 import { LANDS } from './lands/index.js';
 import { bakeTitan } from './titans.js';
 import { bakeHero, HOX, HOY } from './hero.js';
-import { bakeFoes, bakeKeeper, drawArms, SOX, SOY, BOX, BOY, GOX, GOY, AOX, AOY } from './demons.js';
+import { bakeFoes, bakeKeeper, medinaGhoul, drawArms, SOX, SOY, BOX, BOY, GOX, GOY, AOX, AOY } from './demons.js';
 import { bakeFolk, POX, POY } from './folk.js';
 import { bakeProps, bolt } from './props.js';
 import { blockout, ROOM_ART } from './blockout.js';
@@ -23,7 +23,7 @@ export function createRenderer(canvas, cfg) {
       const land = LANDS[LAND.id], skin = land.skin || {};
       Object.assign(art, { id: null, level: null, bg: null, foes: null, folk: null, titan: null, rooms: {} });
       Object.assign(art, { bg: land.back(), foes: bakeFoes(skin), bolt: bolt(skin.bolt || ['#fff6d8', '#ffb347', '#a8402a']), id: LAND.id });
-      if (LAND.boss.k === 'keeper') Object.assign(art.foes, bakeKeeper()); else art.titan = bakeTitan(LAND.boss.k);
+      if (LAND.boss.k === 'keeper') Object.assign(art.foes, bakeKeeper(), { ghoul: medinaGhoul() }); else art.titan = bakeTitan(LAND.boss.k);
     }
     // a room is painted the first time it is entered and kept until the region changes
     const made = (art.rooms[MAP.id] ||= { level: MAP.region ? blockout() : LANDS[MAP.id].level(), folk: Object.fromEntries(FOLK.map((q) => [q.id, bakeFolk([q.look || q.id])[q.look || q.id]])) });
@@ -137,9 +137,8 @@ export function createRenderer(canvas, cfg) {
 
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#070512'; g.fillRect(0, 0, W, H);
     const { bg, level, props, foes: F } = art, rel = cy - 130;
-    const out_ = !MAP.indoor;
-    if (out_) { const sw = Math.max(900, W); g.drawImage(bg.sky, -Math.round((cx * 0.03) % 100), Math.round(-rel * 0.05) - 20, sw + 100, H > 330 ? H + 40 : 340);
     const hz = Math.round(G - cy);
+    if (!MAP.indoor) { const sw = Math.max(900, W); g.drawImage(bg.sky, -Math.round((cx * 0.03) % 100), Math.round(-rel * 0.05) - 20, sw + 100, H > 330 ? H + 40 : 340);
     const tile = (im, f, y) => { const w = im.width, x = -Math.round((cx * f) % w); for (let q = x; q < W; q += w) g.drawImage(im, q, y); };
     // the title pulls the skyline across so the minaret stands clear of the lettering
     const far = (im, y) => { const w = im.width, x = -Math.round((cx * 0.16 - (o.title ? 217 : 0) + w) % w); for (let q = x; q < W; q += w) g.drawImage(im, q, y); };
@@ -186,7 +185,7 @@ export function createRenderer(canvas, cfg) {
     for (const f of s.foes) {
       const A = F[f.k], due = f.due - s.beat, i3 = due < 0.42 ? 2 : f.t < 8 ? 0 : 1, moving = Math.abs(f.vx) > 0.2;
       const fr = f.k === 'ghoul'
-        ? f.st === 'heap' ? A.heap[0] : f.st === 'rouse' ? (f.t < 10 ? A.heap[0] : f.t < 18 ? A.hurt[1] : A.wind[0]) : f.st === 'wind' ? (f.alt ? A.wind2[0] : A.wind[i3]) : f.st === 'strike' ? A[f.alt ? 'strike2' : 'strike'][f.t < 7 ? 0 : f.t < 22 ? 1 : 2] : f.st === 'hurt' || f.st === 'daze' ? A.hurt[f.t < 8 ? 0 : 1] : moving ? A.walk[(T >> 3) % 6] : A.idle[(T >> 4) % 4]
+        ? f.st === 'heap' ? A.heap[0] : f.st === 'rouse' ? (f.t < 10 ? A.heap[0] : f.t < 18 ? A.hurt[1] : A.wind[0]) : f.st === 'wind' ? (f.alt ? A.wind2[0] : A.wind[i3]) : f.st === 'strike' ? A[f.alt ? 'strike2' : 'strike'][f.t < 7 ? 0 : f.t < 22 ? 1 : 2] : f.st === 'hurt' || f.st === 'daze' ? A.hurt[f.t < 8 ? 0 : 1] : moving ? A.walk[(T >> 3) % A.walk.length] : A.idle[(T >> 4) % 4]
         : f.st === 'wind' ? A.wind[i3] : f.st === 'cast' ? A.cast[f.t < 9 ? 0 : 1] : f.st === 'hurt' || f.st === 'daze' ? A.hurt[f.t < 8 ? 0 : 1] : moving ? A.walk[(T >> 3) % 4] : A.idle[(T >> 3) % 4];
       const x = f.x + (f.st === 'daze' ? Math.sin(T * 0.9) : 0); both(fr, x, f.y - SOY + 1, f.face < 0, SOX);
       if (f.flash) glows.push([fr.img, x, f.y - SOY + 1, f.face < 0, SOX]);

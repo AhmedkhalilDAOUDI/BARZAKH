@@ -1,10 +1,17 @@
 # Progress
 
-Last updated 25 December 2026. Version 0.3.0, seven places. Local only: nothing published or pushed.
+Last updated 26 December 2026. Version 0.4.0, the Casablanca quarter. The seven-place build before it is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
 
 ## Implemented
 
-- **Seven places**: Casablanca (about 3,100 px), and six shorter ones of about 1,700 px. Rabat: misty ramparts, garden and river. Tangier: a gale, white town, lighthouse and sea cave. Chefchaouen: blue stairs and the spring. Fes: amber lanes and dye pits. High Atlas: snow, cedars and two lakes. Erg Chebbi: dunes and an uncovered village. Each has its own palette, weather, skyline and ground plan.
+- **The Casablanca quarter** (new): 11 connected rooms instead of one corridor. Four outdoor areas (the original street, Spice street, the back lane, the terraces) and seven interiors (café, spice shop, riad, mason's rooms, canteen, cellars, and a hidden room). Layout and artwork list in LEVEL_GRAPH.md.
+- **Routes**: a bar splits the street until it is lifted from the far side. Trench Road can be reached over the roofs with the ring, or through the cellars with a key.
+- **Climbing**: ladders, ropes, and rough brick that needs the mason's hooks. Uses the climbing frames in Khalil's sheet.
+- **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
+- **Exploration map**: shows rooms once visited, ways out as "?", and barred ways in red. Idder's drawing names the rest.
+- **Ghoul**: Casablanca's ghouls now use the delivered Gemini sheet.
+
+- **Seven places**: Casablanca, and six single streets of about 1,700 px. Rabat: misty ramparts, garden and river. Tangier: a gale, white town, lighthouse and sea cave. Chefchaouen: blue stairs and the spring. Fes: amber lanes and dye pits. High Atlas: snow, cedars and two lakes. Erg Chebbi: dunes and an uncovered village. Each has its own palette, weather, skyline and ground plan.
 - **Story**: skippable intro, an arrival scene and three townspeople in each new place, an ending for each door, and a last scene with Lalla Zhor once all seven are closed. Sources are in LEGENDS.md.
 - **Night line**: beating the Doorkeeper opens the other six places in any order. Two tram stops in each place.
 - **Bosses**: the Doorkeeper; the Warden of the Hoard (coin armour halves damage until he is on his knees); Antaeus (heals while standing on the ground if left alone); Lalla Aisha (vanishes into water); Boughattat (his blows drain energy); the Mule of the Graves (charges); the Ghoula (goes under the sand). The six new ones share a pool of seven moves.
@@ -17,12 +24,14 @@ Last updated 25 December 2026. Version 0.3.0, seven places. Local only: nothing 
 
 ## Tests
 
-All run on 25 December 2026 against this build.
+All run on 25 and 26 December 2026 against this build.
 
-- **Rules** (`npm test`): 36 of 36 pass. For every place they check the ground plan, that people stand out of the demons' reach, and that the boss can be beaten by a scripted reader and beats a player who does nothing.
-- **Real browser, real key events** (headless Chromium): Casablanca from title to ending in 1:02 of game time. Each of the other six from arrival lamp to closed door in 43 to 55 seconds. No falls and no page errors in those runs. The six were started with the debug link.
+- **Rules** (`npm test`): 44 of 44 pass. Eight cover the quarter: every door leads back to where you entered, every person, item and lamp can be reached, all three stories can be finished, Trench Road stays reachable with either route removed, and no room is a trap.
+- **Quarter, real input** (headless Chromium): every door, ladder, rope, the rough wall, all three stories, a reload in mid-story, and falling far from the last lamp. 91 checks with the keyboard and the same 91 with touch, in six parts, with demons removed.
+- **Quarter with demons**: a new game round to the souk and the bar lifted; the cellar route through to the boss and the closing panel; the street and veil route to the same. No falls and no page errors.
+- **Other six places**: each played from arrival lamp to closed door with real keys. No falls and no page errors.
 - **Screens and devices**: pause, death and restart, menus, tram travel, moving an old save forward, arrival scene, final scene, saved settings, touch and a simulated gamepad all pass.
-- **Speed**: 60 frames per second at 1280x720 in the six new boss arenas (median 16.7 ms, slowest frame 16.8 ms).
+- **Speed**: 60 frames per second at 1280x720 in all seven boss arenas. The new rooms open in 5 to 12 ms with plain art.
 
 ### Not tested
 
@@ -33,6 +42,12 @@ All run on 25 December 2026 against this build.
 - Only headless Chromium. Safari and Firefox are untested.
 
 ## Known limits
+
+- **The new rooms look unfinished on purpose.** They are plain shapes until the Gemini pictures are exported, and their five residents borrow figures from other cities.
+- Only cats are visible. A donkey, a pigeon and a gull have places in the data but no sprite.
+- The other six places are still single streets.
+- Demons return each time you re-enter a street.
+- There are no demons on the terraces, because the mosque is in plain view behind them.
 
 - **To decide**: DESIGN_BRIEF.md rules out worship used as a weapon. The medersa student in the supplied sheet strikes with a misbaha, which is prayer beads. It is in the game as drawn.
 - The sprite sheet's author and licence are not recorded. Needed before anything is published.
@@ -46,9 +61,11 @@ All run on 25 December 2026 against this build.
 Nothing below is built.
 
 1. **Playtest** with Khalil and Julia; tune timing, difficulty and sound.
-2. **Separate music for each place**, from new recordings Khalil approves.
-3. More of Casablanca: Downtown and Finance City.
+2. **Install the Gemini artwork** room by room as it is exported.
+3. **Expand the next region** the same way, with its own shape.
+4. **Separate music for each place**, from new recordings Khalil approves.
+5. More of Casablanca: Downtown and Finance City.
 
 ## Evidence
 
-Screenshots of this build are in `evidence/seven-places/`; the ones directly in `evidence/` show the earlier build with the old protagonist. They were set up with the debug link to reach each moment.
+`evidence/quarter/` shows the new rooms, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.

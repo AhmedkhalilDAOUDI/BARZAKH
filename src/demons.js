@@ -209,6 +209,14 @@ export const fireWave = (fr, cols = ['#fff0c8', '#ff7a45', '#7a1f38']) => {
 };
 
 const cv = (f) => ({ img: f.body.canvas(), fx: f.fx.canvas() }), set = (A, f) => Object.fromEntries(Object.keys(A).map((k) => [k, A[k].map((p) => cv(f(p)))]));
+// The Old Medina ghoul comes from its own sheet: assets/ghoul-medina.png, cut by tools/cut-ghoul.py.
+let ghoulSheet;
+export const loadGhoul = async () => { ghoulSheet = new Image(); ghoulSheet.src = 'assets/ghoul-medina.png'; await ghoulSheet.decode(); };
+export const medinaGhoul = () => {
+  const cell = (i, r) => { const c = document.createElement('canvas'); c.width = SW; c.height = SH; c.getContext('2d').drawImage(ghoulSheet, (i % 4) * 96, ((i >> 2) + r) * 90, 96, 90, SOX - 48, SOY - 84, 96, 90); return c; };
+  const at = Object.fromEntries([...Array(16).keys()].map((i) => [i, { img: cell(i, 0), fx: cell(i, 4) }]));
+  return Object.fromEntries(Object.entries({ idle: [0, 1, 2, 3], walk: [4, 5, 6, 7], wind: [11, 8, 8], strike: [9, 10, 11], wind2: [8], strike2: [10, 10, 11], hurt: [12, 13], heap: [15] }).map(([k, v]) => [k, v.map((i) => at[i])]));
+};
 export const bakeFoes = (skin) => { wear(skin); const a = { ghoul: set(GHOUL, ghoul), caller: set(CALLER, caller) }; wear(); return a; };
 export const bakeKeeper = () => ({
   keeper: { calm: [0, 1, 2, 3].map((i) => cv(keeper(i, { rage: 0 }))), roar: [cv(keeper(0, { rage: 0, jaw: 9 }))], rage: [0, 1, 2, 3].map((i) => cv(keeper(i, { rage: 1, jaw: 3 }))), howl: [cv(keeper(0, { rage: 1, jaw: 11 }))], daze: [0, 1].map((i) => cv(keeper(0, { rage: 0, open: 1, y: 17 + i, hd: 7, jaw: 5 }))) },

@@ -9,6 +9,7 @@ import { mapOf, nodeAt, nodeName, doorAt, PLAN, LINKS } from './rooms.js';
 import { NEIGHBOURS, FINDS, NOTES } from './quests.js';
 import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
 import { portrait } from './folk.js';
+import { loadGhoul } from './demons.js';
 import { hex, Buf } from './pix.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'casa-unseen-v1', body = document.body;
@@ -304,7 +305,7 @@ function frame(now) {
 const sig = () => layout.sig + sim.save.outfit + stack.length;
 
 async function boot() {
-  await Promise.all([loadHeroes(), document.fonts.load('20px "Medina Pixel"').catch(() => {})]); await new Promise((r) => setTimeout(r, 30));
+  await Promise.all([loadHeroes(), loadGhoul(), document.fonts.load('20px "Medina Pixel"').catch(() => {})]); await new Promise((r) => setTimeout(r, 30));
   R = createRenderer($('game'), cfg); $('logo').getContext('2d').drawImage(paintLogo(), 0, 0);
   const c = document.createElement('canvas'), f = R.art.props.frieze; c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); body.style.setProperty('--frieze', `url(${c.toDataURL()})`);
   R.hero((save || pending).outfit); $('loading').hidden = true; const ask = new URLSearchParams(location.search), jump = ask.has('debug') && MAPS.find((m) => m.id === ask.get('map'));

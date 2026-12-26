@@ -13,6 +13,10 @@ The music is made from these recordings. They were cut into loops, matched in te
 
 The qraqeb recording also contains men chanting. Only the high ring of the iron was kept.
 
+## Demons
+
+The Old Medina ghoul (`assets/old-medina-ghoul-gemini.png`) was made with Gemini and supplied for this project. `tools/cut-ghoul.py` cuts it into `assets/ghoul-medina.png`.
+
 ## Protagonist
 
 The faqih's four outfits come from a sprite sheet supplied by Khalil (`assets/heroes-sheet.webp`). `tools/cut-heroes.py` cuts it into `assets/heroes.png`. The sheet's own author and licence are not recorded here yet.
