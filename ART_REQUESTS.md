@@ -1,0 +1,160 @@
+# Art requests for Gemini
+
+Written on 26 December 2026 after opening all 43 delivered files. It lists only what is missing. Anything already delivered is named in section 6, so that it is not drawn twice.
+
+Until a replacement arrives and has been checked, the older artwork stays in the game. Code draws no new artwork.
+
+## 1. Rules for every sheet
+
+**Figures** (people, hero, enemies, animals)
+
+| | |
+|---|---|
+| Sheet | 2048 × 2048 PNG with real transparency, 4 columns × 4 rows, 512 px cells |
+| Feet | On one line, 486 px below the top of the cell, in every row, including kneeling and lying poses |
+| Middle | The body's centre on x = 256. Keep it there while a limb or weapon reaches out |
+| Margin | At least 12 px clear on every side. Nothing may cross into the next cell |
+| Facing | Right. The game mirrors for left |
+| Scale | The same figure keeps the same height through the whole sheet |
+| Never | Labels, frame numbers, grid lines, coloured paper, a second figure, a baked floor shadow wider than the feet |
+| Reference | `gemini-ember-caller.png`: its grid, line work and transparency are exactly right |
+
+**Places**
+
+| | |
+|---|---|
+| Panorama | 2986 × 1280, shown in the game at 0.4, so 100 px on the sheet is 40 px in the game |
+| Walking line | One unbroken level line at y = 1090 across the whole width. No stairs, slope, gap or furniture on it |
+| Doors | 200 to 215 px high from that line (the hero is 155 px high at sheet scale) |
+| Upper floors | Flat tops. Steps of 90 to 145 px between levels, or a ladder that reaches from one top to the next |
+| Light | Night, lit by lamps. No daylight sky and no daylight in windows |
+| References | `Gemini_Generated_Image_6a848e25.jpeg` for how routes read, `gemini-fes-background.jpeg` for light |
+
+**Respect.** Mosques only far away in a background, never on a playable street or in an arena. No Quranic text, prayer, or prayer beads used as a weapon. No signs of real businesses.
+
+## 2. The next batch, in order of value
+
+| # | Sheet | Files | Why it comes first |
+|---|---|---|---|
+| 1 | Hero movement he does not have yet, classic alim | 1 | He is on screen all the time. Climbing borrows two jump frames, and stairs borrow the walk |
+| 2 | Four women of the Casablanca quests | 1 | The delivered people include one woman. She stands in for Fatna, and recoloured for Batoul and Samira |
+| 3 | The people of the six regions | 5 | Their portraits exist but their bodies do not. The game still draws their old figures |
+| 4 | Casablanca main street, night, three panoramas | 3 | The first five minutes of the game still use the old drawn street |
+| 5 | Boss walking and arriving | 2 | No boss sheet has steps. They glide in their waiting pose |
+| 6 | Casablanca back lane and terraces | 2 | Their walls are still the old drawn ones, with delivered pieces on top |
+
+That is 14 files. Everything after it is in section 4.
+
+## 3. Exact contents of the batch
+
+### 3.1 Hero movement: `hero-alim-moves.png`
+
+Reference: row 1 of the outfit sheet, already cut in `assets/heroes.png`. The figure is 400 px high in the cell. Same robe, turban, satchel and lantern.
+
+| Row | Four frames |
+|---|---|
+| 1 | Climbing a ladder, seen from behind: right hand up, passing, left hand up, passing |
+| 2 | Climbing stairs, side view: four steps of a loop, body leaning a little forward |
+| 3 | Opening a door, picking something up from the ground, reading by lantern, speaking with one hand open |
+| 4 | Ledge landing: reach, pull up, knee on the edge, standing |
+
+The other three outfits need the same sheet afterwards: `hero-medersa-moves.png`, `hero-guerab-moves.png`, `hero-gnawa-moves.png`.
+
+### 3.2 Women of the quarter: `casa-women.png`
+
+One person per row, 390 px high. Columns: waiting, waiting with weight shifted, speaking, handing something over.
+
+| Row | Who |
+|---|---|
+| 1 | Fatna, about 45, runs a café. Rust kaftan, sleeves pushed up, apron, headscarf tied behind |
+| 2 | Lalla Batoul, about 70, owns a riad. Deep teal kaftan, white scarf, house keys at the belt |
+| 3 | Samira, about 35, night cook. Plum work dress, striped apron, ladle |
+| 4 | Mi Rahma, about 65, sells mint. Cream haik, a basket of mint on her arm |
+
+### 3.3 People of the regions
+
+Match each face and costume to `gemini-regional-npc-portraits.png`. One person per row, 390 px high. Columns: waiting, weight shifted, speaking, a gesture of their own.
+
+| File | Rows |
+|---|---|
+| `folk-rabat-tangier.png` | Ba Allal, boatman, with an oar. Hassan, egg seller, with a basket. Zahra, showing her palm. Si Larbi, fisherman, with a net |
+| `folk-tangier-chaouen.png` | Tamou. Rachid, cave guide, with a lamp. Rhimou, hat seller. Si Abdeslam, miller |
+| `folk-chaouen-fes.png` | Yamina, teacher, with books. Lalla Ghita, herbalist, with a brazier. Mehdi, clockmaker, with a brass bowl. Driss, tanner, with stained forearms |
+| `folk-atlas.png` | Brahim as Bilmawen, in goatskins, the mask pushed up. Itto, carrying the ladle bride Taghonja. Da Hammou. A shepherd with a crook |
+| `folk-desert.png` | Moha, camel driver. Zineb, with a child's toy. Salem, a Gnawa musician of Khamlia, with qraqeb. A well keeper with a rope and bucket |
+
+### 3.4 Casablanca main street, night
+
+Three panoramas that join edge to edge: the last 40 px of one repeat as the first 40 px of the next. The arena in the third must be 1130 px of clear level ground.
+
+| File | What it shows |
+|---|---|
+| `casa-street-1-night.jpeg` | Old Medina: riad door at x 1240, arch to the spice street at x 2170, washing lines, a tea stand |
+| `casa-street-2-night.jpeg` | The covered souk: closed stalls, a lane door at x 290, a flat door at x 1210, roofs that can be walked at 365 px above the line |
+| `casa-street-3-night.jpeg` | Trench Road: tram works, cellar hatch, canteen door, then the broken brick arch of the Doorkeeper |
+
+The Hassan II mosque and the twin towers stay in `gemini-casablanca-background.jpeg`, far behind. They must not appear on these three.
+
+### 3.5 Boss steps
+
+References: the seven delivered boss sheets. Same height, same line, same light. Four frames a row, a walk that loops.
+
+| File | Rows |
+|---|---|
+| `boss-walk-1.png` | Doorkeeper, Warden, Antaeus, Boughattat |
+| `boss-walk-2.png` | Ghoula walking, Ghoula sinking into sand (four stages), Lalla Aisha gliding, Mule galloping |
+
+### 3.6 Casablanca back lane and terraces
+
+| File | What it shows |
+|---|---|
+| `casa-back-lane-night.jpeg` | 2250 px of it are used. Doors at x 150, 825 and 2075. A flat roof 700 px above the line from x 1275 to 1675, reached by a rope at x 1350. A stack of crates in steps of 120 px between x 1450 and 1900 |
+| `casa-terraces-night.jpeg` | Roofs as the walking line. Doors at x 150, 1600 and 2900. A shuttered window 700 px up at x 2775, with rough climbable brick below it at x 2500. The mosque may stand far behind, because nobody fights here |
+
+## 4. After that batch
+
+### By region
+
+| Region | Delivered and usable | Still missing |
+|---|---|---|
+| Casablanca | Street, 9 interiors, background | Section 3.4 and 3.6 |
+| Rabat | Kasbah street, 4 interiors, background | Night version of the street. Arena: a walled garden, 1130 px level. Eels in a pool, 4 frames |
+| Tangier | Port street, 4 interiors, background | Night version. Arena: the cave mouth, 1130 px level. Seagull: stand, walk, take off, fly |
+| Chefchaouen | Blue stairs street, 4 interiors, background | Night version. Arena: the spring at Ras el-Maa. Falling water, 4 frames that loop |
+| Fes | Covered souk street, 4 interiors, background | Night version. Arena: the dye pits. Hanging skins that sway, 4 frames |
+| High Atlas | Village and cliff path, 4 interiors, background | Dusk and snow version. Arena: the frozen lake. Snow drift pieces |
+| Erg Chebbi | Ksar and oasis path, 4 interiors, background | Dusk version. Arena: the uncovered street. Blowing sand, 4 frames |
+
+The daytime streets are used now with a night light laid over them in code. That works for walls, less well for bright sky and sea.
+
+### By figure
+
+| Figure | Missing states |
+|---|---|
+| Old Medina ghoul | Second backhand pose, climbing out of the ground (4), noticing the hero (2) |
+| Regional ghouls | One recognisable costume each: reed cloak (Rabat), wet net (Tangier), blue wool (Chefchaouen), dyed skins (Fes), frost (Atlas), sand wraps (Erg Chebbi). Same 16 poses as `old-medina-ghoul-gemini.png` |
+| Ember caller | Nothing. Complete |
+| Doorkeeper | Tile rain call, separate falling brick, 3 frames |
+| Lalla Aisha | Entering and leaving water, 4 frames |
+| Bosses in general | Second phase: a stronger light in the cracks, waiting row only |
+| Old Medina people | Bodies for Barka with guembri, Ba Hmad, Aghali, Lalla Zhor. Portraits exist for five |
+| Animals | Gull, and a mule foal is not needed. City animals and rural animals are complete |
+
+### Objects for the side stories
+
+One 2688 × 1512 sheet, 4 × 3 cells, transparent: green account book, mason's knot of three loops cut in brick, lamp glass, climbing hooks, child's letter, lane bar (closed, lifted), cold light veil (4 frames), resting lamp (unlit, lit).
+
+### Interface
+
+One sheet: panel frame that can be stretched from 32 px corners, prayer-free geometric border, health flame (full, half, empty), counter ring, door marker, speech marker, quest marker, map pin, region seals (7).
+
+## 5. Two pictures that need a decision, not a new drawing
+
+- `gemini-attack-cast-vfx.jpeg` has a row with a raised hand and lettering-like glyphs. It is not used, because the brief forbids worship as a weapon. A plain wind, water and ember row would replace it.
+- The medersa student strikes with prayer beads in the outfit sheet. The same rule applies. A replacement could swing a bound notebook or a satchel strap.
+
+## 6. Already delivered: do not draw again
+
+Seven boss sheets, the ember caller and the Old Medina ghoul. Seven backgrounds, one street for each region, 28 regional interiors and 9 more for riads, shops, cafés and bars. City and rural animals. Regional and Old Medina portraits. Six keepsakes, the map of Morocco, props, terrain pieces and climbing pieces.
+
+`gemini-quest-npc-sprites.jpeg` has ten people in eight poses each: a mason, a spice seller, one woman, and others that can stand in for unnamed townspeople.

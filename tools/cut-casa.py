@@ -59,38 +59,6 @@ def shrink(im, w, h):
     small.putalpha(small.getchannel('A').point(lambda a: 255 if a > 127 else 0)); return small
 
 
-# ---- rooms ----
-save(panel(QUARTERS, 84, 817, 1284, 1430, 1385), 'cafe.png')
-save(panel(HOUSE, 65, 50, 1281, 712, 673), 'riad.png')
-save(panel(HOUSE, 75, 812, 1166, 1462, 1424), 'shop.png')
-save(panel(night(QUARTERS, [(2028, 104, 253, 372, 562)]), 1405, 83, 2168, 698, 668), 'flat.png')
-save(panel(night(HOUSE, [(1724, 39, 348, 396, 500), (1840, 38, 348, 396, 500), (2016, 74, 320, 398, 566)]), 1503, 58, 2628, 712, 668), 'sixth.png')
-save(panel(FOOD, 1386, 193, 2369, 713, 689), 'canteen.png')
-left, right = panel(QUARTERS, 1513, 817, 2494, 1430, 1403, flip=True), panel(HOUSE, 1518, 793, 2624, 1462, 1419)
-im = Image.new('RGB', (left.width + right.width, 480), (14, 11, 20)); im.paste(left, (0, 0)); im.paste(right, (left.width, 0))
-post = panel(HOUSE, 2619, 803, 2657, 1445, 1419); im.paste(post, (left.width - 8, 0)); save(im, 'cellar.png')
-print('cellar joins at', left.width, 'of', im.width)
-
-# Spice street keeps its walls; the painted daytime sky is taken out so the game's own night shows behind them.
-im = STREET.crop((0, 100, 2050, 1280)); w, h = im.size
-sky = lambda p: p[2] > 175 and p[2] - p[0] > 14 and p[1] > 150
-mask = flood(im, sky, [(x, 0) for x in range(0, 1000, 5)] + [(600, 300), (590, 270), (520, 330)] + [(x, y) for x in range(1300, 1700, 4) for y in range(0, 420, 4)])
-im = im.convert('RGBA'); im.putalpha(mask); small = shrink(im, round(w * K), round(h * K))
-out = Image.new('RGBA', (820, 480)); foot = round(G - 1000 * K); out.paste(small, (0, foot))
-for y in range(foot + small.height, 480): out.paste(small.crop((0, 2 * small.height - 1 - y + foot, 820, 2 * small.height - y + foot)), (0, y))
-save(out, 'spice.png')
-
-# ---- street pieces: name, sheet, box, height in the game ----
-for name, sheet, box, high, holes in [
-    ('door', KIT, (84, 438, 230, 672), 84, 0), ('gate', KIT, (402, 106, 588, 379), 88, 0), ('shutter', KIT, (636, 438, 778, 604), 58, 0), ('lattice', KIT, (262, 440, 416, 592), 56, 0),
-    ('plank', KIT, (1718, 836, 1858, 914), 26, 0), ('slab', KIT, (424, 842, 492, 884), 18, 2), ('stone', KIT, (88, 842, 156, 916), 30, 2), ('cope', KIT, (256, 1012, 324, 1088), 30, 2),
-    ('crates', KIT, (1592, 636, 1722, 762), 46, 0), ('barrels', KIT, (1832, 600, 1966, 762), 56, 0), ('sacks', KIT, (1180, 680, 1280, 762), 28, 0), ('plant', KIT, (1996, 484, 2104, 648), 52, 0), ('bloom', KIT, (2114, 456, 2360, 762), 104, 1),
-    ('lantern', KIT, (1346, 374, 1446, 488), 40, 1), ('awning', KIT, (1906, 96, 2118, 202), 42, 0), ('merlon', KIT, (1652, 372, 1868, 494), 44, 0),
-    ('ladder', CLIMB, (410, 72, 494, 364), 100, 1), ('rope', CLIMB, (2444, 72, 2478, 354), 100, 0), ('holds', CLIMB, (2480, 468, 2606, 632), 56, 0), ('rubble', CLIMB, (2392, 1280, 2606, 1430), 48, 0)]:
-    im = sheet.crop(box).convert('RGBA') if holes == 2 else cutout(sheet.crop(box), holes)  # 2: a tile, kept whole
-    im = im.crop(im.getchannel('A').getbbox()); save(shrink(im, round(im.width * high / im.height), high), f'kit-{name}.png')
-
-
 def figures(sheet, rows, least):
     """Finds the separate figures and sorts them into rows by where their middle falls."""
     im = cutout(sheet, top=238); half = cutout(sheet, peel=0, top=238).getchannel('A').resize((im.width // 4, im.height // 4), Image.BOX).point(lambda a: 255 if a > 60 else 0)
@@ -110,33 +78,68 @@ def figures(sheet, rows, least):
     return im, [sorted(f) for f in found]
 
 
-# ---- people: waiting, waiting, talking; 84 x 92, feet at (40, 88) ----
-sheet = src('gemini-quest-npc-sprites.jpeg'); rows = [(i * 148 + 20, i * 148 + 168) for i in range(10)]
-im, found = figures(sheet, rows, 150); print('people', [len(f) for f in found])
-def dye(p, k):
-    """The sheet has one woman. Her russet robe in another colour gives the other two their own look."""
-    px = p.load()
-    for y in range(19, p.height):
-        for x in range(p.width):
-            r, g, b, a = px[x, y]
-            if a and r < 172 and r - b > 22 and r - g > 18: v = (r + g + b) / 3; px[x, y] = tuple(min(255, int(v * q)) for q in k) + (a,)
-    return p
+def main():
+    # ---- rooms ----
+    save(panel(QUARTERS, 84, 817, 1284, 1430, 1385), 'cafe.png')
+    save(panel(HOUSE, 65, 50, 1281, 712, 673), 'riad.png')
+    save(panel(HOUSE, 75, 812, 1166, 1462, 1424), 'shop.png')
+    save(panel(night(QUARTERS, [(2028, 104, 253, 372, 562)]), 1405, 83, 2168, 698, 668), 'flat.png')
+    save(panel(night(HOUSE, [(1724, 39, 348, 396, 500), (1840, 38, 348, 396, 500), (2016, 74, 320, 398, 566)]), 1503, 58, 2628, 712, 668), 'sixth.png')
+    save(panel(FOOD, 1386, 193, 2369, 713, 689), 'canteen.png')
+    left, right = panel(QUARTERS, 1513, 817, 2494, 1430, 1403, flip=True), panel(HOUSE, 1518, 793, 2624, 1462, 1419)
+    im = Image.new('RGB', (left.width + right.width, 480), (14, 11, 20)); im.paste(left, (0, 0)); im.paste(right, (left.width, 0))
+    post = panel(HOUSE, 2619, 803, 2657, 1445, 1419); im.paste(post, (left.width - 8, 0)); save(im, 'cellar.png')
+    print('cellar joins at', left.width, 'of', im.width)
+
+    # Spice street keeps its walls; the painted daytime sky is taken out so the game's own night shows behind them.
+    im = STREET.crop((0, 100, 2050, 1280)); w, h = im.size
+    sky = lambda p: p[2] > 175 and p[2] - p[0] > 14 and p[1] > 150
+    mask = flood(im, sky, [(x, 0) for x in range(0, 1000, 5)] + [(600, 300), (590, 270), (520, 330)] + [(x, y) for x in range(1300, 1700, 4) for y in range(0, 420, 4)])
+    im = im.convert('RGBA'); im.putalpha(mask); small = shrink(im, round(w * K), round(h * K))
+    out = Image.new('RGBA', (820, 480)); foot = round(G - 1000 * K); out.paste(small, (0, foot))
+    for y in range(foot + small.height, 480): out.paste(small.crop((0, 2 * small.height - 1 - y + foot, 820, 2 * small.height - y + foot)), (0, y))
+    save(out, 'spice.png')
+
+    # ---- street pieces: name, sheet, box, height in the game ----
+    for name, sheet, box, high, holes in [
+        ('door', KIT, (84, 438, 230, 672), 84, 0), ('gate', KIT, (402, 106, 588, 379), 88, 0), ('shutter', KIT, (636, 438, 778, 604), 58, 0), ('lattice', KIT, (262, 440, 416, 592), 56, 0),
+        ('plank', KIT, (1718, 836, 1858, 914), 26, 0), ('slab', KIT, (424, 842, 492, 884), 18, 2), ('stone', KIT, (88, 842, 156, 916), 30, 2), ('cope', KIT, (256, 1012, 324, 1088), 30, 2),
+        ('crates', KIT, (1592, 636, 1722, 762), 46, 0), ('barrels', KIT, (1832, 600, 1966, 762), 56, 0), ('sacks', KIT, (1180, 680, 1280, 762), 28, 0), ('plant', KIT, (1996, 484, 2104, 648), 52, 0), ('bloom', KIT, (2114, 456, 2360, 762), 104, 1),
+        ('lantern', KIT, (1346, 374, 1446, 488), 40, 1), ('awning', KIT, (1906, 96, 2118, 202), 42, 0), ('merlon', KIT, (1652, 372, 1868, 494), 44, 0),
+        ('ladder', CLIMB, (410, 72, 494, 364), 100, 1), ('rope', CLIMB, (2444, 72, 2478, 354), 100, 0), ('holds', CLIMB, (2480, 468, 2606, 632), 56, 0), ('rubble', CLIMB, (2392, 1280, 2606, 1430), 48, 0)]:
+        im = sheet.crop(box).convert('RGBA') if holes == 2 else cutout(sheet.crop(box), holes)  # 2: a tile, kept whole
+        im = im.crop(im.getchannel('A').getbbox()); save(shrink(im, round(im.width * high / im.height), high), f'kit-{name}.png')
+
+    # ---- people: waiting, waiting, talking; 84 x 92, feet at (40, 88) ----
+    sheet = src('gemini-quest-npc-sprites.jpeg'); rows = [(i * 148 + 20, i * 148 + 168) for i in range(10)]
+    im, found = figures(sheet, rows, 150); print('people', [len(f) for f in found])
+    def dye(p, k):
+        """The sheet has one woman. Her russet robe in another colour gives the other two their own look."""
+        px = p.load()
+        for y in range(19, p.height):
+            for x in range(p.width):
+                r, g, b, a = px[x, y]
+                if a and r < 172 and r - b > 22 and r - g > 18: v = (r + g + b) / 3; px[x, y] = tuple(min(255, int(v * q)) for q in k) + (a,)
+        return p
 
 
-out = Image.new('RGBA', (84 * 3, 92 * 5))
-for r, (row, tint) in enumerate([(9, 0), (6, 0), (1, 0), (9, (0.62, 1.12, 1.2)), (9, (1.3, 0.72, 1.1))]):  # Fatna, Ba Jilali, Idder, Lalla Batoul, Samira
-    for c, i in enumerate([0, 1, 5]):
-        x0, y0, x1, y1 = found[row][i]; k = 0.46; p = shrink(im.crop((x0, y0, x1, y1)), round((x1 - x0) * k), round((y1 - y0) * k)); p = dye(p, tint) if tint else p
-        out.paste(p, (c * 84 + 40 - round(min(x1 - x0, 70) * k / 2), r * 92 + 88 - p.height))
-save(out, 'people.png')
+    out = Image.new('RGBA', (84 * 3, 92 * 5))
+    for r, (row, tint) in enumerate([(9, 0), (6, 0), (1, 0), (9, (0.62, 1.12, 1.2)), (9, (1.3, 0.72, 1.1))]):  # Fatna, Ba Jilali, Idder, Lalla Batoul, Samira
+        for c, i in enumerate([0, 1, 5]):
+            x0, y0, x1, y1 = found[row][i]; k = 0.46; p = shrink(im.crop((x0, y0, x1, y1)), round((x1 - x0) * k), round((y1 - y0) * k)); p = dye(p, tint) if tint else p
+            out.paste(p, (c * 84 + 40 - round(min(x1 - x0, 70) * k / 2), r * 92 + 88 - p.height))
+    save(out, 'people.png')
 
-# ---- animals: eight poses each, 88 x 72, feet at (44, 66) ----
-sheet = src('Gemini_Generated_Image_1998dd7d.jpeg'); rows = [(90, 285), (285, 500), (500, 745), (745, 1015), (1015, 1200), (1200, 1500)]
-im, found = figures(sheet, rows, 60); print('animals', [len(f) for f in found])
-out = Image.new('RGBA', (88 * 8, 72 * 6))
-for r, (k, row) in enumerate(zip([0.115, 0.115, 0.17, 0.25, 0.1, 0.2], found)):
-    base = sorted(b[3] for b in row)[len(row) // 2]
-    for c, (x0, y0, x1, y1) in enumerate(row[:8]):
-        p = shrink(im.crop((x0, y0, x1, y1)), max(1, round((x1 - x0) * k)), max(1, round((y1 - y0) * k)))
-        out.paste(p, (c * 88 + 44 - p.width // 2, r * 72 + 66 - p.height + min(0, round((y1 - base) * k))))
-save(out, 'animals.png')
+    # ---- animals: eight poses each, 88 x 72, feet at (44, 66) ----
+    sheet = src('Gemini_Generated_Image_1998dd7d.jpeg'); rows = [(90, 285), (285, 500), (500, 745), (745, 1015), (1015, 1200), (1200, 1500)]
+    im, found = figures(sheet, rows, 60); print('animals', [len(f) for f in found])
+    out = Image.new('RGBA', (88 * 8, 72 * 6))
+    for r, (k, row) in enumerate(zip([0.115, 0.115, 0.17, 0.25, 0.1, 0.2], found)):
+        base = sorted(b[3] for b in row)[len(row) // 2]
+        for c, (x0, y0, x1, y1) in enumerate(row[:8]):
+            p = shrink(im.crop((x0, y0, x1, y1)), max(1, round((x1 - x0) * k)), max(1, round((y1 - y0) * k)))
+            out.paste(p, (c * 88 + 44 - p.width // 2, r * 72 + 66 - p.height + min(0, round((y1 - base) * k))))
+    save(out, 'animals.png')
+
+
+if __name__ == '__main__': main()

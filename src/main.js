@@ -3,15 +3,14 @@ import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { paintLogo } from './props.js';
 import { OUTFITS, RENAMED, loadHeroes, HW, HH, HOX, HOY } from './hero.js';
-import { G, MAP, LAND, LAMPS, NPC, FOLK, HINTS, LEDGES, SOLIDS, VEILS, WORLD_W, ARENA } from './level.js';
+import { G, MAP, LAND, LAMPS, NPC, FOLK, HINTS, SOLIDS, WORLD_W, ARENA } from './level.js';
 import { MAPS } from './maps.js';
-import { mapOf, nodeAt, nodeName, doorAt, PLAN, LINKS } from './rooms.js';
+import { mapOf, nodeAt, nodeName, nodeRegion, doorAt, PLAN, LINKS } from './rooms.js';
 import { NEIGHBOURS, FINDS, NOTES } from './quests.js';
 import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
-import { portrait } from './folk.js';
 import { loadGhoul } from './demons.js';
 import { loadEnemies } from './enemies.js';
-import { loadQuarter } from './quarter.js';
+import { loadQuarter, hasFace, drawPortrait } from './quarter.js';
 import { hex, Buf } from './pix.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'casa-unseen-v1', body = document.body;
@@ -145,26 +144,17 @@ function buildMap() {
   // the night line: a red heart where you are, a star of light where the door is shut again
   const sx = (i) => 24 + i * 47; for (let x = 24; x < 306; x += open ? 1 : 7) b.rect(x, 21, open ? 1 : 4, 3, open ? T : L);
   MAPS.forEach((m, i) => { const x = sx(i), here = m === LAND, done = save.beaten.includes(m.id), on = open || here; b.ell(x + 0.5, 22.5, 7, 7, on ? P : D); b.ell(x + 0.5, 22.5, 4.4, 4.4, here ? hex('#cf5f4a') : done ? Y : hex('#11102c')); ICON[m.id](b, x, on ? hex(done ? '#e2a53a' : '#b3a5b4') : D); });
-  const c = $('mapart'), quarter = LAND.id === 'casa', show = () => c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer), 330, 120), 0, 0); c.height = quarter ? 36 : 120; $('plan').hidden = $('notes').hidden = !quarter; if (quarter) { show(); buildPlan(); }
-  // the walked street, to scale
-  if (!quarter) {
-  const k = 314 / WORLD_W, X = (x) => 8 + x * k, Yy = (y) => 112 - (G - y) / 5; b.rect(8, 112, 314, 2, P);
-  for (const s of SOLIDS) if (s.art) b.rect(X(s.x), Yy(s.y), Math.max(2, s.w * k), s.h / 5, D); for (const l of LEDGES) b.rect(X(l.x), Yy(l.y), l.w * k, 2, D);
-  for (const v of VEILS) if (!sim.save.broken.includes(v.id)) b.rect(X(v.x), Yy(v.y), 2, v.h / 5, hex('#8ff0dc'));
-  for (const l of LAMPS) { const on = sim.save.lit.includes(l.id); b.rect(X(l.x), 103, 1, 9, on ? Y : D); b.ell(X(l.x) + 0.5, 101, 3, 3, on ? hex('#ffe08a') : D); }
-  b.rect(X(ARENA.x0), 88, 1, 24, hex('#cf5f4a')); b.rect(X(ARENA.x1), 88, 1, 24, hex('#cf5f4a'));
-  const px = X(sim.p.x), py = Yy(sim.p.y); b.poly([[px - 4, py - 13], [px + 5, py - 13], [px + 0.5, py - 7]], hex('#ffffff'));
-  show(); }
+  const c = $('mapart'); c.height = 36; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer), 330, 120), 0, 0); buildPlan();
   const at = LAMPS.find((l) => Math.abs(l.x - sim.p.x) < 60 && sim.p.y > G - 5 && sim.save.lit.includes(l.id)), box = $('rides'); box.replaceChildren();
   $('districts').replaceChildren(...MAPS.map((m) => { const li = document.createElement('li'), n = document.createElement('b'), t = document.createElement('span'), done = save.beaten.includes(m.id); n.textContent = TALES[m.id].name; t.textContent = [m === LAND ? 'You are here' : '', done ? 'Door closed' : m === LAND || open ? 'Door open' : 'The line is not running'].filter(Boolean).join('. '); li.classList.toggle('open', m === LAND || open); li.append(n, t); return li; }));
-  $('districts').hidden = quarter && !open;
+  $('districts').hidden = !open;
   const go = at?.stop && !sim.locked ? [...LAMPS.filter((l) => l.stop && l !== at && save.lit.includes(l.id)).map((l) => [l, l.name]), ...(open ? MAPS.filter((m) => m !== LAND).map((m) => [m.lamps[0], TALES[m.id].name]) : [])] : [];
   for (const [l, t] of go) { const r = document.createElement('button'); r.textContent = 'Ride to ' + t; r.addEventListener('click', () => ride(l)); box.append(r); }
   if (!go.length) { const p = document.createElement('p'); p.textContent = LAMPS.filter((l) => l.stop && save.lit.includes(l.id)).length < 2 && !open ? 'Light the lamp at a second tram stop to ride between them.' : 'Stand at a lit tram stop to ride.'; box.append(p); }
 }
-// The quarter as a graph of rooms: the ones you have walked, the ways out of them, and what still bars each way.
+// Each region as a graph of rooms: the ones you have walked, the ways out of them, and what still bars each way.
 function buildPlan() {
-  const seen = (k) => save.rooms.includes(k), sketch = has('sketch'), here = nodeAt(MAP, sim.p.x), secret = (k) => k === 'sixth' && !seen(k), edge = (k) => LINKS.some(([a, b]) => (a === k && seen(b)) || (b === k && seen(a))), known = (k) => !secret(k) && (seen(k) || sketch || edge(k));
+  const seen = (k) => save.rooms.includes(k), sketch = LAND.id === 'casa' && has('sketch'), here = nodeAt(MAP, sim.p.x), secret = (k) => k === 'sixth' && !seen(k), edge = (k) => LINKS.some(([a, b]) => (a === k && seen(b)) || (b === k && seen(a))), known = (k) => nodeRegion(k) === LAND.id && !secret(k) && (seen(k) || sketch || edge(k));
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), mid = ([x, y, w]) => [x + w / 2, y + 0.5]; svg.setAttribute('viewBox', '0 0 5 4'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
   for (const [a, b, bar] of LINKS) if (known(a) && known(b) && (seen(a) || seen(b) || sketch)) { const l = document.createElementNS(NS, 'line'), [x1, y1] = mid(PLAN[a]), [x2, y2] = mid(PLAN[b]); for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) l.setAttribute(k, v); if (bar && !has(bar) && !save.broken.includes(bar)) l.setAttribute('class', 'shut'); svg.append(l); }
   const boxes = Object.keys(PLAN).filter(known).map((k) => { const d = document.createElement('div'), [x, y, w] = PLAN[k]; d.style.gridArea = `${y + 1} / ${x + 1} / auto / span ${w}`; d.className = (seen(k) ? 'seen' : '') + (k === here ? ' here' : ''); d.textContent = seen(k) ? nodeName(k) : sketch ? nodeName(k) + ' ?' : '?'; if (k === here) d.setAttribute('aria-current', 'location'); return d; });
@@ -176,11 +166,11 @@ const drawRest = () => { $('lampname').textContent = LAMPS.find((l) => l.id === 
 function passDoor(d) {
   const locked = d.sets && !save.flags.includes(d.sets);
   if (!useDoor(sim, d)) { audio.play('tick'); return toast(d.deny, 3.6); }
-  release(); audio.play('choose'); if (locked) toast('Unbolted. This door opens from both sides now', 3.6);
+  release(); audio.play('choose'); if (locked) toast('Open. This way works from both sides now', 3.6);
   R.load(); R.clear(); R.cam.set = false; fade = 1; persist();
 }
 const raise = (...f) => { for (const k of f) if (!save.flags.includes(k)) save.flags.push(k); }, has = (k) => save.flags.includes(k);
-const REWARD = { cellarkey: 'You have the cellar key', hooks: 'You have the mason\'s hooks. Rough brick can be climbed', flame: 'One more flame of health', sketch: 'Idder\'s drawing is on your map' };
+const REWARD = { cellarkey: 'You have the cellar key', hooks: 'You have the mason\'s hooks. Rough brick can be climbed', flame: 'One more flame of health', sketch: 'Idder\'s drawing is on your map', ...Object.fromEntries(MAPS.slice(1).map((m) => [m.id + '-key2', 'A locked door is open to you now'])) };
 // Flags are saved when the talk ends, so a reload in mid-sentence simply lets you have it again.
 function sayFor(name, talk) {
   const was = [...save.flags], ls = talk(has, raise), won = save.flags.find((k) => !was.includes(k) && REWARD[k]);
@@ -188,24 +178,23 @@ function sayFor(name, talk) {
 }
 let lines = [], li = 0, shown = 0, lineT = 0, onDone = null;
 function say(ls, done) { release(); lines = ls; li = 0; onDone = done; mode = mode === 'intro' ? 'intro' : 'talk'; audio.duck(true); show(); putLine(); $('talk').hidden = false; }
-function putLine() { const l = lines[li]; shown = 0; lineT = 0; drawFace(l.who, true); $('who').textContent = l.who || ''; $('who').hidden = !l.who; $('line').textContent = ''; $('liveline').textContent = (l.who ? l.who + ': ' : '') + l.t; if (l.look) look = l.look; }
+function putLine() { const l = lines[li]; shown = 0; lineT = 0; drawFace(l, true); $('who').textContent = l.who || ''; $('who').hidden = !l.who; $('line').textContent = ''; $('liveline').textContent = (l.who ? l.who + ': ' : '') + l.t; if (l.look) look = l.look; }
 function advance() { const l = lines[li]; if (!l || lineT < 0.18) return; if (shown < l.t.length) { shown = l.t.length; $('line').textContent = l.t; return; } if (++li < lines.length) return putLine(); $('talk').hidden = true; audio.duck(false); lines = []; const d = onDone; onDone = null; d?.(); }
 $('next').addEventListener('click', advance);
 function tickTalk(dt) {
-  const l = lines[li]; if (!l) return; drawFace(l.who, shown < l.t.length); lineT += dt; if (shown >= l.t.length) return;
+  const l = lines[li]; if (!l) return; drawFace(l, shown < l.t.length); lineT += dt; if (shown >= l.t.length) return;
   // commas and full stops breathe
   shown = Math.min(l.t.length, shown + dt * (/[.?!]/.test(l.t[Math.floor(shown) - 1] || '') ? 4 : /,/.test(l.t[Math.floor(shown) - 1] || '') ? 9 : 42)); $('line').textContent = l.t.slice(0, Math.floor(shown));
 }
-const faces = {};
-function drawFace(name, talking) {
-  const c = $('face'), on = name === Z; if (c.hidden === on) c.hidden = !on; if (!on) return;
-  const n = performance.now(), blink = n % 3700 < 130, open = talking && Math.floor(n / 110) % 2 === 1, k = +blink + 2 * open; if (drawFace.k === k) return; drawFace.k = k;
-  const g = c.getContext('2d'); g.clearRect(0, 0, 84, 88); g.drawImage((faces[k] ||= portrait(blink, open)), 0, 0);
+function drawFace(l, talking) {
+  const c = $('face'), id = l.face || (l.who === Z ? 'zhor' : ''), on = hasFace(id); if (c.hidden === on) c.hidden = !on; if (!on) return;
+  const open = talking && Math.floor(performance.now() / 150) % 2 === 1, k = id + open; if (drawFace.k === k) return; drawFace.k = k;
+  drawPortrait(c.getContext('2d'), id, open);
 }
 function talkFolk(q) {
   sim.p.face = q.x > sim.p.x ? 1 : -1; if (NEIGHBOURS[q.id]) return sayFor(...NEIGHBOURS[q.id]);
   const w = TALES[MAP.id].people[q.id], m = save.met, ls = save.beaten.includes(MAP.id) ? w.done : m.includes(q.id) ? w.again : w.first; if (!m.includes(q.id)) m.push(q.id);
-  say(ls.map((t) => ({ who: w.name, t })), resume);
+  say(ls.map((t) => ({ who: w.name, t, face: q.id })), resume);
 }
 function intro() {
   mode = 'intro'; body.classList.add('intro'); look = [2330, 130]; R.cam.set = false; fade = 1; audio.hold(false); $('skip').hidden = false;

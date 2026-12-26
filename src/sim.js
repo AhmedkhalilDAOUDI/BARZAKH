@@ -380,7 +380,7 @@ function boss(s) {
 
 function places(s) {
   const p = s.p; if (p.st === 'down') return;
-  if (LAND.id === 'casa') { const n = nodeAt(MAP, p.x); if (!s.save.rooms.includes(n)) { s.save.rooms.push(n); emit(s, 'room', { id: n }); } }
+  { const n = nodeAt(MAP, p.x); if (!s.save.rooms.includes(n)) { s.save.rooms.push(n); emit(s, 'room', { id: n }); } }
   for (const l of LAMPS) if (Math.abs(p.x - l.x) < 18 && p.ground && p.y > G - 4) {
     if (!s.save.lit.includes(l.id)) { s.save.lit.push(l.id); p.hp = maxHp(s); emit(s, 'lamp', { x: l.x, y: G - 60, id: l.id, first: true }); }
     if (s.save.lamp !== l.id) { s.save.lamp = l.id; emit(s, 'saved', { id: l.id }); }

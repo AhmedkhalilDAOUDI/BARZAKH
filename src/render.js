@@ -132,6 +132,7 @@ export function createRenderer(canvas, cfg) {
     if (s.locked) { const mid = (ARENA.x0 + ARENA.x1) / 2 - W / 2; tx = W > 440 ? mid : clamp(((p.x + (s.boss ? s.boss.x : p.x)) / 2) - W / 2, ARENA.x0 - 30, ARENA.x1 + 16 - W); }
     if (o.look) { tx = o.look[0] - W / 2; ty = o.look[1] - H / 2; }
     tx = WORLD_W - W < 12 ? (WORLD_W - W) / 2 : clamp(tx, 0, WORLD_W - W - 12); ty = clamp(ty, -60, WORLD_H - H);
+    if (art.level.up) ty = Math.max(ty, -art.level.up);
     if (!cam.set) { cam.x = tx; cam.y = ty; cam.set = true; }
     const k = o.look ? 0.018 : s.locked ? 0.06 : 0.09; cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * (o.look ? 0.018 : 0.1);
     cam.sh *= 0.86; if (cam.sh < 0.4) cam.sh = 0;
@@ -145,7 +146,7 @@ export function createRenderer(canvas, cfg) {
     // the title pulls the skyline across so the minaret stands clear of the lettering
     const far = (im, y) => { const w = im.width, x = -Math.round((cx * 0.16 - (o.title ? 217 : 0) + w) % w); for (let q = x; q < W; q += w) g.drawImage(im, q, y); };
     far(bg.far, hz - 330 + Math.round(rel * 0.25)); tile(bg.mid, 0.32, hz - 250 + Math.round(rel * 0.12)); }
-    g.drawImage(level.img, cx, Math.max(0, cy), W, H, 0, Math.max(0, -cy), W, H);
+    { const up = level.up || 0, y = cy + up; g.drawImage(level.img, cx, Math.max(0, y), W, H, 0, Math.max(0, -y), W, H); } // up: rows a painted street has above the level's own top
 
     const put = (f, x, y, flip, ox, w) => { x = Math.round(x - cx); y = Math.round(y - cy); if (x < -200 || x > W + 200) return; if (flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(f, -ox, y); g.restore(); } else g.drawImage(f, x - ox, y); };
     const glows = [];
@@ -153,7 +154,7 @@ export function createRenderer(canvas, cfg) {
 
     // fixtures
     const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x - cx), Math.round(y - cy), w, h); };
-    for (const d of MAP.doors) if (d.mark) put(pics['kit-door'], d.x, d.y - 84, false, 25);
+    for (const d of MAP.doors) if (d.mark) { const im = pics[d.y ? 'kit-door' : 'kit-gate']; put(im, d.x, (d.y || G) - im.height, false, im.width >> 1); }
     for (const q of MAP.gates) if (!s.save.flags.includes(q.id)) { box(q.x, G - 96, q.w, 96, '#6b4526'); for (const y of [80, 48, 16]) box(q.x - 5, G - y, q.w + 10, 7, '#a8783f'); }
     for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));

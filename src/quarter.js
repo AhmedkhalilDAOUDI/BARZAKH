@@ -1,20 +1,29 @@
 // How the Casablanca rooms look. Painted rooms are pictures in assets/casa, cut by tools/cut-casa.py; their collision in rooms.js was fitted to them.
 // The back lane and the terraces go the other way: their collision came first, and pieces from the same sheets are laid on it here.
 import { paint, kit as house, C } from './world.js';
-import { hex, hash } from './pix.js';
+import { ROOMS } from './rooms.js';
 import { G, MAP, WORLD_W, SOLIDS, LEDGES } from './level.js';
 
 const PAINTED = ['spice', 'cafe', 'cellar', 'shop', 'riad', 'sixth', 'flat', 'canteen'];
 const KIT = ['door', 'gate', 'shutter', 'lattice', 'plank', 'slab', 'stone', 'cope', 'crates', 'barrels', 'sacks', 'plant', 'bloom', 'lantern', 'awning', 'merlon', 'ladder', 'rope', 'holds', 'rubble'];
 export const pics = {};
-export const loadQuarter = () => Promise.all([...PAINTED, ...KIT.map((k) => 'kit-' + k), 'people', 'animals'].map((k) => { const im = pics[k] = new Image(); im.src = `assets/casa/${k}.png`; return im.decode(); }));
+// what the picture of a room in one of the six regions is called; the sheets spell two regions out
+const LONG = { chaouen: 'chefchaouen', desert: 'erg-chebbi' }, file = (id) => id.replace(/^\w+/, (r) => LONG[r] || r);
+const fetchAll = (dir, names) => names.map(([k, f]) => { const im = pics[k] = new Image(); im.src = `assets/${dir}/${f}.png`; return im.decode(); });
+export const loadQuarter = () => Promise.all([...fetchAll('casa', [...PAINTED, ...KIT.map((k) => 'kit-' + k), 'people', 'animals'].map((k) => [k, k])),
+  ...fetchAll('regions', [...ROOMS.filter((m) => m.region && m.region !== 'casa').map((m) => [m.id, file(m.id)]), ['people2', 'people'], ['wildlife', 'wildlife'], ['faces', 'faces']])]);
+
+// painted portraits, silent and speaking, in the order tools/cut-regions.py lays them down
+const FACES = ['hassan', 'zahra', 'allal', 'driss', 'mehdi', 'ghita', 'yamina', 'abdeslam', 'rhimou', 'larbi', 'rachid', 'tamou', 'hammou', 'itto', 'bilmawen', 'moha', 'zineb', 'salem', 'zhor', 'maalem', 'guerrab', 'rahma', 'aghali'];
+export const hasFace = (id) => FACES.includes(id);
+export const drawPortrait = (g, id, open) => { g.clearRect(0, 0, 84, 88); g.drawImage(pics.faces, open ? 84 : 0, FACES.indexOf(id) * 88, 84, 88, 0, 0, 84, 88); };
 
 // people with their own sprites: waiting, shifting, talking
-const ROWS = { fatna: 0, jilali: 1, idder: 2, batoul: 3, samira: 4 };
+const ROWS = { fatna: 0, jilali: 1, idder: 2, batoul: 3, samira: 4, younes: 5, hamza: 6, mfeddal: 7, idriss: 8, ali: 9, hmad: 10 };
 const none = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }); // nothing of its own shines
 export const sitter = (id) => {
   if (!(id in ROWS)) return null;
-  return [0, 1, 2].map((i) => { const c = document.createElement('canvas'); c.width = 84; c.height = 92; c.getContext('2d').drawImage(pics.people, -i * 84, -ROWS[id] * 92); return { img: c, fx: none }; });
+  return [0, 1, 2].map((i) => { const c = document.createElement('canvas'); c.width = 84; c.height = 92; const r = ROWS[id]; c.getContext('2d').drawImage(r < 5 ? pics.people : pics.people2, -i * 84, -(r % 5 + (r > 9 ? 5 : 0)) * 92); return { img: c, fx: none }; });
 };
 
 const WALLS = {
@@ -46,6 +55,6 @@ function dress(img, lights) {
 }
 
 export const paintRoom = () => {
-  if (pics[MAP.id]) return { img: pics[MAP.id], fx: none, fires: [], lights: MAP.glow.map(([x, y, r]) => ({ x, y, r, k: 0.55, beat: 1 })) };
+  if (pics[MAP.id]) return { img: pics[MAP.id], up: pics[MAP.id].height - 480, fx: none, fires: [], lights: MAP.glow.map(([x, y, r]) => ({ x, y, r, k: 0.55, beat: 1 })) };
   const { img, lights } = paint(WALLS[MAP.id]); return dress(img, lights.slice());
 };

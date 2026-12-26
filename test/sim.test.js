@@ -130,7 +130,7 @@ for (const m of SIX) {
 }
 
 // ---- the Casablanca quarter as a graph ----
-import { ROOMS, doorAt, nodeAt, PLAN, LINKS } from '../src/rooms.js';
+import { ROOMS, doorAt, nodeAt, nodeRegion, PLAN, LINKS } from '../src/rooms.js';
 import { NEIGHBOURS, FINDS } from '../src/quests.js';
 import { useDoor } from '../src/sim.js';
 const QUARTER = ROOMS.filter((m) => m.id === 'casa' || m.region === 'casa');
@@ -144,7 +144,7 @@ const tops = (m) => {
 // `open` holds the flags raised so far, `cut` removes a way for good.
 const explore = (start, open = [], cut = []) => {
   const flags = new Set(open), has = (k) => flags.has(k), seen = new Set(), plats = {}, things = new Set();
-  for (const m of QUARTER) {
+  for (const m of ROOMS) {
     const stops = m.id === 'casa' ? [1246, 2036].filter((x) => !(x === 1246 ? has('bar') : has('gate'))) : [];
     plats[m.id] = tops(m); plats[m.id].stops = stops;
   }
@@ -172,11 +172,11 @@ const explore = (start, open = [], cut = []) => {
 };
 const HOME = [QUARTER[0], 0, 'casa-w'];
 test('quarter: every door has a partner that leads straight back, and both stand on something', () => {
-  for (const m of QUARTER) for (const d of m.doors) { const [n, e] = doorAt(d.to); assert.equal(e.to, d.id); assert.notEqual(n, m); assert.ok([{ x: 0, y: G, w: m.w }, ...m.solids.slice(3), ...m.ledges].some((q) => q.y === (d.y || G) && d.x >= q.x && d.x <= q.x + q.w), d.id); }
+  for (const m of ROOMS) for (const d of m.doors) { const [n, e] = doorAt(d.to); assert.equal(e.to, d.id); assert.notEqual(n, m); assert.ok([{ x: 0, y: G, w: m.w }, ...m.solids.slice(3), ...m.ledges].some((q) => q.y === (d.y || G) && d.x >= q.x && d.x <= q.x + q.w), d.id); }
   for (const k of LINKS.flatMap(([a, b]) => [a, b])) assert.ok(PLAN[k], k);
 });
 test('quarter: everything can be reached from the first stop, and every story finished', () => {
-  const r = explore(HOME); assert.deepEqual(Object.keys(PLAN).filter((k) => !r.nodes.has(k)), []);
+  const r = explore(HOME); assert.deepEqual(Object.keys(PLAN).filter((k) => nodeRegion(k) === 'casa' && !r.nodes.has(k)), []);
   for (const m of QUARTER) for (const o of [...m.doors, ...m.folk, ...m.finds, ...m.lamps]) assert.ok(r.things.has(o.id), o.id);
   for (const f of ['q-ledger-done', 'q-marks-done', 'q-sixth-done', 'cellarkey', 'hooks', 'flame', 'bar', 'cellarbolt', 'sixth']) assert.ok(r.flags.has(f), f);
 });
@@ -206,5 +206,36 @@ test('quarter: walking into the bar goes nowhere until it is lifted', () => {
   for (const [flags, past] of [[[], false], [['bar'], true]]) { const s = rig({ x: 1180, save: { flags } }); s.run(120, { x: 1 }); assert.equal(s.p.x > 1260, past); }
 });
 test('quarter: a tall block has a step on both sides', () => {
-  for (const m of QUARTER.filter((q) => q.region)) for (const c of m.solids.slice(3)) if (G - c.y > 58) for (const near of [(r) => r.x + r.w === c.x, (r) => r.x === c.x + c.w]) assert.ok(m.solids.slice(3).some((r) => near(r) && G - r.y <= 58), `${m.id} at ${c.x}`);
+  for (const m of ROOMS.filter((q) => q.region)) for (const c of m.solids.slice(3)) if (G - c.y > 58) for (const near of [(r) => r.x + r.w === c.x, (r) => r.x === c.x + c.w]) assert.ok(m.solids.slice(3).some((r) => near(r) && G - r.y <= 58), `${m.id} at ${c.x}`);
 });
+
+test('ids of doors, people, finds and lamps are unique across every room', () => {
+  for (const k of ['doors', 'folk', 'finds', 'lamps', 'gates']) { const ids = ROOMS.flatMap((m) => m[k].map((q) => q.id)); assert.deepEqual(ids.filter((q, i) => ids.indexOf(q) !== i), []); }
+});
+// ---- the six regions as graphs ----
+for (const main of SIX) {
+  const r = main.id, own = ROOMS.filter((m) => m.id === r || m.region === r), start = [main, 0, ''], out = main.doors.find((d) => d.id === r + '-far');
+  test(`${r}: every room, person and find can be reached, and the errand finished`, () => {
+    const e = explore(start); for (const m of own) { assert.ok(e.nodes.has(m.id), m.id); assert.ok(PLAN[m.id], m.id); for (const o of [...m.doors, ...m.folk, ...m.finds, ...m.lamps, ...m.picks]) assert.ok(e.things.has(o.id), o.id); }
+    for (const f of ['-q', '-key', '-key2', '-tale', '-bolt']) assert.ok(e.flags.has(r + f), r + f);
+  });
+  test(`${r}: the locked room stays locked until the errand is done`, () => {
+    const e = explore(start, [], own.flatMap((m) => m.doors).filter((d) => d.lock === r + '-key2').map((d) => d.id)); assert.ok(!e.flags.has(r + '-tale'));
+    assert.ok(own.some((m) => m.doors.some((d) => d.lock === r + '-key2')));
+  });
+  test(`${r}: the way round to the boss opens from inside, and then works from both sides`, () => {
+    assert.equal(out.lock, r + '-bolt'); assert.equal(doorAt(out.to)[1].sets, r + '-bolt'); assert.ok(out.x > main.lamps[0].x && out.x < main.arena.x0);
+  });
+  test(`${r}: no room is a trap`, () => {
+    for (const m of own) for (const d of m.doors) for (const open of [[], [r + '-key2'], [r + '-bolt']]) { const j = tops(m).findIndex((q) => q.y === (d.y || G) && d.x >= q.x && d.x <= q.x + q.w); const seen = explore([m, j, ''], open).things; assert.ok(seen.has(r + '-in') || main.lamps.some((l) => l.stop && seen.has(l.id)), `stuck at ${d.id}`); }
+  });
+  test(`${r}: every platform stands on a route up, and nobody waits in a wall`, () => {
+    for (const m of own.filter((q) => q.region)) {
+      const T = tops(m); for (const l of m.ledges) assert.ok(T.some((q) => q !== l && q.y > l.y && q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || T.some((q) => q.y < l.y && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || m.climbs.some((c) => [c.y, c.y1].includes(l.y) && c.x >= l.x && c.x <= l.x + l.w), `${m.id}: out of reach ${JSON.stringify(l)}`);
+      for (const c of m.climbs) for (const y of [c.y, c.y1]) assert.ok(T.some((q) => q.y === y && c.x >= q.x && c.x <= q.x + q.w), `${m.id}: climb at ${c.x} ends in the air at ${y}`);
+      for (const q of [...m.foes, ...m.finds, ...m.folk, ...m.lamps]) assert.ok(T.some((t) => t.y === (q.y || G) && q.x > t.x && q.x < t.x + t.w), `${m.id}: nothing under ${q.id || q.k}`);
+      for (const q of [...m.doors, ...m.lamps, ...m.folk, ...m.finds]) assert.ok(q.x > 12 && q.x < m.w - 20, `${m.id}: ${q.id} is in the wall`);
+      const spots = [...m.doors, ...m.lamps, ...m.folk, ...m.finds]; for (const a of spots) for (const b of spots) if (a !== b && (a.y || G) === (b.y || G)) assert.ok(Math.abs(a.x - b.x) >= 30, `${m.id}: ${a.id} and ${b.id} overlap`);
+    }
+  });
+}

@@ -1,6 +1,7 @@
 // Places are made of rooms joined by doors. The seven street maps are rooms too; the ones below belong to a region.
 // Everything here is layout only. LEVEL_GRAPH.md explains it and maps the artwork.
 import { G, MAPS, shell } from './maps.js';
+import { REGIONS } from './regions.js';
 
 const room = (o) => ({ region: 'casa', solids: [], ledges: [], veils: [], lamps: [], picks: [], folk: [], foes: [], hints: [], cats: [], doors: [], climbs: [], gates: [], finds: [], animals: [], tint: [150, 146, 194], ...o, solids: [...shell(o.w), ...(o.solids || [])] });
 
@@ -93,19 +94,29 @@ Object.assign(MAPS[0], {
   finds: [{ id: 'mark3', x: 1996, y: G }],
   animals: [{ k: 'dog', x: 380, w: 60 }, { k: 'pigeon', x: 930, w: 30 }, { k: 'pigeon', x: 960, w: 24 }],
 });
+const regional = REGIONS(room);
 for (const m of MAPS) for (const k of ['doors', 'climbs', 'gates', 'finds', 'animals']) m[k] ||= [];
 
-export const ROOMS = [...MAPS, spice, back, terraces, cafe, cellar, shop, riad, sixth, flat, canteen];
+export const ROOMS = [...MAPS, spice, back, terraces, cafe, cellar, shop, riad, sixth, flat, canteen, ...regional];
 export const mapOf = (lamp) => ROOMS.find((m) => m.lamps.some((l) => l.id === lamp)) || MAPS[0];
 export const regionOf = (m) => (m.region ? MAPS.find((q) => q.id === m.region) : m);
 export const doorAt = (id) => { for (const m of ROOMS) { const d = m.doors.find((q) => q.id === id); if (d) return [m, d]; } };
 
-// The exploration map. The long street counts as three places, because the bar and the veil divide it.
+// The exploration map, one grid for each region. Casablanca's long street counts as three places, because the bar and the veil divide it.
 export const PLAN = {
   terraces: [1, 0, 3], sixth: [0, 1, 1], spice: [1, 1, 1], back: [2, 1, 1], flat: [3, 1, 1], riad: [0, 2, 1], shop: [1, 2, 1], cafe: [2, 2, 1], cellar: [3, 2, 1], canteen: [4, 2, 1], 'casa-w': [0, 3, 2], 'casa-m': [2, 3, 2], 'casa-e': [4, 3, 1],
+  'rabat-fort': [3, 0, 2], 'rabat-barber': [0, 0, 1], 'rabat-salon': [1, 0, 2], 'rabat-street': [0, 1, 4], 'rabat-store': [2, 2, 2], rabat: [0, 3, 5],
+  'tangier-home': [2, 0, 2], 'tangier-depot': [0, 0, 1], 'tangier-street': [0, 1, 4], 'tangier-lighthouse': [0, 2, 2], 'tangier-cafe': [3, 2, 2], tangier: [0, 3, 5],
+  'chaouen-loft': [0, 0, 1], 'chaouen-house': [1, 0, 2], 'chaouen-weaver': [3, 0, 2], 'chaouen-street': [0, 1, 5], 'chaouen-spring': [2, 2, 2], chaouen: [0, 3, 5],
+  'fes-riad': [0, 0, 1], 'fes-salon': [1, 0, 1], 'fes-library': [2, 0, 2], 'fes-tannery': [4, 0, 1], 'fes-street': [0, 1, 5], fes: [0, 3, 5],
+  'atlas-kitchen': [0, 0, 1], 'atlas-house': [1, 0, 1], 'atlas-cave': [2, 0, 1], 'atlas-refuge': [3, 0, 2], 'atlas-street': [0, 1, 4], atlas: [0, 3, 5],
+  'desert-house': [0, 0, 1], 'desert-inn': [1, 0, 2], 'desert-hall': [3, 0, 2], 'desert-street': [0, 1, 4], 'desert-tent': [3, 2, 2], desert: [0, 3, 5],
 };
 const STREET = { 'casa-w': 'Old Medina', 'casa-m': 'The souk', 'casa-e': 'Trench Road' };
 export const nodeAt = (m, x) => (m.id !== 'casa' ? m.id : x < 1246 ? 'casa-w' : x < 2036 ? 'casa-m' : 'casa-e');
-export const nodeName = (id) => STREET[id] || ROOMS.find((m) => m.id === id).name;
+const LONG = { rabat: 'Under the ramparts', tangier: 'The kasbah road', chaouen: 'The wet lanes', fes: 'The upper lane', atlas: 'The high pass', desert: 'The uncovered street' };
+export const nodeName = (id) => STREET[id] || LONG[id] || ROOMS.find((m) => m.id === id).name;
+// the region a place on the map belongs to
+export const nodeRegion = (id) => (id in STREET ? 'casa' : ROOMS.find((m) => m.id === id).region || id);
 export const LINKS = [['casa-w', 'casa-m', 'bar'], ['casa-m', 'casa-e', 'gate']];
 for (const m of ROOMS) for (const d of m.doors) { const [n, e] = doorAt(d.to), a = nodeAt(m, d.x), b = nodeAt(n, e.x); if (a < b) LINKS.push([a, b, d.lock || d.sets || e.lock || e.sets]); }

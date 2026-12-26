@@ -29,7 +29,35 @@ export const NEIGHBOURS = {
   }],
   samira: ['Samira, cook', (h) => [h('q-ledger-done') ? 'Under the café? So that is where the draught comes from.' : 'Soup for the night crews. Three weeks with no crew. I still make the soup.', 'The man on the digger said the wall came down like it had been waiting. Then he put his helmet on my counter and went home.']],
 };
+// One errand in each region: somebody asks, something waits high up, and the thanks opens a locked room with a small piece of the region's past in it.
+const errand = (r, name, ask, wait, thanks, after) => [name, (h, set) => {
+  if (h(r + '-key2')) return after;
+  if (h(r + '-key')) { set(r + '-q', r + '-key2'); return thanks; }
+  if (h(r + '-q')) return wait;
+  set(r + '-q'); return ask;
+}];
+Object.assign(NEIGHBOURS, {
+  younes: errand('rabat', 'Younes, barber', ['Sit, if you like. Nobody else has come in since the digging began.', 'My grandfather kept the store under this street, from the days of the captains. I had the key on that hook. Then a stork took a liking to it.', 'She builds with anything that shines. Look along the gallery of the big court, over the green roof.'], ['The green roof beside the gallery. And be polite to the bird, she was here first.'],
+    ['Ha! She let you have it? Then keep it. She is a better judge than I am.', 'It opens the store from the big house, and from the battery too. I have never had the courage. You tell me what is down there.'], ['So it was a book of names. I thought it would be gold. I am glad it was not gold.']),
+  hamza: errand('tangier', 'Hamza, waiter', ['Mint tea? The boats are not going out, so there is plenty.', 'The old keeper used to sit there, by the middle window. When they turned off his lamp he left his key in the captain\'s house, at the top of the stairs, and said that somebody would want it one day.', 'I am not somebody. I have eleven tables.'], ['The captain\'s house. Its blue door is up on the roofs, and there is another on the sea wall.'],
+    ['That is his key. So you are the somebody.', 'Go in by the harbour tower. The lighthouse stands behind the store. If the lamp room is dusty, that is not my section.'], ['He wrote down every ship? Even the small ones? Yes. That was him.']),
+  mfeddal: errand('chaouen', 'Ba Mfeddal, weaver', ['Mind the wool. Blue on that side, everything else on this one.', 'My wife kept the grille at the spring. Every evening she went down and listened to it, and she came back and told me how the water was. Like you would ask after a cousin.', 'I have not been since. The key is in our old room, the highest door on the stairs. My knees will not go up there, and the rest of me does not want to.'], ['The highest door, on the left of the stairs. It is on the shelf, by the boxes.'],
+    ['Yes. That is hers. The blue thread is so that she could find it in the dark.', 'Go down by the grille in the lower lane, and listen for me. Then come and tell me how the water is.'], ['Running, you say. Good. Then she can stop worrying.']),
+  idriss: errand('fes', 'Si Idriss, librarian', ['Quietly, please. I know this is a tea room. It is a habit.', 'The library is shut because I have lost the key, and I have lost the key because I lent it. To a tanner. To prop open a window.', 'It will be in the hide loft across the gallery. Breathe through your mouth.'], ['The hide loft, up the ladder. I would go myself, but I would have to wash the books afterwards.'],
+    ['It smells. But it turns.', 'The door is up these stairs. There is a second one over the souk. Read whatever you like. Put it back where you found it.'], ['You put it back in the right place. I checked. Forgive me, I always check.']),
+  ali: errand('atlas', 'Ali, on the road', ['Close the door, the snow comes in. I was crossing with my uncle\'s flock, and I have been here for nine days.', 'The sheep went into the shepherds\' cave, and we tied the net behind them. Then I dropped my crook on the top ledge, and the crook has the knot carved on it. Without it I would have to cut the net, and my uncle would cut me.'], ['The top of the cliff, over the caves. Take the long ladder, then the last stairs.'],
+    ['You climbed that? For a stick?', 'See the carving? Left strand, then the one under it. It opens from below and from above. Tell the sheep that I am sorry.'], ['They are warm, and they are fat. Then I can sleep. Thank you.']),
+  hmad: errand('desert', 'Hmad, innkeeper', ['Welcome. The fire is lit and the beds are empty. It is usually one or the other.', 'We had a bell for the camels. When the sand came, my father rang it from the roof of the ksar, so that people could find the inn with their eyes shut. It is still up there.', 'There is a hall under the ruins with its door under the sand. He always said that the bell was the key. I never understood him.'], ['The highest roof of the ksar. Climb inside the house, then go over the scaffold.'],
+    ['Listen to that. Forty years, and it is still in tune.', 'Ring it at the stone doorway, past the broken bridge, and pull the cord when the sand moves. That is what he meant. It was never a riddle. I just never asked.'], ['People slept there? All of them? Then somebody did open a door.']),
+});
+const got = (r, t, line) => ({ [r + '-key']: { t: 'Take', flags: [r + '-key'], lines: [line], gone: true }, [r + '-tale']: { t: 'Look', flags: [r + '-tale'], lines: t } });
 export const FINDS = {
+  ...got('rabat', ['A sea chest, and in it no gold at all: a long book of names.', 'They are people who were carried off across the water, theirs and ours. Beside most of them somebody has written the day they went home.'], 'A small key, woven into a nest. Its bow is a ship.'),
+  ...got('tangier', ['The keeper\'s log. Every night for thirty-one years, every boat that passed, by name if he knew it and by its light if he did not.', 'The last line says: "All in."'], 'A heavy key, stiff with salt.'),
+  ...got('chaouen', ['A cup on a stone, turned over to keep it clean. Somebody has scratched small marks in the wall, one for each evening.', 'The water sounds like a person telling you about their day.'], 'A key on a blue thread.'),
+  ...got('fes', ['A page about the water clock, with every bowl and window drawn. In the margin, in a different hand: "It was not magic. It was my brother, and he worked very hard."'], 'A library key that has spent a year holding up a window.'),
+  ...got('atlas', ['Handprints in soot, high on the rock. Large ones, small ones, one missing a finger.', 'Every winter that somebody waited out the snow here, they left a hand to say that they had.'], 'A shepherd\'s crook, with a knot carved into the handle.'),
+  ...got('desert', ['Rows of sleeping mats under the sand, and cups enough for a whole village.', 'One door did open, then. They came down here, and they sat out the storm together.'], 'A camel bell, green with age.'),
   ledger: { t: 'Take', flags: ['ledger'], lines: ['A green account book, stiff with rain. Every page is glasses of tea.'], gone: true },
   mark1: { t: 'Look', flags: ['mark1'], lines: ['A knot with three loops, cut into the brick above the café.'] },
   mark2: { t: 'Look', flags: ['mark2'], lines: ['A knot with three loops, low on the parapet. The edges are worn soft.'] },
@@ -40,4 +68,13 @@ export const NOTES = (h) => [
   h('q-ledger') && !h('q-ledger-done') && (h('ledger') ? 'Bring the green account book back to Fatna at the café.' : 'Fatna\'s account book blew away over the terraces.'),
   h('q-marks') && !h('q-marks-done') && (marksSeen(h) === 3 ? 'Tell Ba Jilali about the three knots.' : `Knots cut in the brick for Ba Jilali: ${marksSeen(h)} of 3.`),
   h('q-sixth') && !h('q-sixth-done') && (h('letter') ? 'Tell Lalla Batoul about the sixth room.' : 'Lalla Batoul\'s riad has six windows and five rooms.'),
+  ...['rabat', 'tangier', 'chaouen', 'fes', 'atlas', 'desert'].map((r) => h(r + '-q') && !h(r + '-tale') && ERRANDS[r][h(r + '-key2') ? 2 : h(r + '-key') ? 1 : 0]),
 ].filter(Boolean);
+const ERRANDS = {
+  rabat: ['A stork has the barber\'s key, over the green roof by the gallery.', 'Take the key back to Younes the barber.', 'The captains\' store is open, from the big house or the battery.'],
+  tangier: ['The lighthouse key is in the captain\'s house, up the stairs.', 'Show the key to Hamza at the café.', 'The lighthouse is open, behind the harbour store.'],
+  chaouen: ['The key to the spring is in the room behind the highest door.', 'Take the key to Ba Mfeddal, the weaver.', 'The grille in the lower lane is open. Listen to the water.'],
+  fes: ['The library key is in the hide loft.', 'Take the key to Si Idriss in the tea room.', 'The library is open, above the tea room.'],
+  atlas: ['Ali\'s crook is on the top ledge of the cliff.', 'Take the crook to Ali in the tower.', 'The net on the shepherds\' cave can be untied.'],
+  desert: ['The camel bell is on the highest roof of the ksar.', 'Take the bell to Hmad at the inn.', 'Ring the bell at the stone doorway in the ruins.'],
+};
