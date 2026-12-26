@@ -6,8 +6,8 @@ import { bakeProps, bolt } from './props.js';
 import { paintRoom, dayOf, sitter, crewman, pics } from './quarter.js';
 import { bodyOf, guardian, lookOf, poseOf, chain } from './enemies.js';
 import { herd, graze } from './animals.js';
-import { G, MAP, LAND, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
-import { movesOf, MAX_HP, maxHp, SHOCK_COST } from './sim.js';
+import { G, MAP, LEDGES, LAND, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
+import { movesOf, MAX_HP, maxHp, SHOCK_COST, climbX } from './sim.js';
 import { isDay } from './clock.js';
 import { clamp, hash } from './pix.js';
 
@@ -16,6 +16,22 @@ const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w;
 // what a caster throws, region by region
 const BOLT = { rabat: ['#fffce0', '#ffe070', '#c48c20'], tangier: ['#f6ffe8', '#a4f0d0', '#2a8c84'], chaouen: ['#ffffff', '#a8f0ff', '#3478d4'], fes: ['#fffce0', '#f4e060', '#8c9c24'], atlas: ['#ffffff', '#a8d8ff', '#4a78d0'], desert: ['#fffbe0', '#ffd878', '#b8682a'] };
 const KEEPSAKES = ['feather', 'clay', 'khamsa', 'bowl', 'fibula', 'bone']; // in the order of the picture
+// What can be stood on and climbed, said in one language everywhere and read off the colliders themselves, so a mark can never be wrong:
+// a worn brass lip with a stop at each end for a surface, brass at the sides of a ladder or rope, a bright nosing on a stair. No mark: only a picture.
+// Rectangles in the room's own units, made once for each room and again when a new climb opens.
+const CHALK = '#fff0c0', BRASS = '#ffc85a';
+const marksOf = (flags, strong) => {
+  const out = [], add = (x, y, w, h, c) => out.push([Math.round(x), Math.round(y), w, h, c]);
+  for (const l of LEDGES) {
+    const n = strong ? 40 : 11; for (let x = l.x; x < l.x + l.w; x += n) { const w = Math.min(n, l.x + l.w - x), worn = !strong && hash(x, l.y) < 0.22; if (!worn) add(x, l.y, w, strong ? 2 : 1, CHALK); add(x, l.y + (strong ? 2 : 1), w, 1, strong ? BRASS : '#c07f2c'); add(x, l.y + (strong ? 3 : 2), w, 1, '#3a1f14'); }
+    for (const x of [l.x, l.x + l.w - 2]) add(x, l.y, 2, strong ? 7 : 5, BRASS);
+  }
+  for (const c of MAP.climbs) if (!c.need || flags.includes(c.need)) {
+    const flat = c.k === 'stairs', half = c.k === 'rope' ? 3 : 8;
+    for (let y = c.y + (flat ? 7 : 9); y < (c.base ?? c.y1) - 3; y += flat ? 9 : 12) { const x = climbX(c, y); if (flat) { add(x - 9, y, 18, strong ? 2 : 1, CHALK); add(x - 9, y + (strong ? 2 : 1), 18, 1, '#3a1f14'); add(x - 9, y + 1, 3, 2, BRASS); add(x + 6, y + 1, 3, 2, BRASS); } else for (const d of [-half - 1, half - 1]) { add(x + d, y, strong ? 3 : 2, strong ? 7 : 5, BRASS); add(x + d, y, strong ? 3 : 2, 1, CHALK); } }
+  }
+  return out;
+};
 export function createRenderer(canvas, cfg) {
   const out = canvas.getContext('2d', { alpha: false });
   let W = 480, H = 270, lc, lg, bot = 0.76;
@@ -127,7 +143,7 @@ export function createRenderer(canvas, cfg) {
       case 'fall': return A.fall[(t >> 3) & 1];
       case 'land': return pick('land', t >> 2);
       case 'parry': return pick('parry', p.parried ? (t < 14 ? 1 : 3) : t < 3 ? 0 : t < 20 ? 1 : 3);
-      case 'climb': return MAP.climbs.some((c) => c.k === 'stairs' && Math.abs(c.x - p.x) < 10) ? A.run[Math.floor(p.y / 9) % 6] : A.climb[Math.floor(p.y / 13) & 1];
+      case 'climb': return p.way?.k === 'stairs' ? A.run[Math.floor(p.y / 9) % 6] : A.climb[Math.floor(p.y / 13) & 1];
       case 'guard': return A.guard[(s.tick >> 3) & 1];
       case 'dodge': return pick('dodge', Math.floor(t / 3.6));
       case 'hurt': return pick('hurt', t >> 3);
@@ -170,6 +186,14 @@ export function createRenderer(canvas, cfg) {
 
     // fixtures
     const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x - cx), Math.round(y - cy), w, h); };
+    const key = MAP.id + s.save.flags.length + cfg.contrast; if (art.key !== key) { art.key = key; art.marks = marksOf(s.save.flags, cfg.contrast); }
+    const seen = o.title ? [] : art.marks.filter(([x, , w]) => x + w > cx && x < cx + W);
+    if (cfg.contrast) for (const [x, y, w, h] of seen) box(x - 1, y - 1, w + 2, h + 2, '#140c1e');
+    for (const q of seen) box(...q);
+    if (!o.title) for (const d of MAP.doors) { // an exit: a brass lozenge over the door, or a barred one while it is shut
+      const shut = d.lock && !s.save.flags.includes(d.lock), y = (d.y || G) - 78, c = shut ? '#c8604a' : BRASS; for (let i = -4; i <= 4; i++) box(d.x + i, y - 5 + Math.abs(i), 1, 11 - 2 * Math.abs(i), Math.abs(i) > 3 ? c : '#1a1030'); for (let i = -4; i <= 4; i++) { box(d.x + i, y - 5 + Math.abs(i), 1, 1, c); box(d.x + i, y + 5 - Math.abs(i), 1, 1, c); }
+      if (shut) box(d.x - 2, y, 5, 1, c); else box(d.x, y - 1, 1, 3, CHALK);
+    }
     for (const d of MAP.doors) if (d.mark) { const im = pics[d.y ? 'kit-door' : 'kit-gate']; put(im, d.x, (d.y || G) - im.height, false, im.width >> 1); }
     for (const q of MAP.gates) if (!s.save.flags.includes(q.id)) { box(q.x, G - 96, q.w, 96, '#6b4526'); for (const y of [80, 48, 16]) box(q.x - 5, G - y, q.w + 10, 7, '#a8783f'); }
     for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id.startsWith('crew')) { if (!got) g.drawImage(pics['kit-sacks'], q.x - 17 - cx, y - 27 - cy); } else if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
@@ -207,6 +231,8 @@ export function createRenderer(canvas, cfg) {
     lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1; { const c = B && B.phase === 2 ? MAP.rage : MAP.tint; lg.fillStyle = `rgb(${c.map((v, i) => Math.round(v + ([255, 252, 244][i] - v) * lit))})`; } lg.fillRect(0, 0, W, H); lg.globalCompositeOperation = 'lighter';
     const light = (im, x, y, r, a) => { x -= cx; y -= cy; if (x < -r || x > W + r || y < -r || y > H + r) return; lg.globalAlpha = clamp(a * (1 - lit * 0.7), 0, 1); lg.drawImage(im, Math.round(x - r), Math.round(y - r), r * 2, r * 2); };
     for (const l of level.lights) light(l.cold ? cold : warm, l.x, l.y, l.r, l.k * (l.beat ? 0.86 + (calm ? 0.07 : pulse * 0.14) + hash((T / 5) | 0, l.x | 0) * 0.05 : 1));
+    // the marks keep their brightness in the dark, and the hero still passes in front of them
+    lg.globalAlpha = 1; lg.fillStyle = '#8c7a5a'; for (const [x, y, w, h] of seen) lg.fillRect(x - cx, y - cy, w, h); if (!o.title) for (const d of MAP.doors) lg.fillRect(d.x - 4 - cx, (d.y || G) - 83 - cy, 9, 11);
     LAMPS.forEach((l) => s.save.lit.includes(l.id) && light(warm, l.x, G - 64, 118, 0.9 + (calm ? 0 : pulse * 0.1)));
     if (NPC) light(warm, NPC + 18, G - 8, 50, 0.6); for (const q of [...folk, ...(o.men || [])]) light(warm, q.x, G - 34, 46, 0.4);
     if (!o.hideHero) { const tipx = p.x + hf.tip[0] * p.face, tipy = p.y + hf.tip[1]; light(warm, tipx, tipy, p.st === 'charge' ? 70 + p.t : 62, 0.55 + (calm ? 0 : pulse * 0.12) + p.en / 400); light(cold, p.x, p.y - 28, 58, 0.34); }
@@ -251,6 +277,10 @@ export function createRenderer(canvas, cfg) {
     }
     g.globalCompositeOperation = 'lighter';
 
+    // which way a climb goes, only while it is in reach
+    if (o.hud && !s.locked && p.ground) for (const c of MAP.climbs) if (!c.need || s.save.flags.includes(c.need)) for (const [x, y, dir] of [[climbX(c, c.y1), c.y1, -1], [c.x, c.y, 1]]) if (Math.abs(p.x - x) < 46 && Math.abs(p.y - y) < 4) {
+      const X = Math.round(x - cx), Y = Math.round((dir < 0 ? y - 66 : y + 10) - cy + (calm ? 0 : Math.sin(T * 0.1) * 2)); g.globalCompositeOperation = 'source-over'; for (const [col, r] of [['#140c1e', 6], [CHALK, 4]]) { g.fillStyle = col; for (let i = -r; i <= r; i++) g.fillRect(X + i, Y - dir * Math.abs(i) + (r === 6 ? -1 : 0), 1, r === 6 ? 5 : 3); } g.globalCompositeOperation = 'lighter';
+    }
     // telegraphs: a ring closes on the beat the blow lands. Round = parry it. Diamond = get out of the way.
     const tele = (x, y, due, kind) => { const u = due - s.beat; if (!(u >= -0.12 && u <= 1.6)) return; const r = clamp(Math.round(4 + u * 22), 3, 34), im = props.rings[kind][r - 3]; g.drawImage(im, Math.round(x - cx - im.width / 2), Math.round(y - cy - im.height / 2)); if (u < 0.35) { const c = props.rings[kind][1]; g.drawImage(c, Math.round(x - cx - c.width / 2), Math.round(y - cy - c.height / 2)); } };
     for (const f of s.foes) if (f.st === 'wind') tele(f.x + f.face * 14, f.y - 36, f.due, 0);

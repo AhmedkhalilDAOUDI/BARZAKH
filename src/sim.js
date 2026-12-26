@@ -143,15 +143,27 @@ export function strikePlayer(s, o) {
   return 'hit';
 }
 const set = (p, st) => { p.st = st; p.t = 0; };
-// Ladders, ropes and rough brick. A climb is a line from y down to y1, and its top always meets a ledge.
-export const climbAt = (s) => { const p = s.p; return MAP.climbs.find((c) => Math.abs(p.x - c.x) < 10 && (!c.need || s.save.flags.includes(c.need)) && p.y > c.y - 2 && p.y - PH < c.y1); };
-function climb(s, inp, c) {
-  const p = s.p, dy = inp.up ? -1.9 : inp.down ? 2.4 : 0;
-  p.vx = p.vy = 0; p.ground = false; p.x += clampv(c.x - p.x, -2, 2); if (p.buf !== 'jump') p.buf = null;
+// Ladders, ropes, rough brick and stairs. A climb is a line from its top (x, y) to its foot (x1, y1), as slanted as the painted one.
+// Its top always meets a ledge; so does its foot, unless it hangs.
+// base: where the painted steps stop, when the picture has open floor between them and the walking line.
+export const climbX = (c, y) => c.x + ((c.x1 ?? c.x) - c.x) * clampv((y - c.y) / (c.y1 - c.y), 0, 1);
+// The nearest one within reach that leads the way asked for: -1 up, 1 down.
+export const climbAt = (s, dir) => {
+  const p = s.p, far = (c) => Math.abs(p.x - climbX(c, p.y));
+  return MAP.climbs.filter((c) => far(c) < 14 && (!c.need || s.save.flags.includes(c.need)) && (dir < 0 ? p.y > c.y + 1 && p.y - PH < c.y1 : p.ground && Math.abs(p.y - c.y) < 2)).sort((a, b) => far(a) - far(b))[0];
+};
+function climb(s, inp) {
+  const p = s.p, c = p.way, along = c.k === 'stairs' && inp.x ? Math.sign((c.x - (c.x1 ?? c.x)) * inp.x) : 0, dy = inp.up || (!inp.down && along > 0) ? -1.9 : inp.down || along < 0 ? 2.4 : 0;
+  p.vx = p.vy = 0; p.ground = false; if (p.buf !== 'jump') p.buf = null;
   if (p.buf === 'jump' || p.buf === 'dodge') { p.buf = null; p.noClimb = 16; if (inp.x) p.face = Math.sign(inp.x); p.vx = inp.x * 2.4; p.vy = inp.down ? 0 : -4.6; set(p, inp.down ? 'fall' : 'rise'); emit(s, 'jump', { x: p.x, y: p.y }); return; }
   p.y += dy; p.step += Math.abs(dy); if (p.step > 24) { p.step -= 24; emit(s, 'step', { x: p.x, y: p.y }); }
-  if (p.y <= c.y || p.y >= c.y1) { p.y = clampv(p.y, c.y, c.y1); p.ground = true; p.airDodge = true; set(p, 'idle'); }
+  if (dy && c.k === 'stairs' && c.x1 !== undefined && c.x1 !== c.x) p.face = Math.sign(c.x - c.x1) * -Math.sign(dy);
+  p.x += clampv(climbX(c, p.y) - p.x, -3.5, 3.5);
+  if (p.y >= c.y1 && c.hang) { p.noClimb = 16; return set(p, 'fall'); }
+  // near the foot a step to the side is enough to be off
+  if (p.y <= c.y || p.y >= c.y1 || (inp.x && !along && !c.hang && c.y1 - p.y < 12)) { p.y = p.y <= c.y ? c.y : c.y1; p.ground = true; p.airDodge = true; set(p, 'idle'); }
 }
+const GRAB = 13; // how far under a lip his hands still reach it
 const FREE = new Set(['idle', 'run', 'rise', 'fall', 'land']);
 
 function startMove(s, name) {
@@ -168,10 +180,10 @@ function player(s, inp) {
   p.hold = inp.atk ? p.hold + 1 : 0;
   if (p.en < 40 && p.st !== 'guard') p.en = Math.min(40, p.en + 0.05);
   if (p.st === 'down') { p.vx *= 0.86; p.vy += 0.3; p.ground = move(s, p, PW, PH); if (p.t === 130) emit(s, 'respawn'); return; }
-  if (p.noClimb) p.noClimb--;
-  const c = climbAt(s);
-  if (p.st === 'climb') { if (c) return climb(s, inp, c); set(p, 'fall'); }
-  else if (c && !p.noClimb && !s.locked && FREE.has(p.st) && ((inp.up && p.y > c.y + 1) || (inp.down && !p.buf && p.ground && Math.abs(p.y - c.y) < 2))) { if (!inp.up) p.y = c.y + 3; p.step = 0; set(p, 'climb'); return climb(s, inp, c); }
+  if (p.noClimb) p.noClimb--; if (p.noGrab) p.noGrab--;
+  if (p.st === 'climb') return climb(s, inp);
+  const c = !p.noClimb && !s.locked && FREE.has(p.st) && (inp.up ? climbAt(s, -1) : inp.down && !p.buf && climbAt(s, 1));
+  if (c) { if (!inp.up) p.y = c.y + 3; p.step = 0; p.way = c; set(p, 'climb'); return climb(s, inp); }
 
   const m = movesOf(s)[p.st], steer = inp.x;
   // cancels: dodge and parry always answer quickly, strikes chain once the blow has landed
@@ -187,7 +199,7 @@ function player(s, inp) {
     if (steer) p.face = Math.sign(steer);
     startMove(s, !p.ground ? 'air' : inp.down ? 'sweep' : m && m.then !== 'air' ? m.then : p.comboT && p.combo ? p.combo : 'atk1');
   } else if (p.buf === 'jump' && (loose || p.st === 'charge') && (p.ground || p.coyote > 0)) {
-    if (inp.down && LEDGES.some((l) => Math.abs(p.y - l.y) < 1 && p.x + PW > l.x && p.x - PW < l.x + l.w)) { p.drop = 9; p.y += 1; }
+    if (inp.down && LEDGES.some((l) => Math.abs(p.y - l.y) < 1 && p.x + PW > l.x && p.x - PW < l.x + l.w)) { p.drop = 9; p.noGrab = 26; p.y += 1; }
     else { p.vy = -6.25; emit(s, 'jump', { x: p.x, y: p.y }); }
     p.buf = null; p.ground = false; p.coyote = 0; set(p, 'rise');
   }
@@ -219,7 +231,7 @@ function player(s, inp) {
   } else if (st === 'hurt') { p.vx *= 0.93; if (p.t >= 24) set(p, p.ground ? 'idle' : 'fall'); }
   else {
     // grounded inertia: quick to start, a little weight when stopping or turning
-    const max = 2.75, ac = p.ground ? (Math.sign(steer) !== Math.sign(p.vx) && p.vx ? 0.42 : 0.27) : 0.2;
+    const max = 2.75, ac = p.ground ? (Math.sign(steer) !== Math.sign(p.vx) && p.vx ? 0.52 : 0.3) : 0.22;
     if (steer) { p.vx = clampv(p.vx + steer * ac, -Math.max(max, Math.abs(p.vx) - 0.2), Math.max(max, Math.abs(p.vx) - 0.2)); p.face = Math.sign(steer); } else p.vx *= p.ground ? 0.8 : 0.95;
     if (Math.abs(p.vx) < 0.08) p.vx = 0;
     if (p.ground) {
@@ -234,6 +246,8 @@ function player(s, inp) {
   // variable jump height, soft apex, faster fall
   if (!(p.st === 'dodge' && p.t < 12)) p.vy += p.vy < 0 ? (inp.jump || p.st === 'hurt' ? 0.3 : 0.72) : Math.abs(p.vy) < 0.8 ? 0.22 : 0.36;
   p.vy = Math.min(p.vy, 7.5);
+  // a jump that falls just short of a ledge ends with hands on its lip, and he pulls himself up
+  if (!p.ground && !p.noGrab && !inp.down && (steer || inp.up || inp.jump) && FREE.has(p.st) && p.vy > -1) { const l = LEDGES.find((q) => p.y > q.y && p.y - q.y <= GRAB && p.x + PW > q.x && p.x - PW < q.x + q.w); if (l) { p.vy = 0; p.y = Math.max(l.y, p.y - 3); } }
   const was = p.ground, fell = p.vy;
   p.ground = move(s, p, PW, PH);
   if (p.ground) { p.coyote = 6; p.airDodge = true; if (!was) { emit(s, 'land', { x: p.x, y: p.y, v: fell }); if (FREE.has(p.st)) set(p, 'land'); } } else if (p.coyote) p.coyote--;

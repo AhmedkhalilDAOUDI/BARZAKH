@@ -9,7 +9,7 @@ const sheet = (k, left, right, floor) => {
   return {
     w: X(right), X, Y,
     ledge: (x0, x1, y) => ({ x: X(x0), y: Y(y), w: X(x1) - X(x0) }), steps: (...q) => q.map(([x0, x1, y]) => ({ x: X(x0), y: Y(y), w: X(x1) - X(x0) })),
-    climb: (x, y, y1, k2 = 'ladder') => ({ x: X(x), y: Y(y), y1: y1 === undefined ? G : Y(y1), k: k2 }),
+    climb: (x, y, y1, k2 = 'ladder', x1 = x) => ({ x: X(x), y: Y(y), x1: X(x1), y1: y1 === undefined ? G : Y(y1), k: k2 }), // x at the top, x1 at the foot
     door: (id, x, to, t, y, more) => ({ id, x: X(x), y: Y(y), to, t, ...more }), glow: (...q) => q.map(([x, y, r]) => [X(x), Y(y), r]), at: (o, x, y) => ({ ...o, x: X(x), y: Y(y) || G }),
   };
 };
@@ -31,15 +31,15 @@ export const REGIONS = (room) => {
     tint: [150, 160, 158],
     doors: [s.door('rs-main', 120, 'rabat-in', 'Under the ramparts'), s.door('rs-salon', 645, 'ra-in', 'A house with two doors'), s.door('rs-barber', 685, 'rb-in', 'Barber', 645), s.door('rs-gallery', 1288, 'ra-up', 'The upper rooms', 518), s.door('rs-keep', 2093, 'rf-in', 'The watchtower', 478)],
     lamps: [{ id: 'kasbahlane', x: s.X(420), name: 'The kasbah' }],
-    climbs: [s.climb(1605, 518, undefined, 'stairs'), s.climb(1995, 478)],
+    climbs: [s.climb(1536, 518, undefined, 'stairs', 1665), s.climb(1980, 478, undefined, 'ladder', 2032)],
     ledges: [...s.steps([285, 430, 900], [325, 470, 800], [370, 515, 710]), s.ledge(520, 745, 645), s.ledge(935, 1640, 518), s.ledge(745, 915, 505), s.ledge(1885, 2225, 478)],
     finds: [s.at({ id: 'rabat-key' }, 800, 505)], foes: [s.at({ k: 'ghoul' }, 1180), s.at({ k: 'ghoul', twin: true }, 1880), s.at({ k: 'caller' }, 1420, 518)],
-    animals: [{ ...s.at({ k: 'cat' }, 300), w: 40 }, { ...s.at({ k: 'stork' }, 2180, 478), w: 14 }, { ...s.at({ k: 'pigeon' }, 2380), w: 40 }], hints: [{ x0: s.X(1570), x1: s.X(1650), t: 'Hold {up} to take the stairs' }],
+    animals: [{ ...s.at({ k: 'cat' }, 300), w: 40 }, { ...s.at({ k: 'stork' }, 2180, 478), w: 14 }, { ...s.at({ k: 'pigeon' }, 2380), w: 40 }], hints: [{ x0: s.X(1628), x1: s.X(1702), t: 'Hold {up} to take the stairs' }],
     glow: s.glow([245, 665, 80], [378, 440, 60], [932, 660, 80], [1288, 630, 80], [1672, 655, 80]),
   }));
   house('rabat', 'salon', 'The house with two doors', [52, 1238, 650], (s) => ({
     doors: [s.door('ra-in', 130, 'rs-salon', 'The kasbah'), s.door('ra-up', 1000, 'rs-gallery', 'The gallery', 392), s.door('ra-store', 1165, 'rc-in', 'Store', undefined, shut('rabat-key2', 'Locked. The plate has a little ship on it.'))],
-    climbs: [s.climb(1030, 392, undefined, 'stairs')], ledges: [s.ledge(950, 1085, 392)], animals: [{ ...s.at({ k: 'calico' }, 660), w: 50 }], glow: s.glow([398, 230, 100], [892, 230, 100], [284, 305, 70], [645, 315, 70]),
+    climbs: [s.climb(991, 392, undefined, 'stairs', 1053)], ledges: [s.ledge(950, 1085, 392)], animals: [{ ...s.at({ k: 'calico' }, 660), w: 50 }], glow: s.glow([398, 230, 100], [892, 230, 100], [284, 305, 70], [645, 315, 70]),
   }));
   house('rabat', 'barber', 'The barber\'s shop', [1338, 2398, 650], (s) => ({ doors: [s.door('rb-in', 1412, 'rs-barber', 'The kasbah')], folk: [s.at({ id: 'younes' }, 1880)], glow: s.glow([1688, 225, 120], [2287, 260, 90]) }));
   house('rabat', 'fort', 'The old battery', [52, 1238, 1360], (s) => ({
@@ -47,7 +47,7 @@ export const REGIONS = (room) => {
     ledges: s.steps([890, 1095, 1275], [890, 1060, 1195], [885, 1015, 1115]), foes: [s.at({ k: 'ghoul' }, 560)], glow: s.glow([232, 1080, 100], [1056, 1080, 100], [724, 1210, 70]),
   }));
   house('rabat', 'store', 'The captains\' store', [1305, 2560, 1360], (s) => ({
-    tint: [184, 176, 196], doors: [s.door('rc-in', 1412, 'ra-store', 'The house with two doors'), s.door('rc-out', 2440, 'rf-store', 'The old battery')], climbs: [s.climb(2185, 860)], ledges: [s.ledge(2095, 2275, 860)],
+    tint: [184, 176, 196], doors: [s.door('rc-in', 1412, 'ra-store', 'The house with two doors'), s.door('rc-out', 2440, 'rf-store', 'The old battery')], climbs: [s.climb(2165, 860, undefined, 'ladder', 2208)], ledges: [s.ledge(2095, 2275, 860)],
     finds: [s.at({ id: 'rabat-tale' }, 1850)], animals: [{ ...s.at({ k: 'cat' }, 2010), w: 30 }], glow: s.glow([1647, 1000, 110], [2050, 1055, 110]),
   }));
 
@@ -63,7 +63,7 @@ export const REGIONS = (room) => {
   }));
   house('tangier', 'cafe', 'Café of the two seas', [1322, 2527, 650], (s) => ({ doors: [s.door('tc-in', 1405, 'ts-cafe', 'The port stairs'), s.door('tc-up', 2445, 'ts-blue', 'Up through the hill')], folk: [s.at({ id: 'hamza' }, 2080)], glow: s.glow([1594, 255, 110], [2257, 255, 110]) }));
   house('tangier', 'home', 'The captain\'s house', [50, 1255, 650], (s) => ({
-    doors: [s.door('th-in', 140, 'ts-roof', 'The roofs'), s.door('th-out', 1190, 'ts-home', 'The sea wall')], climbs: [s.climb(1010, 360, undefined, 'stairs')], ledges: [s.ledge(930, 1050, 360)],
+    doors: [s.door('th-in', 140, 'ts-roof', 'The roofs'), s.door('th-out', 1190, 'ts-home', 'The sea wall')], climbs: [s.climb(968, 360, undefined, 'stairs', 1049)], ledges: [s.ledge(930, 1050, 360)],
     finds: [s.at({ id: 'tangier-key' }, 962, 360)], animals: [{ ...s.at({ k: 'calico' }, 640), w: 60 }], glow: s.glow([382, 280, 100], [622, 260, 100], [671, 240, 60]),
   }));
   house('tangier', 'depot', 'The harbour store', [50, 1255, 1360], (s) => ({
@@ -81,14 +81,14 @@ export const REGIONS = (room) => {
     tint: [130, 142, 186],
     doors: [s.door('cs-main', 690, 'chaouen-in', 'The blue gate'), s.door('cs-house', 210, 'ch-in', 'A blue house', 705), s.door('cs-window', 825, 'ch-up', 'A small blue door', 548), s.door('cs-side', 1600, 'ch-out', 'A brown door'), s.door('cs-weaver', 1865, 'cw-in', 'Weaver', 645), s.door('cs-loft', 205, 'cl-in', 'The highest door', 350), s.door('cs-roof', 1597, 'cw-up', 'A door over the bridge', 380), s.door('cs-spring', 1265, 'cv-in', 'The iron grille', undefined, shut('chaouen-key2', 'An iron grille. Behind it, water, a long way in.'))],
     lamps: [{ id: 'bluestairs', x: s.X(890), name: 'The blue stairs' }],
-    climbs: [s.climb(780, 548, 680), s.climb(1620, 380, 480)],
+    climbs: [s.climb(789, 548, 680, 'ladder', 770), s.climb(1598, 380, 480, 'ladder', 1632)],
     ledges: [...s.steps([60, 260, 930], [120, 330, 840], [170, 370, 760]), s.ledge(170, 430, 705), ...s.steps([360, 560, 640], [440, 620, 590]), s.ledge(490, 848, 548), s.ledge(570, 850, 680), ...s.steps([440, 590, 500], [400, 530, 450], [340, 480, 400]), s.ledge(100, 345, 350),
       s.ledge(850, 1080, 500), s.ledge(945, 1640, 380), s.ledge(1390, 1745, 480), s.ledge(1050, 1450, 765), ...s.steps([2150, 2400, 940], [1850, 2140, 850], [1750, 1960, 760]), s.ledge(1745, 2000, 645)],
     foes: [s.at({ k: 'ghoul' }, 1380), s.at({ k: 'ghoul', twin: true }, 2250), s.at({ k: 'caller' }, 1250, 765)],
     animals: [{ ...s.at({ k: 'cat' }, 1100, 380), w: 40 }, { ...s.at({ k: 'calico' }, 700, 548), w: 30 }, { ...s.at({ k: 'pigeon' }, 1500, 480), w: 24 }, { ...s.at({ k: 'cat' }, 2480), w: 30 }], glow: s.glow([320, 170, 70], [290, 530, 80], [890, 270, 80], [997, 615, 80], [1497, 605, 80], [1987, 470, 70]),
   }));
   house('chaouen', 'house', 'The house on three levels', [82, 1246, 645], (s) => ({
-    doors: [s.door('ch-in', 145, 'cs-house', 'The stairs'), s.door('ch-out', 1190, 'cs-side', 'The lower lane'), s.door('ch-up', 770, 'cs-window', 'The upper lane', 415)], climbs: [s.climb(1010, 415, undefined, 'stairs')], ledges: [s.ledge(715, 1060, 415)],
+    doors: [s.door('ch-in', 145, 'cs-house', 'The stairs'), s.door('ch-out', 1190, 'cs-side', 'The lower lane'), s.door('ch-up', 770, 'cs-window', 'The upper lane', 415)], climbs: [s.climb(964, 415, undefined, 'stairs', 1047)], ledges: [s.ledge(715, 1060, 415)],
     animals: [{ ...s.at({ k: 'calico' }, 480), w: 40 }], glow: s.glow([521, 310, 130]),
   }));
   house('chaouen', 'weaver', 'The weaver\'s room', [1328, 2495, 640], (s) => ({ doors: [s.door('cw-in', 1388, 'cs-weaver', 'The upper path'), s.door('cw-up', 2435, 'cs-roof', 'The bridge')], folk: [s.at({ id: 'mfeddal' }, 1880)], glow: s.glow([1811, 285, 110], [2202, 275, 110]) }));
@@ -105,24 +105,24 @@ export const REGIONS = (room) => {
     tint: [164, 146, 156],
     doors: [s.door('fs-main', 100, 'fes-in', 'The upper lane'), s.door('fs-far', 2490, 'fes-far', 'Unbolt the door', undefined, bolt('fes-bolt')), s.door('fs-riad', 790, 'fr-in', 'A riad', 675), s.door('fs-side', 1520, 'fr-out', 'A side door', 685), s.door('fs-high', 1640, 'fr-up', 'The upper gallery', 410), s.door('fs-salon', 938, 'ft-in', 'Tea room', 410), s.door('fs-tan', 1995, 'fv-in', 'The hide loft', 685), s.door('fs-books', 2500, 'fb-out', 'A brick arch', 455, shut('fes-key2', 'Locked. Someone has written on the wood: silence, please.'))],
     lamps: [{ id: 'coveredsouk', x: s.X(400), name: 'The covered souk' }],
-    climbs: [s.climb(632, 760), s.climb(1580, 410, 685), s.climb(1880, 410, 685)],
+    climbs: [s.climb(636, 760, undefined, 'ladder', 595), s.climb(1529, 410, 685, 'ladder', 1600), s.climb(1825, 410, 685, 'ladder', 1926), s.climb(1518, 760, undefined, 'ladder', 1484)],
     ledges: [s.ledge(600, 800, 760), s.ledge(640, 830, 675), ...s.steps([600, 690, 600], [570, 650, 530]), s.ledge(262, 568, 470), s.ledge(888, 1720, 685), ...s.steps([1590, 1700, 920], [1550, 1650, 840], [1500, 1600, 760]), s.ledge(895, 1680, 410), s.ledge(1740, 2285, 685), ...s.steps([2310, 2420, 920], [2270, 2370, 840], [2220, 2320, 760]), s.ledge(1740, 1945, 410), s.ledge(1990, 2310, 500), s.ledge(2315, 2565, 455)],
     foes: [s.at({ k: 'ghoul' }, 1250), s.at({ k: 'ghoul', twin: true }, 2050), s.at({ k: 'caller' }, 1200, 685)],
     animals: [{ ...s.at({ k: 'donkey' }, 900), w: 50 }, { ...s.at({ k: 'cat' }, 400, 470), w: 40 }, { ...s.at({ k: 'pigeon' }, 1840, 410), w: 20 }], glow: s.glow([255, 620, 80], [315, 650, 70], [588, 650, 80], [1044, 230, 80], [1533, 230, 80], [1960, 550, 70], [2373, 680, 90]),
   }));
   house('fes', 'riad', 'The riad of the two galleries', [73, 1243, 640], (s) => ({
-    doors: [s.door('fr-in', 165, 'fs-riad', 'The souk'), s.door('fr-out', 1155, 'fs-side', 'The side door'), s.door('fr-up', 970, 'fs-high', 'The high gallery', 408)], climbs: [s.climb(1010, 408, undefined, 'stairs')], ledges: [s.ledge(290, 1040, 408)],
+    doors: [s.door('fr-in', 165, 'fs-riad', 'The souk'), s.door('fr-out', 1155, 'fs-side', 'The side door'), s.door('fr-up', 970, 'fs-high', 'The high gallery', 408)], climbs: [s.climb(964, 408, undefined, 'stairs', 1067)], ledges: [s.ledge(290, 1040, 408)],
     animals: [{ ...s.at({ k: 'calico' }, 420), w: 30 }], glow: s.glow([375, 300, 90], [643, 295, 120], [921, 300, 90]),
   }));
   house('fes', 'salon', 'The tea room', [73, 1115, 1310], (s) => ({
-    doors: [s.door('ft-in', 165, 'fs-salon', 'The high gallery'), s.door('ft-books', 965, 'fb-in', 'Library', 1110, shut('fes-key2', 'Locked. Someone has written on the wood: silence, please.'))], climbs: [s.climb(1005, 1110, undefined, 'stairs')], ledges: [s.ledge(920, 1045, 1110)],
+    doors: [s.door('ft-in', 165, 'fs-salon', 'The high gallery'), s.door('ft-books', 965, 'fb-in', 'Library', 1110, shut('fes-key2', 'Locked. Someone has written on the wood: silence, please.'))], climbs: [s.climb(986, 1110, undefined, 'stairs', 1072)], ledges: [s.ledge(920, 1045, 1110)],
     folk: [s.at({ id: 'idriss' }, 630)], glow: s.glow([410, 970, 120], [627, 1005, 90], [845, 970, 120]),
   }));
   house('fes', 'tannery', 'The hide loft', [1334, 2370, 655], (s) => ({
-    doors: [s.door('fv-in', 1412, 'fs-tan', 'The gallery')], climbs: [s.climb(2280, 428)], ledges: [s.ledge(1980, 2310, 428)], finds: [s.at({ id: 'fes-key' }, 2050, 428)], foes: [s.at({ k: 'ghoul' }, 1980)], glow: s.glow([1918, 380, 120], [1700, 600, 60], [2130, 600, 60]),
+    doors: [s.door('fv-in', 1412, 'fs-tan', 'The gallery')], climbs: [s.climb(2259, 428, undefined, 'ladder', 2321)], ledges: [s.ledge(1980, 2310, 428)], finds: [s.at({ id: 'fes-key' }, 2050, 428)], foes: [s.at({ k: 'ghoul' }, 1980)], glow: s.glow([1918, 380, 120], [1700, 600, 60], [2130, 600, 60]),
   }));
   house('fes', 'library', 'The quiet library', [1334, 2503, 1320], (s) => ({
-    doors: [s.door('fb-in', 1425, 'ft-books', 'The tea room'), s.door('fb-out', 2425, 'fs-books', 'The souk')], climbs: [s.climb(1615, 1055), s.climb(2240, 1055, undefined, 'stairs')], ledges: [s.ledge(1440, 2270, 1055)], finds: [s.at({ id: 'fes-tale' }, 1920, 1055)],
+    doors: [s.door('fb-in', 1425, 'ft-books', 'The tea room'), s.door('fb-out', 2425, 'fs-books', 'The souk')], climbs: [s.climb(1631, 1055, undefined, 'ladder', 1600), s.climb(2216, 1055, undefined, 'stairs', 2304)], ledges: [s.ledge(1440, 2270, 1055)], finds: [s.at({ id: 'fes-tale' }, 1920, 1055)],
     animals: [{ ...s.at({ k: 'cat' }, 1930), w: 30 }], glow: s.glow([1694, 935, 110], [2142, 935, 110], [1800, 1115, 70], [2035, 1115, 70]),
   }));
 
@@ -132,16 +132,16 @@ export const REGIONS = (room) => {
     tint: [146, 140, 190], weather: 'snow',
     doors: [s.door('as-main', 735, 'atlas-in', 'Imilchil road'), s.door('as-low', 312, 'ah-in', 'A house of earth', 870), s.door('as-mid', 420, 'ah-out', 'A house of earth, upper door', 560), s.door('as-top', 190, 'ak-in', 'A kitchen', 438), s.door('as-cave', 1120, 'av-in', 'A cave', undefined, shut('atlas-key2', 'An old net hangs across it, and every knot is frozen. You would need to know which one to pull.')), s.door('as-high', 1460, 'av-out', 'The upper cave', 625, shut('atlas-key2', 'An old net hangs across it, and every knot is frozen. You would need to know which one to pull.')), s.door('as-tower', 2195, 'ar-in', 'The tower', 580)],
     lamps: [{ id: 'villagepath', x: s.X(600), name: 'The village path' }],
-    climbs: [s.climb(510, 560, 645), s.climb(300, 298, 438), s.climb(1033, 745), s.climb(1330, 360, 625)],
+    climbs: [s.climb(498, 560, 645, 'ladder', 522), s.climb(278, 298, 438, 'ladder', 319), s.climb(1033, 745), s.climb(1330, 360, 625)],
     ledges: [s.ledge(245, 350, 940), s.ledge(100, 610, 870), s.ledge(90, 200, 800), s.ledge(40, 130, 735), s.ledge(100, 385, 682), s.ledge(215, 300, 625), s.ledge(270, 630, 560), s.ledge(440, 650, 645), s.ledge(215, 310, 500), s.ledge(0, 530, 438), s.ledge(65, 320, 298),
       s.ledge(1250, 1360, 925), s.ledge(1290, 1560, 860), s.ledge(1170, 1290, 800), s.ledge(850, 1180, 745), s.ledge(1150, 1260, 690), s.ledge(1270, 1860, 625), s.ledge(1240, 1350, 560), s.ledge(870, 1250, 505), s.ledge(1200, 1650, 360), s.ledge(1230, 1320, 305), s.ledge(880, 1230, 250), s.ledge(1860, 2215, 580)],
     finds: [s.at({ id: 'atlas-key' }, 960, 250)], foes: [s.at({ k: 'ghoul' }, 1450), s.at({ k: 'ghoul', twin: true }, 2150), s.at({ k: 'caller' }, 1700, 625)],
     animals: [{ ...s.at({ k: 'goat' }, 200, 870), w: 40 }, { ...s.at({ k: 'goat' }, 1000, 505), w: 40 }, { ...s.at({ k: 'sheep' }, 480), w: 60 }, { ...s.at({ k: 'eagle' }, 1500, 360), w: 14 }], glow: s.glow([1660, 835, 90], [2492, 850, 90]),
   }));
   house('atlas', 'house', 'The house of earth', [70, 1252, 640], (s) => ({ doors: [s.door('ah-in', 185, 'as-low', 'The yard'), s.door('ah-out', 1140, 'as-mid', 'The upper terrace')], animals: [{ ...s.at({ k: 'cat' }, 560), w: 50 }], glow: s.glow([661, 290, 140]) }));
-  house('atlas', 'kitchen', 'The kitchen', [1324, 2342, 635], (s) => ({ doors: [s.door('ak-in', 1445, 'as-top', 'The roofs')], climbs: [s.climb(1585, 285)], ledges: [s.ledge(1440, 1640, 285)], lamps: [], animals: [{ ...s.at({ k: 'calico' }, 1950), w: 40 }], glow: s.glow([1755, 530, 130], [1968, 280, 110]) }));
+  house('atlas', 'kitchen', 'The kitchen', [1324, 2342, 635], (s) => ({ doors: [s.door('ak-in', 1445, 'as-top', 'The roofs')], climbs: [s.climb(1597, 285, undefined, 'ladder', 1554)], ledges: [s.ledge(1440, 1640, 285)], lamps: [], animals: [{ ...s.at({ k: 'calico' }, 1950), w: 40 }], glow: s.glow([1755, 530, 130], [1968, 280, 110]) }));
   house('atlas', 'refuge', 'The refuge in the tower', [70, 1252, 1325], (s) => ({
-    doors: [s.door('ar-in', 185, 'as-tower', 'The rope bridge'), s.door('ar-far', 1130, 'atlas-far', 'Unbolt the door', undefined, bolt('atlas-bolt'))], climbs: [s.climb(880, 1000, undefined, 'stairs')], ledges: [s.ledge(860, 1097, 1000)], folk: [s.at({ id: 'ali' }, 480)], glow: s.glow([281, 1060, 100], [613, 1070, 100], [1048, 1100, 100]),
+    doors: [s.door('ar-in', 185, 'as-tower', 'The rope bridge'), s.door('ar-far', 1130, 'atlas-far', 'Unbolt the door', undefined, bolt('atlas-bolt'))], climbs: [{ ...s.climb(897, 1000, undefined, 'stairs', 544), base: 366 }], ledges: [s.ledge(860, 1097, 1000)], folk: [s.at({ id: 'ali' }, 480)], glow: s.glow([281, 1060, 100], [613, 1070, 100], [1048, 1100, 100]),
   }));
   house('atlas', 'cave', 'The shepherds\' cave', [1340, 2500, 1310], (s) => ({
     tint: [184, 174, 194], doors: [s.door('av-in', 1405, 'as-cave', 'The foot of the cliff'), s.door('av-out', 2425, 'as-high', 'The ledge')], ledges: [...s.steps([2050, 2220, 1220], [2110, 2290, 1130], [2090, 2240, 1060]), s.ledge(1975, 2160, 990)], finds: [s.at({ id: 'atlas-tale' }, 2050, 990)],

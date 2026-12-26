@@ -5,6 +5,8 @@ import { G, ARENA, VEILS } from '../src/level.js';
 import { MAPS } from '../src/maps.js';
 
 const NONE = { x: 0 };
+// the ends of a climb: its top stands at x, its foot at x1
+const ends = (c) => [[c.x, c.y], ...(c.hang ? [] : [[c.x1 ?? c.x, c.y1]])], meets = (c, q) => ends(c).some(([x, y]) => q.y === y && x >= q.x && x <= q.x + q.w);
 const rig = (o = {}) => {
   const s = createSim({ ...freshSave(), ...o.save }, o.opts); let f = 0;
   s.foes = []; s.p.inv = 0; if (o.x) s.p.x = o.x;
@@ -112,7 +114,7 @@ for (const m of SIX) {
   test(`${m.id}: ground plan holds together`, () => {
     const tops = [{ x: 0, y: G, w: m.w }, ...m.solids.slice(3), ...m.ledges], solid = (x, y) => m.solids.some((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
     // jumps, drops and ladders from the street lead to every platform
-    const got = new Set([tops[0]]), on = (c, q) => (q.y === c.y || q.y === c.y1) && c.x >= q.x && c.x <= q.x + q.w;
+    const got = new Set([tops[0]]), on = (c, q) => meets(c, q);
     for (const q of got) for (const l of tops) if ((q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || m.climbs.some((c) => on(c, q) && on(c, l))) got.add(l);
     for (const l of tops) assert.ok(got.has(l), `out of reach: ${JSON.stringify(l)}`);
     for (const q of [...m.lamps, ...m.folk]) assert.ok(!solid(q.x, G - 10), `${q.id} is inside a wall`);
@@ -161,7 +163,7 @@ const explore = (start, open = [], cut = []) => {
       const [m, i, z] = todo.pop(), k = key(m, i, z); if (seen.has(k)) continue; seen.add(k); const P = plats[m.id], q = P[i], on = (o) => (o.y || G) === q.y && o.x >= q.x && o.x <= q.x + q.w && side(m, o.x) === z;
       zones(m, q).forEach((b) => crossing(m)(z, b) && todo.push([m, i, b]));
       P.forEach((r, j) => { if (j !== i && !(q.y === G && r.y === G) && q.y - r.y <= 58 && r.x - (q.x + q.w) < 62 && q.x - (r.x + r.w) < 62) for (const b of zones(m, r)) if (b === z) todo.push([m, j, b]); });
-      for (const c of m.climbs) if ((!c.need || has(c.need)) && side(m, c.x) === z && c.x >= q.x && c.x <= q.x + q.w && (q.y === c.y || q.y === c.y1)) P.forEach((r, j) => { if ((r.y === c.y || r.y === c.y1) && c.x >= r.x && c.x <= r.x + r.w) todo.push([m, j, side(m, c.x)]); });
+      for (const c of m.climbs) if ((!c.need || has(c.need)) && side(m, c.x) === z && meets(c, q)) P.forEach((r, j) => { if (meets(c, r)) todo.push([m, j, side(m, c.x)]); });
       for (const o of [...m.folk, ...m.finds, ...m.lamps, ...m.picks]) if (on(o)) things.add(o.id);
       for (const o of m.finds) if (on(o)) FINDS[o.id].flags.forEach((f) => flags.add(f));
       for (const g of m.gates) if (on({ x: g.from })) flags.add(g.id);
@@ -197,7 +199,7 @@ test('quarter: no place is a trap, whatever has or has not been done', () => {
 });
 test('quarter: a plain walk through the rules: ladder, door, rope, bolt', () => {
   const s = rig(); const to = (id) => { const [m] = doorAt(id); assert.ok(useDoor(s, m.doors.find((d) => d.id === id)), id); s.foes = []; };
-  to('l-spice'); assert.equal(s.p.x, doorAt('sp-lane')[1].x); s.p.x = 202; s.run(90, { x: 0, up: true }); assert.equal(s.p.y, 288); assert.equal(s.p.st, 'idle');
+  to('l-spice'); assert.equal(s.p.x, doorAt('sp-lane')[1].x); s.p.x = 202; for (let i = 0; i < 90 && s.p.y > 288; i++) s.run(1, { x: 0, up: true }); assert.equal(s.p.y, 288); assert.equal(s.p.st, 'idle');
   s.run(4, { x: 0, down: true }); assert.equal(s.p.st, 'climb'); s.run(1, { x: 1, jumpP: 1 }); assert.notEqual(s.p.st, 'climb'); s.run(90); assert.ok(s.p.ground);
   s.p.x = 202; s.p.y = G; s.run(30, { x: 0, up: true }); const y = s.p.y; s.run(30); assert.equal(s.p.y, y, 'hangs still');
   const c = doorAt('cf-down')[1]; assert.equal(useDoor(s, c), false); const bolt = doorAt('l-cellar')[1]; assert.equal(useDoor(s, bolt), false); to('ce-out'); assert.ok(s.p.x > 2388); to('l-cellar');
@@ -215,6 +217,20 @@ test('quarter: a tall block has a step on both sides', () => {
 test('ids of doors, people, finds and lamps are unique across every room', () => {
   for (const k of ['doors', 'folk', 'finds', 'lamps', 'gates']) { const ids = ROOMS.flatMap((m) => m[k].map((q) => q.id)); assert.deepEqual(ids.filter((q, i) => ids.indexOf(q) !== i), []); }
 });
+test('stairs are walked along their slope, and a ladder is left by a step at its foot', () => {
+  const m = ROOMS.find((q) => q.id === 'twin'), c = m.climbs[0], s = rig({ save: { lamp: 'twinlamp', lit: ['twinlamp'] } }); s.p.x = c.x1; s.p.y = G;
+  s.run(1, { x: 0, up: true }); assert.equal(s.p.st, 'climb'); let seen = 0;
+  for (let i = 0; i < 90 && s.p.st === 'climb'; i++) { s.run(1, { x: 1 }); if (s.p.st === 'climb') { seen++; assert.ok(Math.abs(s.p.x - (c.x + (c.x1 - c.x) * (s.p.y - c.y) / (c.y1 - c.y))) < 4, `off the steps at ${s.p.x},${s.p.y}`); } }
+  assert.ok(seen > 20); assert.equal(s.p.y, c.y); assert.ok(s.p.ground);
+});
+test('a jump that falls just short of a ledge is saved by the hands, unless he asks to go down', () => {
+  const go = (inp, n = 30) => { const s = rig({ x: 700 }); s.p.y = 366; s.p.x = 768; s.p.vy = 0.2; s.p.ground = false; s.p.coyote = 0; s.p.st = 'fall'; s.run(n, inp); return s.p.y; };
+  assert.equal(go({ x: 1 }, 8), 354); assert.equal(go({ x: 0, down: true }), G); assert.equal(go(NONE), G);
+});
+test('every surface in the game can be reached and left again with the real rules, and every climb arrives', async () => {
+  const { audit } = await import('../tools/routes.mjs'); for (const m of ROOMS) assert.deepEqual(audit(m).bad, [], m.id);
+  const c = structuredClone(ROOMS.find((q) => q.id === 'twin')); c.ledges.push({ x: 300, y: 90, w: 40 }); assert.equal(audit(c).bad.length, 1, 'the audit can see a fault');
+});
 // ---- the seven districts ----
 const DISTRICT = ROOMS.filter((m) => m.id in FLOOR);
 test('districts: all seven can be walked to from the first stop, and lead nowhere past the bar', () => {
@@ -225,10 +241,10 @@ test('districts: all seven can be walked to from the first stop, and lead nowher
 });
 test('districts: every place to stand has a way up, and everything stands on something', () => {
   for (const m of DISTRICT) {
-    const T = tops(m), got = new Set([T[0]]), on = (c, q) => [c.y, c.y1].includes(q.y) && c.x >= q.x && c.x <= q.x + q.w;
+    const T = tops(m), got = new Set([T[0]]), on = (c, q) => meets(c, q);
     for (const q of got) for (const l of T) if ((q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || m.climbs.some((c) => on(c, q) && on(c, l))) got.add(l);
     for (const l of T) assert.ok(got.has(l), `${m.id}: out of reach ${JSON.stringify(l)}`);
-    for (const c of m.climbs) for (const y of [c.y, c.y1]) assert.ok(T.some((q) => q.y === y && c.x >= q.x && c.x <= q.x + q.w), `${m.id}: climb at ${c.x} ends in the air at ${y}`);
+    for (const c of m.climbs) for (const [x, y] of ends(c)) assert.ok(T.some((q) => q.y === y && x >= q.x && x <= q.x + q.w), `${m.id}: climb at ${x} ends in the air at ${y}`);
     for (const q of [...m.foes, ...m.finds, ...m.lamps, ...m.doors]) assert.ok(T.some((t) => t.y === (q.y || G) && q.x > t.x && q.x < t.x + t.w), `${m.id}: nothing under ${q.id || q.k}`);
     const spots = [...m.doors, ...m.lamps, ...m.finds]; for (const a of spots) for (const b of spots) if (a !== b && (a.y || G) === (b.y || G)) assert.ok(Math.abs(a.x - b.x) >= 30, `${m.id}: ${a.id} and ${b.id} overlap`);
   }
@@ -263,8 +279,8 @@ for (const main of SIX) {
   });
   test(`${r}: every platform stands on a route up, and nobody waits in a wall`, () => {
     for (const m of own.filter((q) => q.region)) {
-      const T = tops(m); for (const l of m.ledges) assert.ok(T.some((q) => q !== l && q.y > l.y && q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || T.some((q) => q.y < l.y && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || m.climbs.some((c) => [c.y, c.y1].includes(l.y) && c.x >= l.x && c.x <= l.x + l.w), `${m.id}: out of reach ${JSON.stringify(l)}`);
-      for (const c of m.climbs) for (const y of [c.y, c.y1]) assert.ok(T.some((q) => q.y === y && c.x >= q.x && c.x <= q.x + q.w), `${m.id}: climb at ${c.x} ends in the air at ${y}`);
+      const T = tops(m); for (const l of m.ledges) assert.ok(T.some((q) => q !== l && q.y > l.y && q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || T.some((q) => q.y < l.y && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || m.climbs.some((c) => meets(c, l)), `${m.id}: out of reach ${JSON.stringify(l)}`);
+      for (const c of m.climbs) for (const [x, y] of ends(c)) assert.ok(T.some((q) => q.y === y && x >= q.x && x <= q.x + q.w), `${m.id}: climb at ${x} ends in the air at ${y}`);
       for (const q of [...m.foes, ...m.finds, ...m.folk, ...m.lamps]) assert.ok(T.some((t) => t.y === (q.y || G) && q.x > t.x && q.x < t.x + t.w), `${m.id}: nothing under ${q.id || q.k}`);
       for (const q of [...m.doors, ...m.lamps, ...m.folk, ...m.finds]) assert.ok(q.x > 12 && q.x < m.w - 20, `${m.id}: ${q.id} is in the wall`);
       const spots = [...m.doors, ...m.lamps, ...m.folk, ...m.finds]; for (const a of spots) for (const b of spots) if (a !== b && (a.y || G) === (b.y || G)) assert.ok(Math.abs(a.x - b.x) >= 30, `${m.id}: ${a.id} and ${b.id} overlap`);

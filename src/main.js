@@ -15,7 +15,7 @@ import { loadQuarter, hasFace, drawPortrait, pics } from './quarter.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'casa-unseen-v1', body = document.body;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cfg = { master: 0.8, music: 0.7, sfx: 0.8, mute: false, window: 'standard', assist: false, calm: reduced };
+const cfg = { master: 0.8, music: 0.7, sfx: 0.8, mute: false, window: 'standard', assist: false, calm: reduced, contrast: matchMedia('(prefers-contrast: more)').matches };
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: play on without saving */ } };
 const known = (v, like) => Object.fromEntries(Object.entries(like).map(([k, d]) => [k, v && typeof v[k] === typeof d && Array.isArray(v[k]) === Array.isArray(d) ? v[k] : d]));
@@ -323,7 +323,8 @@ function frame(now) {
       : find ? { t: FINDS[find.id].t, go: () => { const F = FINDS[find.id]; raise(...F.flags); audio.play('charged', { g: 0.6 }); say(F.lines.map((t) => ({ t })), resume); } } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : away ? { t: `${nameOf(away.id)} is indoors. Wait for morning`, go: turnDay } : guard ? { t: 'Nothing knocks by day. Wait for nightfall', go: turnDay } : null;
     const says = `${day ? 'Day' : 'Night'} ${hour(sim.save.clock)}`; boxed($('hour'), 'textContent', says); boxed($('turn'), 'textContent', (device === 'key' ? 'T: ' : '') + (day ? 'make it night' : 'make it day').replace(/^m/, device === 'key' ? 'm' : 'M'));
     let h = near ? (device === 'touch' ? '' : words(`{up}: ${near.t}`)) : ''; if (!h && !sim.locked) { const q = HINTS.find((q) => p.x > q.x0 && p.x < q.x1 && (!q.need || save.picks.includes(q.need)) && (!q.lack || !save.picks.includes(q.lack)) && (!q.veil || !save.broken.includes(q.veil)) && (!q.needflag || has(q.needflag)) && (!q.lackflag || !has(q.lackflag))); if (q) h = words(q.t); }
-    $('hint').classList.toggle('on', !!h); if (h) boxed($('hint'), 'textContent', h); const hang = !near && !!climbAt(sim); boxed($('t-act'), 'hidden', !near && !hang); if (near || hang) boxed($('t-act'), 'textContent', near ? near.t : 'Climb');
+    const rise = !near && climbAt(sim, -1), down = !near && !rise && climbAt(sim, 1), WAY = { stairs: 'Take the stairs', ladder: 'Climb the ladder', rope: 'Climb the rope', rough: 'Climb the wall' }; if (!h && p.ground && !sim.locked && Math.abs(p.vx) < 0.5 && (rise || down) && device !== 'touch') h = words(rise ? `{up}: ${WAY[rise.k]}` : `{down}: Go down`);
+    $('hint').classList.toggle('on', !!h); if (h) boxed($('hint'), 'textContent', h); const act = $('t-act'); if (!act.classList.contains('on')) { boxed(act, 'hidden', !near && !rise && !down); if (near || rise || down) { boxed(act, 'textContent', near ? near.t : rise ? WAY[rise.k] : 'Go down'); boxed(act.dataset, 'k', down ? 'down' : 'up'); } }
   } else { acc = 0; edges = {}; near = null; $('hint').classList.remove('on'); if (mode === 'talk' || mode === 'intro') tickTalk(dt); sim.beat = beat; if (mode !== 'menu' || stack[0] === 'title') sim.tick++; }
   lastBeat = beat;
   const bar = mode === 'play' && B && !['sleep', 'dying'].includes(B.st); boxed($('bossbar'), 'hidden', !bar); if (bar) { $('bosshp').style.width = (B.hp / B.max) * 100 + '%'; $('bossposture').style.width = (B.st === 'daze' ? 1 - B.t / 210 : B.posture / 3) * 100 + '%'; }
