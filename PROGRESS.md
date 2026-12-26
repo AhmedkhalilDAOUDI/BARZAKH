@@ -25,11 +25,11 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 
 ## Tests
 
-All run on 26 December 2026. The regional errand runs came before the keepsake and map pictures went in; everything else ran on this build.
+Run on 26 December 2026. All of them ran on this build, except the regional errands by touch, which came just before the keepsake and map pictures went in.
 
 - **Rules** (`npm test`): 75 of 75 pass. For all seven places: every door leads back to where you entered, every person, item and lamp can be reached, every errand can be finished, and no room is a trap.
 - **Jumps**: a script stood on every platform of the 36 regional rooms and long streets and jumped, dropped or climbed to the next one through the real rules. All of them can be reached.
-- **Regional errands, real input** (headless Chromium): asked, found, returned, locked room, bolt, reload, in all six places. No failures with the keyboard. No failures with touch either, and the touch run entered every room. Demons were removed.
+- **Regional errands, real input** (headless Chromium): asked, found, returned, locked room, bolt, reload, in all six places. No failures with the keyboard. No failures with touch either, and both runs entered every room. Demons were removed.
 - **Casablanca, real input**: 101 checks in six parts, with the keyboard and again with touch. No failures. Demons were removed.
 - **Bosses**: all six regions played from the first lamp to the closed door with real keys. No falls and no page errors. Casablanca was cleared the same way by both of its routes.
 - **Screens and devices**: pause, death and restart, menus, tram travel, arrival scene, final scene, saved settings, touch and a simulated gamepad all pass.
