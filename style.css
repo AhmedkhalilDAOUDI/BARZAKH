@@ -22,9 +22,7 @@ button:disabled { cursor: default; }
 
 /* title: the wordmark sits in the open sky, left of the moon */
 #title { position: absolute; left: max(6vw, env(safe-area-inset-left)); top: 7vh; bottom: 0; }
-#title h1 { font: inherit; line-height: 1; }
-#logo { display: block; width: min(570px, 78vw); image-rendering: pixelated; }
-#title h1 span { display: block; font-size: 40px; margin: 6px 0 4vh 10px; color: var(--plaster); text-shadow: 0 4px 0 var(--night); }
+#title h1 { font: inherit; font-size: min(120px, 17vw); line-height: 1; margin: 0 0 4vh 6px; color: var(--plaster); text-shadow: 0 6px 0 var(--night); }
 #title .menu { width: max-content; padding: 6px 22px 6px 0; margin-left: 0; background: linear-gradient(90deg, #0b0920d9 70%, #0b092000); }
 
 .panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, 94%); max-height: 94%; overflow: auto; touch-action: pan-y; padding: 38px 26px 22px; background: #11102cf2; border: 2px solid var(--line); }
@@ -87,6 +85,6 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 .tall #touch .pad.left button { height: 78px; } .tall #touch .pad.left [data-k=down] { height: 58px; } .tall #touch .pad.right button { height: 68px; }
 .tall.busy #stage { bottom: 0; height: auto !important; }
 
-@media (max-width: 620px) { #fits { grid-template-columns: repeat(2, 1fr); } #title h1 span { font-size: 30px; } .panel { padding: 34px 14px 14px; } td, th { padding-right: 6px; line-height: 1.2; } thead th:nth-child(3), td:nth-child(3) { display: none; } }
-@media (max-height: 520px) { #face { width: 126px; height: 132px; } #title { top: 8px; } #logo { width: 270px; } #title h1 span { font-size: 20px; margin: 0 0 4px 6px; } .menu button { min-height: 40px; padding-block: 4px; } #talk { min-height: 96px; padding-block: 8px; bottom: 6px; } .intro #bars::after { height: 116px; } #fits canvas { width: 84px; } }
+@media (max-width: 620px) { #fits { grid-template-columns: repeat(2, 1fr); } .panel { padding: 34px 14px 14px; } td, th { padding-right: 6px; line-height: 1.2; } thead th:nth-child(3), td:nth-child(3) { display: none; } }
+@media (max-height: 520px) { #face { width: 126px; height: 132px; } #title { top: 8px; } #title h1 { font-size: 64px; margin: 0 0 4px 6px; } .menu button { min-height: 40px; padding-block: 4px; } #talk { min-height: 96px; padding-block: 8px; bottom: 6px; } .intro #bars::after { height: 116px; } #fits canvas { width: 84px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

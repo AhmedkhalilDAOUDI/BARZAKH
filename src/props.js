@@ -67,6 +67,7 @@ export function bakeProps() {
 }
 
 // Title: Latin letters cut the way square Kufic is, one even stroke on a grid, coming apart below.
+// The old CASA lettering. Not shown since the rename; kept until the BARZAKH logo file is in.
 export function paintLogo() {
   const U = 7, rows = { C: ['#####', '#....', '#....', '#....', '#....', '#....', '#####'], A: ['#####', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], S: ['#####', '#....', '#....', '#####', '....#', '....#', '#####'] };
   const b = new Buf(190, 74); let x0 = 3;

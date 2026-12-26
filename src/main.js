@@ -1,7 +1,6 @@
 import { createSim, step, spawn, restAt, useDoor, climbAt, freshSave, maxHp } from './sim.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
-import { paintLogo } from './props.js';
 import { OUTFITS, RENAMED, loadHeroes, HW, HH, HOX, HOY } from './hero.js';
 import { G, MAP, LAND, LAMPS, NPC, FOLK, HINTS, SOLIDS, WORLD_W, ARENA } from './level.js';
 import { MAPS } from './maps.js';
@@ -296,7 +295,7 @@ const sig = () => layout.sig + sim.save.outfit + stack.length;
 
 async function boot() {
   await Promise.all([loadHeroes(), loadGhoul(), loadQuarter(), loadEnemies(), document.fonts.load('20px "Medina Pixel"').catch(() => {})]); await new Promise((r) => setTimeout(r, 30));
-  R = createRenderer($('game'), cfg); $('logo').getContext('2d').drawImage(paintLogo(), 0, 0);
+  R = createRenderer($('game'), cfg);
   const c = document.createElement('canvas'), f = R.art.props.frieze; c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); body.style.setProperty('--frieze', `url(${c.toDataURL()})`);
   R.hero((save || pending).outfit); $('loading').hidden = true; const ask = new URLSearchParams(location.search), jump = ask.has('debug') && MAPS.find((m) => m.id === ask.get('map'));
   // ?debug&map=fes drops you straight into a place with the ring in hand. Nothing is saved.

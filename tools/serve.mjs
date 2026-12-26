@@ -11,4 +11,4 @@ createServer(async (q, r) => {
     if (!file.startsWith(root) || !TYPE[extname(file)] || path.includes(sep + '.')) throw 0;
     r.writeHead(200, { 'content-type': TYPE[extname(file)], 'cache-control': 'no-cache' }).end(await readFile(file));
   } catch { r.writeHead(404).end('Not found'); }
-}).listen(port, '127.0.0.1', () => console.log(`CASA: The Unseen is at http://127.0.0.1:${port}/`));
+}).listen(port, '127.0.0.1', () => console.log(`BARZAKH is at http://127.0.0.1:${port}/`));

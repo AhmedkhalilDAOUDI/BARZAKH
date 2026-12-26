@@ -60,7 +60,7 @@ Run on 26 December 2026. After the last changes to demons and doors, these were 
 - The sheet has no seated, dodging or landing poses, so those reuse and tilt other frames.
 - There is no audio delay calibration. The wider timing windows are the workaround.
 - The eleven people with side stories have no portrait.
-- The name is provisional.
+- The game was renamed BARZAKH on 26 December 2026. The folder, the git history and the save key `casa-unseen-v1` keep the old name, so nothing saved is lost. The title is plain text until the new logo file arrives.
 
 ## Next
 
