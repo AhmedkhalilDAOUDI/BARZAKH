@@ -1,9 +1,9 @@
 # Where the pictures come from
 
-43 sheets made with Gemini are in `assets/`, unchanged. Four Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
+43 sheets made with Gemini are in `assets/`, unchanged. Five Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
 
 ```bash
-python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-enemies.py && python3 tools/cut-ghoul.py
+python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-enemies.py && python3 tools/cut-ghoul.py && python3 tools/cut-vfx.py
 ```
 
 They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_ASSET_MANIFEST.json`. What is still missing is in [ART_REQUESTS.md](ART_REQUESTS.md).
@@ -23,6 +23,7 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 | `gemini-modular-terrain-atlas.jpeg`, `Gemini_Generated_Image_85cc5f63.jpeg` | cut-casa | `casa/kit-*.png` | Doors, ladders, ropes and dressing in the back lane and terraces |
 | `Gemini_Generated_Image_1998dd7d.jpeg` | cut-casa | `casa/animals.png` | City animals |
 | `gemini-{doorkeeper, warden-of-the-hoard, antaeus, lalla-aisha, boughattat, mule-of-graves, ghoula}.png`, `gemini-ember-caller.png` | cut-enemies | `enemies/*.png` | Seven bosses and the ember-caller |
+| `gemini-attack-cast-vfx.jpeg` | cut-vfx | `vfx.png` | What the guerab and the Gnawa musician throw. Water and sound rows only. The row with a raised hand and signs is not used |
 | `old-medina-ghoul-gemini.png` | cut-ghoul | `ghoul-medina.png` | Casablanca's ghouls |
 
 ## Not used
@@ -31,7 +32,6 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 |---|---|
 | `gemini-casablanca-background.jpeg` | One picture for a street almost twice as long, with the mosque in plain view above it. Waits for the three street panoramas in ART_REQUESTS.md |
 | `gemini-environmental-props.jpeg` | The painted rooms already contain their furniture. Kept for later rooms |
-| `gemini-attack-cast-vfx.jpeg` | One row shows a raised hand with lettering-like signs. Needs a decision first |
 
 ## Changes made to the supplied pictures
 

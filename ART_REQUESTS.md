@@ -163,9 +163,29 @@ One 2688 × 1512 sheet, 4 × 3 cells, transparent: green account book, mason's k
 
 One sheet: panel frame that can be stretched from 32 px corners, prayer-free geometric border, health flame (full, half, empty), counter ring, door marker, speech marker, quest marker, map pin, region seals (7).
 
-## 5. One picture that needs a decision, not a new drawing
+## 5. Weapons
 
-- `gemini-attack-cast-vfx.jpeg` has a row with a raised hand and lettering-like glyphs. It is not used, because the brief forbids worship as a weapon. A plain wind, water and ember row would replace it.
+The game now has two melee and two ranged weapons. It uses the four attack poses on the outfit sheet and the water and sound rows of `gemini-attack-cast-vfx.jpeg`. These are the poses it still lacks.
+
+**`hero-weapons-1.png` (alim, guerab) and `hero-weapons-2.png` (medersa student, Gnawa musician).** Rules of section 1, two rows to an outfit, figure 400 px high. Paint no water, sound, smoke or light trail on the figures: those come from the sheet below.
+
+| Outfit | First row, four frames | Second row, four frames |
+|---|---|---|
+| Alim | Standing swing of the censer on its chain: drawn back, passing the hip, chain straight out in front, following through | Crouching low swing (2), swing in mid air (2) |
+| Medersa student | Standing whip of the beads: drawn back, passing, straight out in front, following through | Crouching low whip (2), whip in mid air (2) |
+| Guerab | Throw from the water skin: scooping, arm back, arm straight out with an empty open hand, recovering | Crouching low throw (2), throw downwards in mid air (2) |
+| Gnawa musician | Qraqeb: held apart, drawn back, struck together at arm's length, recovering | Crouching low strike (2), strike downwards in mid air (2) |
+
+**`weapon-vfx.png`.** 2048 × 2048, transparent, 4 × 4 cells of 512 px, travelling right, centred in the cell, clear of its edges.
+
+| Row | Four frames |
+|---|---|
+| 1 | Water in flight, a loop. About 260 px long |
+| 2 | Ring of sound in flight, a loop. About 260 px high, no notes or clefs |
+| 3 | Censer smoke trail (2), light trail of the beads (2), each a crescent opening to the left. They replace the two crescents still drawn by code |
+| 4 | Water striking (2), sound striking (2) |
+
+The hand and lettering-like signs on `gemini-attack-cast-vfx.jpeg` stay unused, because the brief forbids worship as a weapon.
 
 Decided on 26 December 2026: the medersa student keeps the beads from the outfit sheet. `hero-medersa-moves.png` should show them too.
 

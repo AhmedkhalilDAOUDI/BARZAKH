@@ -37,7 +37,7 @@ const R = {
 const MAP = {
   swing: ['swing', 0.4, 1.1], hit: ['hit', 0.6, 1], parry: ['parry', 0.6, 1], guard: ['ring', 0.5, 0.6], barrier: ['rise', 0.18, 1.3], raise: ['tap', 0.4, 0.8], hurt: ['hurt', 0.8, 1], down: ['boom', 0.5, 0.7], dodge: ['whoosh', 0.35, 1.2], slip: ['ring', 0.16, 1.6],
   jump: ['whoosh', 0.16, 1.6], land: ['tap', 0.45, 0.6], step: ['tap', 0.2, 1], chargeup: ['rise', 0.3, 0.9], charged: ['ring', 0.45, 1], shock: ['boom', 0.9, 1], veil: ['shatter', 0.8, 0.8], banish: ['growl', 0.5, 1.35], dry: ['tap', 0.5, 0.5],
-  wind: ['growl', 0.45, 1], slash: ['swing', 0.55, 0.7], kindle: ['flame', 0.4, 1.2], spit: ['flame', 0.5, 1.6], snuff: ['flame', 0.2, 2], rouse: ['growl', 0.5, 0.75],
+  wind: ['growl', 0.45, 1], slash: ['swing', 0.55, 0.7], kindle: ['flame', 0.4, 1.2], spit: ['flame', 0.5, 1.6], snuff: ['flame', 0.2, 2], throw: ['whoosh', 0.3, 1.5], burst: ['hit', 0.25, 1.7], rouse: ['growl', 0.5, 0.75],
   knock: ['knock', 1, 1], slam: ['stone', 1, 0.6], scythe: ['scrape', 0.7, 0.7], tile: ['stone', 0.35, 1.3], daze: ['creak', 0.8, 1], bosswake: ['growl', 1, 0.42], turn: ['growl', 1, 0.5], bossfall: ['creak', 0.9, 0.6], crumble: ['stone', 0.4, 0.9], bossdead: ['boom', 1, 0.7], tick: ['tick', 0.4, 1], choose: ['tek', 0.4, 0.8], tek: ['tek', 0.35, 1.1],
 };
 export function createAudio(cfg) {

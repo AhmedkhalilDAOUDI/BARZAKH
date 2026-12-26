@@ -58,7 +58,16 @@ Each has six rooms: a long street with the boss at its end, a second street that
 
 Beating the Doorkeeper in Casablanca opens the other six places, in any order, from the map at any lit tram stop. Closing all seven unlocks a last scene with Lalla Zhor.
 
-There are four outfits: the alim's censer, the medersa student's beads, the guerab's water and the Gnawa musician's qraqeb. The first two are available from the start, the third is hidden, and the fourth is earned from the Doorkeeper. They change how attacks look, not how hard they hit.
+There are four outfits: the alim's censer, the medersa student's beads, the guerab's water and the Gnawa musician's qraqeb. The first two are available from the start, the third is hidden, and the fourth is earned from the Doorkeeper. Each fights in its own way with the same buttons:
+
+| Outfit | Weapon | How it fights |
+| --- | --- | --- |
+| Alim | Censer on a chain | Melee, the longer swing |
+| Medersa student | Beads | Melee, shorter and quicker |
+| Guerab | Water | Ranged. Falls in an arc and stops at the first demon |
+| Gnawa musician | Qraqeb | Ranged. A level ring of sound that passes through demons |
+
+Walls, bars and veils stop every weapon. Throws travel, run out before a caller can be hit unnoticed, and do less damage over time than melee. The third throw of a combo is stronger when there is energy to spare beyond a shockwave. Down + strike throws low, and a strike in the air throws downwards. Changing outfit ends the blow in progress.
 
 To look at one place directly, open `http://127.0.0.1:4173/?debug&map=fes`. Use `casa`, `rabat`, `tangier`, `chaouen`, `fes`, `atlas` or `desert`. Add `&outfit=gnawa` for an outfit. Nothing is saved in this mode.
 

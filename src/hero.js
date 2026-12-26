@@ -1,4 +1,4 @@
-import { Buf, hex, tone, clamp, bayer, hash, noise } from './pix.js';
+import { Buf, hex, tone, clamp, bayer, noise } from './pix.js';
 
 // The faqih, from Khalil's sheet of four outfits. tools/cut-heroes.py cuts it to 26 frames a row, feet at SOLE,
 // with the blue light repeated four rows down so that it can glow over the night.
@@ -7,9 +7,9 @@ const CW = 112, CH = 96, SOLE = [56, 90];
 
 export const OUTFITS = {
   alim: { name: 'Classic alim', row: 0, arc: 'smoke' },
-  medersa: { name: 'Medersa student', row: 3, arc: 'beads' },
-  guerab: { name: 'Guerab, water seller', row: 1, arc: 'water' },
-  gnawa: { name: 'Gnawa musician', row: 2, arc: 'sound' },
+  medersa: { name: 'Medersa student', row: 3, arc: 'beads', reach: 36 },
+  guerab: { name: 'Guerab, water seller', row: 1 },
+  gnawa: { name: 'Gnawa musician', row: 2 },
 };
 // the first set of outfits, for saves made before these four
 export const RENAMED = { night: 'alim', ivory: 'medersa', burgundy: 'guerab', charcoal: 'gnawa' };
@@ -61,9 +61,9 @@ const curve = (pts, y) => {
 };
 
 const BLUE = ['#16467c', '#2c86c8', '#7cccf4', '#f0fcff'].map(hex);
-// One crescent in four materials: torn smoke, a sheet of water with spray, rings of sound, a string of beads.
-function arc(F, p, kind) {
-  const [a0, a1] = p.sm, dir = Math.sign(a1 - a0), span = Math.abs(a1 - a0), R = 49, py = p.flat ? 0.28 : 1, cx = HOX + 15, cy = p.flat ? HOY - 8 : HOY - 32;
+// One crescent in two materials: torn smoke, a string of beads. What the other two throw comes from assets/vfx.png.
+function arc(F, p, kind, R) {
+  const [a0, a1] = p.sm, dir = Math.sign(a1 - a0), span = Math.abs(a1 - a0), py = p.flat ? 0.28 : 1, cx = HOX + 15, cy = p.flat ? HOY - 8 : HOY - 32;
   for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) {
     const dx = x + 0.5 - cx, dy = (y + 0.5 - cy) / py, d = Math.hypot(dx, dy); if (d > R + 5 || d < R * 0.35) continue;
     const g = (Math.atan2(dy, dx) * 180) / Math.PI; let t = null;
@@ -72,8 +72,6 @@ function arc(F, p, kind) {
     const thin = 1 - clamp((t - 0.8) / 0.2, 0, 1) ** 2 * 0.85, inner = R * (1 - (0.42 * t * t + 0.03) * thin), e = (d - inner) / (R - inner);
     let k = t * 0.75 + clamp(e, 0, 1) * 0.25 - (p.fade ? 0.42 : 0);
     if (kind === 'beads') { const s = ((t * span * Math.PI * R) / 180) % 6; if (Math.abs(d - R + 3) > 2.6 || s < 1.4) { if (Math.abs(d - R + 3) > 1) continue; k -= 0.35; } }
-    else if (kind === 'sound') { if (t < 0.4 || (R - d) % 9 > 3.4 || d > R) continue; }
-    else if (kind === 'water') { if (d > R ? hash(x >> 1, y >> 1, 3) < 0.9 || t < 0.4 : e < 0) continue; if (noise(d * 0.4, t * 9, 4) > 0.66) k += 0.3; }
     else { const w = (noise(x * 0.11, y * 0.11, 5) - 0.5) * 0.9; if (e + w < 0 || d > R || noise(x * 0.17, y * 0.17, 9) > 0.66) continue; k -= 0.08; }
     if (k < 0.1 + bayer(x, y) * 0.3) continue;
     F.set(x, y, BLUE[k > 0.86 ? 3 : k > 0.62 ? 2 : k > 0.36 ? 1 : 0]);
@@ -82,7 +80,7 @@ function arc(F, p, kind) {
 
 const TIP = (c) => (c > 18 && c < 23 ? [10, -70] : c > 14 && c < 19 ? [26, -34] : c > 22 ? [4, -20] : [12, -26]);
 export const bakeHero = (key) => {
-  const { row, arc: kind } = OUTFITS[key], made = {};
+  const { row, arc: kind, reach = 49 } = OUTFITS[key], made = {};
   const cell = (p, r, base, dim = 1) => {
     const c = document.createElement('canvas'); c.width = HW; c.height = HH; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.globalAlpha = dim; if (base) g.drawImage(base, 0, 0);
     const sq = p.sq || 1, h = Math.round(CH * sq);
@@ -90,7 +88,7 @@ export const bakeHero = (key) => {
     for (let y = 0; y < h; y++) { const up = SOLE[1] * sq - y; g.drawImage(sheet, p.c * CW, r * CH + Math.floor(y / sq), CW, 1, HOX - SOLE[0] + Math.round((Math.max(0, up) / 62) * (p.lean || 0)), HOY - Math.round(up), CW, 1); }
     return c;
   };
-  const frame = (p) => { let F; if (p.sm) { const b = new Buf(HW, HH); arc(b, p, kind); F = b.canvas(); } return { img: cell(p, row, F), fx: cell(p, row + 4, F, 0.45), tip: TIP(p.c) }; };
+  const frame = (p) => { let F; if (p.sm && kind) { const b = new Buf(HW, HH); arc(b, p, kind, reach); F = b.canvas(); } return { img: cell(p, row, F), fx: cell(p, row + 4, F, 0.45), tip: TIP(p.c) }; };
   for (const k in ANIMS) made[k] = ANIMS[k].map(frame);
   return made;
 };

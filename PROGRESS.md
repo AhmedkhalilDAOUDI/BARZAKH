@@ -10,14 +10,15 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
 - **Exploration map**: every place shows the rooms you have visited, ways out as "?", barred ways in red, and open errands. Idder's drawing names the rest of Casablanca.
 - **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
-- **Artwork** (new): 40 of the 43 Gemini sheets are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
+- **Artwork** (new): 41 of the first 43 Gemini sheets are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
 
 - **Seven places**: Casablanca, Rabat, Tangier, Chefchaouen, Fes, the High Atlas and Erg Chebbi, each with its own light, weather and ground plan.
 - **Story**: skippable intro, an arrival scene and three townspeople in each new place, an ending for each door, and a last scene with Lalla Zhor once all seven are closed. Sources are in LEGENDS.md.
 - **Night line**: beating the Doorkeeper opens the other six places in any order. Two tram stops in each place.
 - **Bosses**: the Doorkeeper; the Warden of the Hoard (coin armour halves damage until he is on his knees); Antaeus (heals while standing on the ground if left alone); Lalla Aisha (vanishes into water); Boughattat (his blows drain energy); the Mule of the Graves (charges); the Ghoula (goes under the sand). The six new ones share a pool of seven moves.
 - **Demons**: the ghoul and the ember-caller. The ghoul outside Casablanca is still the older drawing, with different horns, skin and clothes in each place. They fight the same way everywhere, with small changes to speed and toughness.
-- **Protagonist**: four outfits from Khalil's sprite sheet: alim, medersa student, guerab, Gnawa musician. 26 frames each, with smoke, bead, water and sound-wave attacks. Same damage and reach. Old saves carry their outfits over.
+- **Protagonist**: four outfits from Khalil's sprite sheet: alim, medersa student, guerab, Gnawa musician. 26 frames each, Old saves carry their outfits over.
+- **Weapons** (new): each outfit has its own. Measured to the middle of a demon, a strike reaches 86 px with the censer, 72 with the beads, 137 with water and 155 with sound. Damage per second on a target standing still: 4.5, 5.25, 3.25 and 2.6. Throws are real moving objects that solids stop, the light ones do not interrupt demons, and none can outreach the 160 px at which a caller notices you. No upward aim: jump to throw higher.
 - **Combat**: three-hit combo, sweep, air strike, parry, barrier, dodge, charged shockwave, on a 90 BPM beat clock that also drives the enemies and the music loops.
 - **Keepsakes**: one small object to find in each new place.
 - **Screens, input**: title, pause, map, outfits, controls, settings, ending. Keyboard, gamepad and touch. Landscape and portrait.
@@ -25,9 +26,11 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 
 ## Tests
 
-Run on 26 December 2026. After the last changes to demons and doors, these were repeated: the rules, the errands in Rabat, Tangier, Chefchaouen and Fes, their four bosses, and one Casablanca route.
+**Weapons**, run on 26 December 2026: 17 rule tests cover all four outfits near, at the edge of their reach, beyond it, facing both ways, against veils, on all seven bosses, and changing outfit in mid blow or mid flight. In the browser, both thrown weapons were checked by touch at five distances. With real keys, the scripted player beat Rabat and the High Atlas as the guerab, Fes and the Doorkeeper as the Gnawa musician, Erg Chebbi as the medersa student, and the Doorkeeper as the alim. Rabat as the guerab was much the hardest: 2 minutes 19 and one fall, because the Warden's coin armour halves blows that are already light.
 
-- **Rules** (`npm test`): 76 of 76 pass. Nobody is struck in the first two seconds after a door. For all seven places: every door leads back to where you entered, every person, item and lamp can be reached, every errand can be finished, and no room is a trap.
+**Everything else** was run on 26 December 2026. After the last changes to demons and doors, these were repeated: the rules, the errands in Rabat, Tangier, Chefchaouen and Fes, their four bosses, and one Casablanca route.
+
+- **Rules** (`npm test`): 94 of 94 pass. Nobody is struck in the first two seconds after a door. For all seven places: every door leads back to where you entered, every person, item and lamp can be reached, every errand can be finished, and no room is a trap.
 - **Jumps**: a script stood on every platform of the 36 regional rooms and long streets and jumped, dropped or climbed to the next one through the real rules. All of them can be reached.
 - **Regional errands, real input** (headless Chromium): asked, found, returned, locked room, bolt, reload, in all six places. No failures with the keyboard. No failures with touch either, and both runs entered every room. Demons were removed.
 - **Casablanca, real input**: 101 checks in six parts, with the keyboard and again with touch. No failures. Demons were removed.

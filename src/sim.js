@@ -16,6 +16,34 @@ export const MOVES = {
   sweep: { dur: 24, at: [0, 3, 6, 9, 13, 19], hit: [6, 10], next: 15, dmg: 1, box: [-22, 62, -22, 2], push: 1.6, heavy: 1, then: 'atk1' },
   air: { dur: 20, at: [0, 4, 8, 13], hit: [4, 10], next: 14, dmg: 1, box: [-12, 58, -78, 12], push: 0, then: 'air' },
 };
+// The beads are lighter and shorter than the censer, and quicker.
+const BEADS = {
+  atk1: { ...MOVES.atk1, dur: 17, at: [0, 1, 3, 6, 9, 13], hit: [3, 7], next: 8, box: [-6, 50, -72, -2], push: 2 },
+  atk2: { ...MOVES.atk2, dur: 17, at: [0, 1, 3, 6, 9, 13], hit: [3, 7], next: 8, box: [-6, 48, -82, -2], push: 1.8 },
+  atk3: { ...MOVES.atk3, dur: 28, at: [0, 2, 4, 7, 10, 14, 18, 23], hit: [7, 11], next: 18, box: [-10, 54, -78, 0], push: 3 },
+  sweep: { ...MOVES.sweep, dur: 21, at: [0, 2, 5, 8, 12, 17], hit: [5, 9], next: 13, box: [-20, 50, -22, 2] },
+  air: { ...MOVES.air, dur: 17, at: [0, 3, 7, 11], hit: [3, 9], next: 12, box: [-12, 48, -76, 12] },
+};
+// Thrown weapons: `up` is how high the hand is, `cost` what the strong form takes from the light above a shockwave's worth.
+const thrown = (o) => {
+  const shot = (up, more) => ({ up, ...o.fly, ...more }), late = o.rest;
+  return {
+    atk1: { ...MOVES.atk1, box: null, dur: 22, next: 14, push: 0, cd: late, shot: shot(34) },
+    atk2: { ...MOVES.atk2, box: null, dur: 22, next: 14, push: 0, cd: late, shot: shot(34) },
+    atk3: { ...MOVES.atk3, box: null, push: 0, cd: late + 8, shot: shot(34, { cost: 12 }) },
+    sweep: { ...MOVES.sweep, box: null, push: 0, heavy: 0, cd: late, shot: shot(12, { vy: 0, g: 0 }) },
+    air: { ...MOVES.air, box: null, cd: late + 4, shot: shot(16, { vy: 2.2 }) },
+  };
+};
+// What each outfit fights with. Melee reaches as far as its box, and thrown things as far as `range` from the hero.
+// `range` stays under the 160 px at which a caller notices the hero, so nothing can be struck down unaware.
+export const WEAPONS = {
+  alim: { name: 'Censer', use: 'Melee. Long swing', moves: MOVES },
+  medersa: { name: 'Beads', use: 'Melee. Short and quick', moves: BEADS },
+  guerab: { name: 'Water', use: 'Ranged. Stops at one demon', moves: thrown({ rest: 18, fly: { k: 'water', v: 4.6, vy: -0.9, g: 0.075, r: 7, h: 8, range: 115 } }) },
+  gnawa: { name: 'Qraqeb', use: 'Ranged. Passes through', moves: thrown({ rest: 24, fly: { k: 'sound', v: 3.6, vy: 0, g: 0, r: 7, h: 13, range: 135, through: 1 } }) },
+};
+export const movesOf = (s) => (WEAPONS[s.save.outfit] || WEAPONS.alim).moves;
 export const PW = 7, PH = 46, clampv = (v, a, b) => Math.max(a, Math.min(b, v));
 export const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
 
@@ -23,7 +51,7 @@ export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [
 
 export function createSim(save, opts = {}) {
   const s = { save, opts: { window: 'standard', assist: false, ...opts }, tick: 0, beat: 0, stop: 0, ev: [], foes: [], shots: [], boss: null, locked: false, over: false };
-  s.p = { x: 0, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: MAX_HP, en: 0, ground: true, coyote: 0, inv: 0, dodgeCd: 0, airDodge: true, hold: 0, combo: null, comboT: 0, buf: null, bufT: 0, on: false, hitSet: null, drop: 0, step: 0 };
+  s.p = { x: 0, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: MAX_HP, en: 0, ground: true, coyote: 0, inv: 0, dodgeCd: 0, cd: 0, airDodge: true, hold: 0, combo: null, comboT: 0, buf: null, bufT: 0, on: false, hitSet: null, drop: 0, step: 0 };
   spawn(s);
   return s;
 }
@@ -105,16 +133,16 @@ function climb(s, inp, c) {
 const FREE = new Set(['idle', 'run', 'rise', 'fall', 'land']);
 
 function startMove(s, name) {
-  const p = s.p, m = MOVES[name];
+  const p = s.p, m = movesOf(s)[name];
   set(p, name); p.hitSet = new Set(); p.buf = null;
-  p.on = s.opts.assist || p.pressErr <= win(s).beat;
+  p.on = s.opts.assist || p.pressErr <= win(s).beat; p.cd = m.cd || 0;
   if (p.ground && m.push) p.vx = p.face * m.push;
   emit(s, 'swing', { x: p.x, y: p.y - 30, heavy: !!m.heavy, on: p.on });
 }
 
 function player(s, inp) {
   const p = s.p, w = win(s);
-  p.t++; if (p.inv) p.inv--; if (p.dodgeCd) p.dodgeCd--; if (p.comboT) p.comboT--; if (p.drop) p.drop--; if (p.bufT && !--p.bufT) p.buf = null;
+  p.t++; if (p.inv) p.inv--; if (p.dodgeCd) p.dodgeCd--; if (p.cd) p.cd--; if (p.comboT) p.comboT--; if (p.drop) p.drop--; if (p.bufT && !--p.bufT) p.buf = null;
   p.hold = inp.atk ? p.hold + 1 : 0;
   if (p.en < 40 && p.st !== 'guard') p.en = Math.min(40, p.en + 0.05);
   if (p.st === 'down') { p.vx *= 0.86; p.vy += 0.3; p.ground = move(s, p, PW, PH); if (p.t === 130) emit(s, 'respawn'); return; }
@@ -123,7 +151,7 @@ function player(s, inp) {
   if (p.st === 'climb') { if (c) return climb(s, inp, c); set(p, 'fall'); }
   else if (c && !p.noClimb && !s.locked && FREE.has(p.st) && ((inp.up && p.y > c.y + 1) || (inp.down && !p.buf && p.ground && Math.abs(p.y - c.y) < 2))) { if (!inp.up) p.y = c.y + 3; p.step = 0; set(p, 'climb'); return climb(s, inp, c); }
 
-  const m = MOVES[p.st], steer = inp.x;
+  const m = movesOf(s)[p.st], steer = inp.x;
   // cancels: dodge and parry always answer quickly, strikes chain once the blow has landed
   const loose = FREE.has(p.st) || (m && p.t >= m.hit[1]) || (p.st === 'parry' && (p.parried || p.t > w.parry + 4)) || p.st === 'guard' || p.st === 'charge' || (p.st === 'hurt' && p.t > 14) || (p.st === 'dodge' && p.t > 15);
   const canHit = FREE.has(p.st) || (m && p.t >= m.next) || (p.st === 'parry' && (p.parried || p.t > w.parry + 6)) || (p.st === 'dodge' && p.t > 12) || (p.st === 'hurt' && p.t > 18);
@@ -133,7 +161,7 @@ function player(s, inp) {
   } else if (p.buf === 'parry' && loose && p.st !== 'guard') {
     if (steer) p.face = Math.sign(steer);
     set(p, 'parry'); p.buf = null; p.parried = false; emit(s, 'raise', { x: p.x, y: p.y });
-  } else if (p.buf === 'atk' && canHit) {
+  } else if (p.buf === 'atk' && canHit && !p.cd) {
     if (steer) p.face = Math.sign(steer);
     startMove(s, !p.ground ? 'air' : inp.down ? 'sweep' : m && m.then !== 'air' ? m.then : p.comboT && p.combo ? p.combo : 'atk1');
   } else if (p.buf === 'jump' && (loose || p.st === 'charge') && (p.ground || p.coyote > 0)) {
@@ -142,12 +170,12 @@ function player(s, inp) {
     p.buf = null; p.ground = false; p.coyote = 0; set(p, 'rise');
   }
 
-  const st = p.st;
-  if (MOVES[st]) {
-    const mv = MOVES[st];
+  const st = p.st, m0 = movesOf(s)[st];
+  if (m0) {
+    const mv = m0;
     p.vx *= p.ground ? 0.86 : 0.985;
     if (st === 'air') { p.vx += steer * 0.12; p.vx = clampv(p.vx, -2.7, 2.7); if (p.ground) set(p, 'land'); }
-    if (p.t >= mv.hit[0] && p.t <= mv.hit[1] && p.st === st) playerHits(s, mv);
+    if (p.t >= mv.hit[0] && p.t <= mv.hit[1] && p.st === st) { if (mv.shot) { if (p.t === mv.hit[0]) launch(s, mv); } else playerHits(s, mv); }
     if (p.t >= mv.dur) { p.combo = mv.then; p.comboT = 16; set(p, 'idle'); }
   } else if (st === 'dodge') {
     p.vx = p.face * (p.t < 12 ? 5.4 - p.t * 0.16 : 3.4 - (p.t - 12) * 0.3); if (p.t < 12) p.vy = Math.min(p.vy, 0.4);
@@ -191,29 +219,64 @@ function player(s, inp) {
 }
 
 const foeBox = (f) => (f.k === 'caller' ? [f.x - 13, f.x + 13, f.y - 62, f.y] : [f.x - 14, f.x + 14, f.y - (f.st === 'heap' ? 22 : 46), f.y]);
-function playerHits(s, mv) {
-  const p = s.p, b = mv.box, a = p.face > 0 ? [p.x + b[0], p.x + b[1], p.y + b[2], p.y + b[3]] : [p.x - b[1], p.x - b[0], p.y + b[2], p.y + b[3]];
-  let hit = false;
-  for (const f of s.foes) if (f.hp > 0 && !p.hitSet.has(f) && overlap(a, foeBox(f))) { p.hitSet.add(f); hurtFoe(s, f, mv.dmg, mv.heavy, p.face); hit = true; }
-  for (const q of s.shots) if (q.own === 'foe' && !q.dead && overlap(a, [q.x - 5, q.x + 5, q.y - 5, q.y + 5])) { q.dead = true; emit(s, 'snuff', { x: q.x, y: q.y }); }
+// Something solid stands between the two at both heights. A low crate does not count: a blow goes over it.
+const walled = (s, x0, y0, x1, y1) => { const a = Math.min(x0, x1), b = Math.max(x0, x1), W = solids(s).filter((r) => r.x < b && r.x + r.w > a); return [y0, y1].every((y) => W.some((r) => y > r.y && y < r.y + r.h)); };
+// Settles a blow in box `a`, swung or thrown, and answers with what it touched. `o.seen` holds whoever this blow has already struck.
+function touch(s, a, o) {
+  const got = []; // the first in line comes first, for things that stop there
+  for (const f of [...s.foes].sort((m, n) => (m.x - n.x) * o.dir)) if (f.hp > 0 && !o.seen.has(f) && overlap(a, foeBox(f)) && !walled(s, o.x, o.y, f.x, f.y - 24)) { o.seen.add(f); hurtFoe(s, f, o.dmg, o.heavy, o.dir, o.thrown); got.push('foe'); if (o.one) return got; }
+  for (const q of s.shots) if (q.own === 'foe' && !q.dead && overlap(a, [q.x - 5, q.x + 5, q.y - 5, q.y + 5]) && !walled(s, o.x, o.y, q.x, q.y)) { q.dead = true; emit(s, 'snuff', { x: q.x, y: q.y }); got.push('fire'); if (o.one) return got; }
   const B = s.boss;
   if (B && B.hp > 0 && B.st !== 'sleep' && B.st !== 'turn' && B.st !== 'intro' && B.hide < 0.5) for (const t of [B, ...B.hands.filter((h) => h.down)]) {
     const bx = t === B ? [B.x - (B.o.w || 40), B.x + (B.o.w || 40), G - B.y - (B.o.h || 136), G - B.y] : [t.x - 24, t.x + 24, t.y - 22, t.y + 22];
-    if (!p.hitSet.has('boss') && overlap(a, bx)) { p.hitSet.add('boss'); hurtBoss(s, mv.dmg, clampv(p.x + p.face * 40, bx[0], bx[1]), t === B ? p.y - 36 : t.y); hit = true; }
+    if (!o.seen.has('boss') && overlap(a, bx)) { o.seen.add('boss'); hurtBoss(s, o.dmg, clampv(o.at, bx[0], bx[1]), t === B ? o.y : t.y, o.dir); got.push('boss'); }
   }
-  if (hit) { gain(s, p.on ? 11 : 5); s.stop = mv.heavy ? 6 : 3; if (p.st === 'air') p.vy = Math.min(p.vy, -2.2); if (p.on) emit(s, 'onbeat', { x: p.x + p.face * 44, y: p.y - 32 }); }
+  return got;
 }
-function hurtFoe(s, f, dmg, heavy, dir) {
+function playerHits(s, mv) {
+  const p = s.p, b = mv.box, a = p.face > 0 ? [p.x + b[0], p.x + b[1], p.y + b[2], p.y + b[3]] : [p.x - b[1], p.x - b[0], p.y + b[2], p.y + b[3]];
+  if (!touch(s, a, { seen: p.hitSet, dmg: mv.dmg, heavy: mv.heavy, dir: p.face, x: p.x, y: p.y - 36, at: p.x + p.face * 40 }).some((k) => k !== 'fire')) return;
+  gain(s, p.on ? 11 : 5); s.stop = mv.heavy ? 6 : 3; if (p.st === 'air') p.vy = Math.min(p.vy, -2.2); if (p.on) emit(s, 'onbeat', { x: p.x + p.face * 44, y: p.y - 32 });
+}
+// ---- what the guerab and the Gnawa musician send out ----
+function launch(s, mv) {
+  const p = s.p, o = mv.shot, strong = !!o.cost && p.en >= SHOCK_COST + o.cost; if (strong) p.en -= o.cost;
+  const q = { own: 'hero', k: o.k, x: p.x, y: p.y - o.up, x0: p.x, vx: p.face * o.v, vy: o.vy, g: o.g, r: o.r, h: strong ? o.h + 4 : o.h, range: o.range, through: o.through, strong, dmg: strong ? 2 : 1, on: p.on, seen: new Set(), life: 90 };
+  s.shots.push(q); emit(s, 'throw', { x: p.x + p.face * 20, y: q.y, k: q.k });
+  // it leaves the body, not the hand, so nothing standing close is skipped and no thin wall is reached through
+  fly(s, q, p.face * 18, 0);
+}
+function fly(s, q, dx, dy) {
+  const n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 3), dir = Math.sign(q.vx), sol = solids(s), end = () => { q.dead = true; emit(s, 'burst', { x: q.x, y: Math.min(q.y, G - 2), k: q.k }); };
+  for (let i = 0; i < n; i++) {
+    q.x += dx / n; q.y += dy / n;
+    if (q.y > G || sol.some((r) => q.x > r.x && q.x < r.x + r.w && q.y > r.y && q.y < r.y + r.h)) return end();
+    const got = touch(s, [q.x - q.r, q.x + q.r, q.y - q.h, q.y + q.h], { seen: q.seen, dmg: q.dmg, heavy: q.strong, dir, x: q.x, y: q.y, at: q.x, thrown: !q.strong, one: !q.through });
+    if (got.some((k) => k !== 'fire') && !q.paid) { q.paid = true; gain(s, q.on ? 6 : 3); s.stop = Math.max(s.stop, q.strong ? 4 : 2); if (q.on) emit(s, 'onbeat', { x: q.x, y: q.y }); }
+    if (got.length && (!q.through || got.includes('boss') || got.includes('fire'))) return end();
+    if ((q.x - q.x0) * dir >= q.range) return end();
+  }
+}
+// Changing clothes ends whatever the old weapon was doing. The wait before the next blow stays.
+export function wear(s, k) {
+  if (!WEAPONS[k] || !s.save.outfits.includes(k)) return false;
+  if (k === s.save.outfit) return true;
+  const p = s.p; if (movesOf(s)[p.st] || p.st === 'charge') set(p, p.ground ? 'idle' : 'fall');
+  Object.assign(p, { buf: null, bufT: 0, combo: null, comboT: 0, hold: 0, hitSet: null }); s.shots = s.shots.filter((q) => q.own !== 'hero');
+  s.save.outfit = k; return true;
+}
+function hurtFoe(s, f, dmg, heavy, dir, thrown) {
   f.hp -= dmg; f.flash = 6; emit(s, 'hit', { x: f.x - dir * 6, y: f.y - (f.k === 'caller' ? 36 : 26), heavy, dir });
   if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - 26, k: f.k }); gain(s, 8); return; }
   if (f.st === 'heap') { f.st = 'stalk'; f.t = 0; }
   if (f.st === 'daze') { f.vx = dir * 1; return; }
+  if (thrown) return; // a light throw stings but does not stop it, or it could be held at a distance for ever
   if (heavy || f.st !== 'wind') { f.st = 'hurt'; f.t = heavy ? -14 : 0; f.vx = dir * (heavy ? 3.6 : 1.9); }
 }
-export function hurtBoss(s, dmg, x, y) {
+export function hurtBoss(s, dmg, x, y, dir = s.p.face) {
   const B = s.boss; if (B.st === 'dying') return;
   if (B.plate && B.st !== 'daze') dmg /= 2; // gilded: only a dazed Warden takes full blows
-  B.hp -= B.st === 'daze' ? dmg * 2 : dmg; B.flash = 5; B.hurtAt = s.tick; emit(s, 'hit', { x, y, dir: s.p.face, stone: true, heavy: dmg > 1 });
+  B.hp -= B.st === 'daze' ? dmg * 2 : dmg; B.flash = 5; B.hurtAt = s.tick; emit(s, 'hit', { x, y, dir, stone: true, heavy: dmg > 1 });
   if (B.hp <= 0) { B.hp = 0; B.st = 'dying'; B.t = 0; s.shots = []; s.p.inv = 400; emit(s, 'bossfall', { x: B.x, y: G - 70 }); } else if (B.phase === 1 && B.hp <= B.max / 2) { B.phase = 2; B.st = 'turn'; B.t = 0; B.posture = 0; B.i = 0; rest(B); emit(s, 'turn', { x: B.x, y: G - 70 }); }
 }
 function shockwave(s) {
@@ -282,7 +345,9 @@ function foes(s) {
 function shots(s) {
   const p = s.p;
   for (const q of s.shots) {
-    q.life--; 
+    if (q.dead) continue;
+    q.life--;
+    if (q.own === 'hero') { q.vy += q.g; fly(s, q, q.vx, q.vy); if (q.life <= 0) q.dead = true; continue; }
     if (q.own === 'p') { const f = q.from; if (f === s.boss && f.hp > 0) { const by = bossY(f) - 50, a = Math.atan2(by - q.y, f.x - q.x); q.vx = Math.cos(a) * 6.4; q.vy = Math.sin(a) * 6.4; if (Math.hypot(f.x - q.x, by - q.y) < 24) { q.dead = true; hurtBoss(s, 3, q.x, q.y); posture(s, 1); } } else if (f.hp > 0) { const fy = f.y - 36, a = Math.atan2(fy - q.y, f.x - q.x); q.vx = Math.cos(a) * 6.4; q.vy = Math.sin(a) * 6.4; if (Math.hypot(f.x - q.x, fy - q.y) < 14) { q.dead = true; hurtFoe(s, f, 3, true, Math.sign(q.vx)); } } }
     q.x += q.vx; q.y += q.vy;
     if (q.own === 'foe' && overlap([q.x - 4, q.x + 4, q.y - 4, q.y + 4], [p.x - PW - 2, p.x + PW + 2, p.y - PH, p.y])) {

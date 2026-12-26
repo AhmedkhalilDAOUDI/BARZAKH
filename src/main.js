@@ -1,4 +1,4 @@
-import { createSim, step, spawn, restAt, useDoor, climbAt, freshSave, maxHp } from './sim.js';
+import { createSim, step, spawn, restAt, useDoor, climbAt, freshSave, maxHp, wear, WEAPONS } from './sim.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { OUTFITS, RENAMED, loadHeroes, HW, HH, HOX, HOY } from './hero.js';
@@ -130,10 +130,10 @@ const HOW = { guerab: 'Behind the veil by the Old Medina Gate', gnawa: 'Earned f
 function buildFits() {
   const owned = save?.outfits || ['alim', 'medersa'], cur = (save || pending).outfit; $('fits').replaceChildren();
   for (const k in OUTFITS) {
-    const b = document.createElement('button'), c = document.createElement('canvas'), has = owned.includes(k), n = document.createElement('span'), s = document.createElement('small');
-    c.width = 56; c.height = 70; c.getContext('2d').drawImage(R.hero(k).idle[0].img, -(HOX - 24), -(HOY - 64)); n.textContent = OUTFITS[k].name; s.textContent = has ? (k === cur ? 'Wearing' : 'Wear') : HOW[k];
-    b.append(c, n, s); b.disabled = !has; b.setAttribute('aria-pressed', k === cur); b.dataset.fit = k;
-    b.addEventListener('click', () => { pending.outfit = k; if (save) save.outfit = k; sim.save.outfit = k; persist(); audio.play('choose'); buildFits(); $('fits').querySelector(`[data-fit=${k}]`).focus(); }); $('fits').append(b);
+    const b = document.createElement('button'), c = document.createElement('canvas'), has = owned.includes(k), n = document.createElement('span'), s = document.createElement('small'), u = document.createElement('small');
+    c.width = 56; c.height = 70; c.getContext('2d').drawImage(R.hero(k).idle[0].img, -(HOX - 24), -(HOY - 64)); n.textContent = OUTFITS[k].name; u.textContent = `${WEAPONS[k].name}. ${WEAPONS[k].use}`; s.textContent = has ? (k === cur ? 'Wearing' : 'Wear') : HOW[k];
+    b.append(c, n, u, s); b.disabled = !has; b.setAttribute('aria-pressed', k === cur); b.dataset.fit = k;
+    b.addEventListener('click', () => { pending.outfit = k; wear(sim, k); if (save) save.outfit = k; persist(); audio.play('choose'); buildFits(); $('fits').querySelector(`[data-fit=${k}]`).focus(); }); $('fits').append(b);
   }
 }
 // where each region lies on the painted map
