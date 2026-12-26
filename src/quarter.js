@@ -4,7 +4,7 @@ import { paint, kit as house, C } from './world.js';
 import { ROOMS } from './rooms.js';
 import { G, MAP, WORLD_W, SOLIDS, LEDGES } from './level.js';
 
-const PAINTED = ['spice', 'cafe', 'cellar', 'shop', 'riad', 'sixth', 'flat', 'canteen'];
+const PAINTED = ['spice', 'cafe', 'cellar', 'shop', 'riad', 'sixth', 'flat', 'canteen', 'bab', 'marche', 'ville', 'twin', 'cathedrale', 'corniche', 'cfc'];
 const KIT = ['door', 'gate', 'shutter', 'lattice', 'plank', 'slab', 'stone', 'cope', 'crates', 'barrels', 'sacks', 'plant', 'bloom', 'lantern', 'awning', 'merlon', 'ladder', 'rope', 'holds', 'rubble'];
 export const pics = {};
 // what the picture of a room in one of the six regions is called; the sheets spell two regions out

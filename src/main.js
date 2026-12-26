@@ -4,7 +4,7 @@ import { createAudio } from './audio.js';
 import { OUTFITS, RENAMED, loadHeroes, HW, HH, HOX, HOY } from './hero.js';
 import { G, MAP, LAND, LAMPS, NPC, FOLK, HINTS, SOLIDS, WORLD_W, ARENA } from './level.js';
 import { MAPS } from './maps.js';
-import { mapOf, nodeAt, nodeName, nodeRegion, doorAt, PLAN, LINKS } from './rooms.js';
+import { mapOf, nodeAt, nodeName, nodeRegion, doorAt, planOf, LINKS, ROOMS, regionOf } from './rooms.js';
 import { NEIGHBOURS, FINDS, NOTES } from './quests.js';
 import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
 import { loadGhoul } from './demons.js';
@@ -119,7 +119,7 @@ function enter(then = resume) {
 }
 function ride(l) {
   const from = MAP.id, en = sim.p.en; if (!save.lit.includes(l.id)) save.lit.push(l.id); save.lamp = l.id; spawn(sim); sim.p.en = en; audio.play('charged');
-  const T = TALES[MAP.id], first = MAP.id !== from && T.arrive && !save.met.includes(MAP.id);
+  const T = TALES[MAP.id] || MAP, first = MAP.id !== from && T.arrive && !save.met.includes(MAP.id);
   enter(() => { if (!first) { resume(); if (MAP.id !== from) toast(T.name); return; } save.met.push(MAP.id); say(T.arrive, () => { look = null; resume(); toast(T.name); }); });
 }
 $('b-pause').addEventListener('click', () => openMenu('pause'));
@@ -146,16 +146,16 @@ function buildMap() {
   const at = LAMPS.find((l) => Math.abs(l.x - sim.p.x) < 60 && sim.p.y > G - 5 && sim.save.lit.includes(l.id)), box = $('rides'); box.replaceChildren();
   $('districts').replaceChildren(...MAPS.map((m) => { const li = document.createElement('li'), n = document.createElement('b'), t = document.createElement('span'), done = save.beaten.includes(m.id); n.textContent = TALES[m.id].name; t.textContent = [m === LAND ? 'You are here' : '', done ? 'Door closed' : m === LAND || open ? 'Door open' : 'The line is not running'].filter(Boolean).join('. '); li.classList.toggle('open', m === LAND || open); li.append(n, t); return li; }));
   $('districts').hidden = !open;
-  const go = at?.stop && !sim.locked ? [...LAMPS.filter((l) => l.stop && l !== at && save.lit.includes(l.id)).map((l) => [l, l.name]), ...(open ? MAPS.filter((m) => m !== LAND).map((m) => [m.lamps[0], TALES[m.id].name]) : [])] : [];
+  const stops = ROOMS.filter((m) => regionOf(m) === LAND).flatMap((m) => m.lamps).filter((l) => l.stop), go = at?.stop && !sim.locked ? [...stops.filter((l) => l !== at && save.lit.includes(l.id)).map((l) => [l, l.name]), ...(open ? MAPS.filter((m) => m !== LAND).map((m) => [m.lamps[0], TALES[m.id].name]) : [])] : [];
   for (const [l, t] of go) { const r = document.createElement('button'); r.textContent = 'Ride to ' + t; r.addEventListener('click', () => ride(l)); box.append(r); }
-  if (!go.length) { const p = document.createElement('p'); p.textContent = LAMPS.filter((l) => l.stop && save.lit.includes(l.id)).length < 2 && !open ? 'Light the lamp at a second tram stop to ride between them.' : 'Stand at a lit tram stop to ride.'; box.append(p); }
+  if (!go.length) { const p = document.createElement('p'); p.textContent = stops.filter((l) => save.lit.includes(l.id)).length < 2 && !open ? 'Light the lamp at a second tram stop to ride between them.' : 'Stand at a lit tram stop to ride.'; box.append(p); }
 }
 // Each region as a graph of rooms: the ones you have walked, the ways out of them, and what still bars each way.
 function buildPlan() {
-  const seen = (k) => save.rooms.includes(k), sketch = LAND.id === 'casa' && has('sketch'), here = nodeAt(MAP, sim.p.x), secret = (k) => k === 'sixth' && !seen(k), edge = (k) => LINKS.some(([a, b]) => (a === k && seen(b)) || (b === k && seen(a))), known = (k) => nodeRegion(k) === LAND.id && !secret(k) && (seen(k) || sketch || edge(k));
+  const seen = (k) => save.rooms.includes(k), here = nodeAt(MAP, sim.p.x), plan = planOf(here), sketch = LAND.id === 'casa' && plan.terraces && has('sketch'), secret = (k) => k === 'sixth' && !seen(k), edge = (k) => LINKS.some(([a, b]) => (a === k && seen(b)) || (b === k && seen(a))), known = (k) => k in plan && nodeRegion(k) === LAND.id && !secret(k) && (seen(k) || sketch || edge(k));
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), mid = ([x, y, w]) => [x + w / 2, y + 0.5]; svg.setAttribute('viewBox', '0 0 5 4'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  for (const [a, b, bar] of LINKS) if (known(a) && known(b) && (seen(a) || seen(b) || sketch)) { const l = document.createElementNS(NS, 'line'), [x1, y1] = mid(PLAN[a]), [x2, y2] = mid(PLAN[b]); for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) l.setAttribute(k, v); if (bar && !has(bar) && !save.broken.includes(bar)) l.setAttribute('class', 'shut'); svg.append(l); }
-  const boxes = Object.keys(PLAN).filter(known).map((k) => { const d = document.createElement('div'), [x, y, w] = PLAN[k]; d.style.gridArea = `${y + 1} / ${x + 1} / auto / span ${w}`; d.className = (seen(k) ? 'seen' : '') + (k === here ? ' here' : ''); d.textContent = seen(k) ? nodeName(k) : sketch ? nodeName(k) + ' ?' : '?'; if (k === here) d.setAttribute('aria-current', 'location'); return d; });
+  for (const [a, b, bar] of LINKS) if (known(a) && known(b) && (seen(a) || seen(b) || sketch)) { const l = document.createElementNS(NS, 'line'), [x1, y1] = mid(plan[a]), [x2, y2] = mid(plan[b]); for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) l.setAttribute(k, v); if (bar && !has(bar) && !save.broken.includes(bar)) l.setAttribute('class', 'shut'); svg.append(l); }
+  const boxes = Object.keys(plan).filter(known).map((k) => { const d = document.createElement('div'), [x, y, w] = plan[k]; d.style.gridArea = `${y + 1} / ${x + 1} / auto / span ${w}`; d.className = (seen(k) ? 'seen' : '') + (k === here ? ' here' : ''); d.textContent = seen(k) ? nodeName(k) : sketch ? nodeName(k) + ' ?' : '?'; if (k === here) d.setAttribute('aria-current', 'location'); return d; });
   $('plan').replaceChildren(svg, ...boxes); $('notes').replaceChildren(...NOTES(has).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
 }
 const drawRest = () => { $('lampname').textContent = LAMPS.find((l) => l.id === save.lamp).name; };
@@ -168,11 +168,11 @@ function passDoor(d) {
   R.load(); R.clear(); R.cam.set = false; fade = 1; persist();
 }
 const raise = (...f) => { for (const k of f) if (!save.flags.includes(k)) save.flags.push(k); }, has = (k) => save.flags.includes(k);
-const REWARD = { cellarkey: 'You have the cellar key', hooks: 'You have the mason\'s hooks. Rough brick can be climbed', flame: 'One more flame of health', sketch: 'Idder\'s drawing is on your map', ...Object.fromEntries(MAPS.slice(1).map((m) => [m.id + '-key2', 'A locked door is open to you now'])) };
+const REWARD = { cellarkey: 'You have the cellar key', hooks: 'You have the mason\'s hooks. Rough brick can be climbed', flame: 'One more flame of health', flame2: 'One more flame of health', sketch: 'Idder\'s drawing is on your map', ...Object.fromEntries(MAPS.slice(1).map((m) => [m.id + '-key2', 'A locked door is open to you now'])) };
 // Flags are saved when the talk ends, so a reload in mid-sentence simply lets you have it again.
 function sayFor(name, talk) {
   const was = [...save.flags], ls = talk(has, raise), won = save.flags.find((k) => !was.includes(k) && REWARD[k]);
-  say(ls.map((t) => (Array.isArray(t) ? { who: t[0], t: t[1] } : { who: name, t })), () => { resume(); if (won) { if (won === 'flame') sim.p.hp = maxHp(sim); audio.play('charged'); toast(REWARD[won], 4); } });
+  say(ls.map((t) => (Array.isArray(t) ? { who: t[0], t: t[1] } : { who: name, t })), () => { resume(); if (won) { if (won.startsWith('flame')) sim.p.hp = maxHp(sim); audio.play('charged'); toast(REWARD[won], 4); } });
 }
 let lines = [], li = 0, shown = 0, lineT = 0, onDone = null;
 function say(ls, done) { release(); lines = ls; li = 0; onDone = done; mode = mode === 'intro' ? 'intro' : 'talk'; audio.duck(true); show(); putLine(); $('talk').hidden = false; }

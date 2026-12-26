@@ -160,10 +160,9 @@ Do not order these again. These are the conditions for using them.
 
 | Coming, or just arrived | Needed so that it fits |
 |---|---|
-| Seven Casablanca districts (arrived, not built yet) | The rules for places in section 1. Hassan II waterfront: no fights will be put there, because the mosque is in plain view. The same for any view close to the cathedral |
 | Goat-footed women (5) and goat-headed men (3) | The rules for figures in section 1. For each: waiting (2), walking (4), its own wind-up (2), blow (2), hurt (2), fallen (2), noticing (2). The wind-up must read clearly at 60 px high. Anything thrown goes on a separate sheet |
 | Disguised jinn, matching the townspeople | The same poses, face and clothes as the person each one copies, with hooves that can still be seen when the figure is 62 px high. Then for each: turning hostile (2), wind-up (2), blow (2), hurt (2), fallen (2). Nothing else may give them away |
-| Townspeople, back lane, terraces | Sections 3.2, 3.3 and 3.6 |
+| Townspeople, back lane, terraces | Sections 3.2, 3.3 and 3.6. The seven districts have no people at all, so two or three for each are welcome |
 
 The bar across the lane, two veils, the lamps and the brass ring are also still drawn by code: see the objects sheet in section 4.
 
@@ -195,6 +194,6 @@ Decided on 26 December 2026: the medersa student keeps the beads from the outfit
 
 ## 6. Already delivered: do not draw again
 
-The title sigil, the citywide title picture and three Casablanca night streets. Seven boss sheets, the ember caller and the Old Medina ghoul. Seven backgrounds, one street for each region, 24 regional interiors and 9 more for riads, shops, cafés and bars. City and rural animals. Regional and Old Medina portraits. Six keepsakes, the map of Morocco, props, terrain pieces and climbing pieces.
+The title sigil, the citywide title picture, three Casablanca night streets and seven Casablanca districts. Seven boss sheets, the ember caller and the Old Medina ghoul. Seven backgrounds, one street for each region, 24 regional interiors and 9 more for riads, shops, cafés and bars. City and rural animals. Regional and Old Medina portraits. Six keepsakes, the map of Morocco, props, terrain pieces and climbing pieces.
 
 `gemini-quest-npc-sprites.jpeg` has ten people in eight poses each: a mason, a spice seller, one woman, and others that can stand in for unnamed townspeople.

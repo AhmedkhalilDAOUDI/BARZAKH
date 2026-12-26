@@ -2,6 +2,7 @@
 // Together they point at who laid the bricks, without saying it: that belongs to Lalla Zhor's last scene.
 const f = 'The faqih', MARKS = ['mark1', 'mark2', 'mark3'];
 export const marksSeen = (h) => MARKS.filter(h).length;
+const CREW = [1, 2, 3, 4, 5, 6, 7].map((n) => 'crew' + n), sacks = (h) => CREW.filter(h).length;
 
 export const NEIGHBOURS = {
   fatna: ['Fatna', (h, set) => {
@@ -27,7 +28,12 @@ export const NEIGHBOURS = {
     if (h('sketch')) return [h('cellarbolt') ? 'You came up on Trench Road out of a cellar? I must add that to the drawing.' : 'Saffron, cumin, and gossip. The gossip is free.', 'The bar across the lane lifts from the far side. Whoever dropped it was more afraid of the souk than of us.'];
     set('sketch'); return ['They barred the lane past the fountain, so everyone goes round behind the houses now. And everyone gets lost, and everyone asks me.', 'So I drew it. Here. The boxes with no name are the ones I will not walk into after dark.'];
   }],
-  samira: ['Samira, cook', (h) => [h('q-ledger-done') ? 'Under the café? So that is where the draught comes from.' : 'Soup for the night crews. Three weeks with no crew. I still make the soup.', 'The man on the digger said the wall came down like it had been waiting. Then he put his helmet on my counter and went home.']],
+  samira: ['Samira, cook', (h, set) => {
+    if (h('q-crew-done')) return ['Seven bowls tonight. Two came in, sat down, and did not say anything. They ate, though.', 'The others will come. Soup is patient.'];
+    if (h('q-crew') && sacks(h) === 7) { set('q-crew-done', 'flame2'); return [[f, 'Seven sacks. One in every part of the city I walked through.'], 'So they did not go home. Each one went a different way, as far as he could, and put the thing down.', 'I will keep them behind the counter. A man comes back for his gloves sooner than for his pride.', 'The foreman left his lamp with me that night. It has not gone out once. Take it, you walk in worse places than I do.']; }
+    if (h('q-crew')) return [`Seven of them, and a sack each. You have found ${sacks(h)}.`, 'They are not hiding. They only walked until they could not hear it. Try the gate, the market, the centre, the gardens, the sea. And look high up.'];
+    set('q-crew'); return [h('q-ledger-done') ? 'Under the café? So that is where the draught comes from.' : 'Soup for the night crews. Three weeks with no crew. I still make the soup.', 'The man on the digger said the wall came down like it had been waiting. Then he put his helmet on my counter and walked out.', 'Seven of them, and not one has come back for his pay. If you go out past Bab Marrakech, look for their work sacks. I would like to know how far they got.'];
+  }],
 };
 // One errand in each region: somebody asks, something waits high up, and the thanks opens a locked room with a small piece of the region's past in it.
 const errand = (r, name, ask, wait, thanks, after) => [name, (h, set) => {
@@ -51,7 +57,15 @@ Object.assign(NEIGHBOURS, {
     ['Listen to that. Forty years, and it is still in tune.', 'Ring it at the stone doorway, past the broken bridge, and pull the cord when the sand moves. That is what he meant. It was never a riddle. I just never asked.'], ['People slept there? All of them? Then somebody did open a door.']),
 });
 const got = (r, t, line) => ({ [r + '-key']: { t: 'Take', flags: [r + '-key'], lines: [line], gone: true }, [r + '-tale']: { t: 'Look', flags: [r + '-tale'], lines: t } });
+const sack = (id, line) => ({ [id]: { t: 'Take', flags: [id], lines: ['A work sack with a label: "Night crew, Trench Road".', line], gone: true } });
 export const FINDS = {
+  ...sack('crew1', 'Gloves, folded, and a note that was never sent: "Home early. Do not ask."'),
+  ...sack('crew2', 'A soup bowl wrapped in a towel. Somebody has scratched SAMIRA under the rim, so that it would find its way back.'),
+  ...sack('crew3', 'A tram ticket, stamped three times in one night: out, back, and out again.'),
+  ...sack('crew4', 'A small radio with its batteries taken out and wrapped separately. On the tape he has written: "Still keeps time."'),
+  ...sack('crew5', 'A page from a site diary, and on it a careful drawing of a knot with three loops. He copied it before the wall came down.'),
+  ...sack('crew6', 'Boots, washed clean and set side by side. The sea is loud here. Perhaps that was the point.'),
+  ...sack('crew7', 'The plan of Trench Road, folded small. There is no wall on it. In pencil: "Who do we ask?"'),
   ...got('rabat', ['A sea chest, and in it no gold at all: a long book of names.', 'They are people who were carried off across the water, theirs and ours. Beside most of them somebody has written the day they went home.'], 'A small key, woven into a nest. Its bow is a ship.'),
   ...got('tangier', ['The keeper\'s log. Every night for thirty-one years, every boat that passed, by name if he knew it and by its light if he did not.', 'The last line says: "All in."'], 'A heavy key, stiff with salt.'),
   ...got('chaouen', ['A cup on a stone, turned over to keep it clean. Somebody has scratched small marks in the wall, one for each evening.', 'The water sounds like a person telling you about their day.'], 'A key on a blue thread.'),
@@ -68,6 +82,7 @@ export const NOTES = (h) => [
   h('q-ledger') && !h('q-ledger-done') && (h('ledger') ? 'Bring the green account book back to Fatna at the café.' : 'Fatna\'s account book blew away over the terraces.'),
   h('q-marks') && !h('q-marks-done') && (marksSeen(h) === 3 ? 'Tell Ba Jilali about the three knots.' : `Knots cut in the brick for Ba Jilali: ${marksSeen(h)} of 3.`),
   h('q-sixth') && !h('q-sixth-done') && (h('letter') ? 'Tell Lalla Batoul about the sixth room.' : 'Lalla Batoul\'s riad has six windows and five rooms.'),
+  (h('q-crew') || sacks(h) > 0) && !h('q-crew-done') && (sacks(h) === 7 ? 'Take the seven sacks to Samira at the canteen on Trench Road.' : `Work sacks left around the city by the Trench Road night crew: ${sacks(h)} of 7.`),
   ...['rabat', 'tangier', 'chaouen', 'fes', 'atlas', 'desert'].map((r) => h(r + '-q') && !h(r + '-tale') && ERRANDS[r][h(r + '-key2') ? 2 : h(r + '-key') ? 1 : 0]),
 ].filter(Boolean);
 const ERRANDS = {

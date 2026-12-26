@@ -4,7 +4,7 @@ import { mapOf, doorAt, nodeAt } from './rooms.js';
 import { act, bossY } from './bosses.js';
 
 export const BPM = 90, SPB = 60 / BPM, FPB = 60 * SPB;
-export const maxHp = (s) => MAX_HP + (s.save.flags.includes('flame') ? 1 : 0);
+export const maxHp = (s) => MAX_HP + ['flame', 'flame2'].filter((k) => s.save.flags.includes(k)).length;
 export const MAX_HP = 6, SHOCK_COST = 40, BARRIER_COST = 22;
 export const WINDOWS = { standard: { parry: 11, beat: 0.1 }, wide: { parry: 17, beat: 0.15 }, widest: { parry: 25, beat: 0.21 } };
 

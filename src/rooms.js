@@ -2,6 +2,7 @@
 // Everything here is layout only. LEVEL_GRAPH.md explains it and maps the artwork.
 import { G, MAPS, shell } from './maps.js';
 import { REGIONS } from './regions.js';
+import { DISTRICTS } from './districts.js';
 
 const room = (o) => ({ region: 'casa', solids: [], ledges: [], veils: [], lamps: [], picks: [], folk: [], foes: [], hints: [], cats: [], doors: [], climbs: [], gates: [], finds: [], animals: [], tint: [150, 146, 194], ...o, solids: [...shell(o.w), ...(o.solids || [])] });
 
@@ -88,16 +89,16 @@ const canteen = room({
 
 // The street of the first build. Its doors are the ones painted on the three night streets. The bar cuts it in two.
 Object.assign(MAPS[0], {
-  doors: [{ id: 'l-riad', x: 513, to: 'rd-front', t: 'Riad' }, { id: 'l-spice', x: 886, to: 'sp-lane', t: 'Spice street' }, { id: 'l-back', x: 1428, to: 'bk-lane', t: 'Back lane' }, { id: 'l-flat', x: 1916, to: 'fl-out', t: 'Ba Jilali' }, { id: 'l-roof', x: 1954, y: 202, to: 'tr-lane', t: 'Terraces' },
+  doors: [{ id: 'l-bab', x: 183, to: 'bm-gate', t: 'Bab Marrakech' }, { id: 'l-riad', x: 513, to: 'rd-front', t: 'Riad' }, { id: 'l-spice', x: 886, to: 'sp-lane', t: 'Spice street' }, { id: 'l-back', x: 1428, to: 'bk-lane', t: 'Back lane' }, { id: 'l-flat', x: 1916, to: 'fl-out', t: 'Ba Jilali' }, { id: 'l-roof', x: 1954, y: 202, to: 'tr-lane', t: 'Terraces' },
     { id: 'l-cellar', x: 2590, to: 'ce-out', t: 'Cellar', lock: 'cellarbolt', deny: 'Bolted from the inside.' }, { id: 'l-canteen', x: 2696, to: 'cn-out', t: 'Canteen' }],
   gates: [{ id: 'bar', x: 1290, y: -400, w: 12, h: 800, from: 1316, t: 'Lift the bar' }],
   finds: [{ id: 'mark3', x: 2350, y: G }],
   animals: [{ k: 'dog', x: 380, w: 60 }, { k: 'pigeon', x: 930, w: 30 }, { k: 'pigeon', x: 960, w: 24 }],
 });
-const regional = REGIONS(room);
+const districts = DISTRICTS(room), regional = REGIONS(room);
 for (const m of MAPS) for (const k of ['doors', 'climbs', 'gates', 'finds', 'animals']) m[k] ||= [];
 
-export const ROOMS = [...MAPS, spice, back, terraces, cafe, cellar, shop, riad, sixth, flat, canteen, ...regional];
+export const ROOMS = [...MAPS, spice, back, terraces, cafe, cellar, shop, riad, sixth, flat, canteen, ...districts, ...regional];
 export const mapOf = (lamp) => ROOMS.find((m) => m.lamps.some((l) => l.id === lamp)) || MAPS[0];
 export const regionOf = (m) => (m.region ? MAPS.find((q) => q.id === m.region) : m);
 export const doorAt = (id) => { for (const m of ROOMS) { const d = m.doors.find((q) => q.id === id); if (d) return [m, d]; } };
@@ -112,6 +113,9 @@ export const PLAN = {
   'atlas-kitchen': [0, 0, 1], 'atlas-house': [1, 0, 1], 'atlas-cave': [2, 0, 1], 'atlas-refuge': [3, 0, 2], 'atlas-street': [0, 1, 4], atlas: [0, 3, 5],
   'desert-house': [0, 0, 1], 'desert-inn': [1, 0, 2], 'desert-hall': [3, 0, 2], 'desert-street': [0, 1, 4], 'desert-tent': [3, 2, 2], desert: [0, 3, 5],
 };
+// The seven districts have a map of their own, which starts at the Old Medina.
+export const CITY = { corniche: [1, 0, 2], bab: [0, 1, 2], marche: [2, 1, 1], ville: [3, 1, 1], twin: [4, 1, 1], 'casa-w': [0, 2, 2], cathedrale: [2, 2, 2], cfc: [3, 3, 2] };
+export const planOf = (node) => (node in CITY && node !== 'casa-w' ? CITY : PLAN);
 const STREET = { 'casa-w': 'Old Medina', 'casa-m': 'The souk', 'casa-e': 'Trench Road' };
 export const nodeAt = (m, x) => (m.id !== 'casa' ? m.id : x < 1290 ? 'casa-w' : x < 2388 ? 'casa-m' : 'casa-e');
 const LONG = { rabat: 'Under the ramparts', tangier: 'The kasbah road', chaouen: 'The wet lanes', fes: 'The upper lane', atlas: 'The high pass', desert: 'The uncovered street' };

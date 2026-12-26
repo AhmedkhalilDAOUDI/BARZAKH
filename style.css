@@ -90,3 +90,4 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 @media (max-width: 620px) { #fits { grid-template-columns: repeat(2, 1fr); } .panel { padding: 34px 14px 14px; } td, th { padding-right: 6px; line-height: 1.2; } thead th:nth-child(3), td:nth-child(3) { display: none; } }
 @media (max-height: 520px) { #face { width: 126px; height: 132px; } #title { top: 8px; } #title h1 { margin: 0 0 8px; } #title h1 img { width: 330px; } .menu button { min-height: 40px; padding-block: 4px; } #talk { min-height: 96px; padding-block: 8px; bottom: 6px; } .intro #bars::after { height: 116px; } #fits canvas { width: 84px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 480px) { #plan { column-gap: 8px; } #plan div { padding: 4px 1px; } }

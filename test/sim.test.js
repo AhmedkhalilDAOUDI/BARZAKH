@@ -132,9 +132,10 @@ for (const m of SIX) {
 }
 
 // ---- the Casablanca quarter as a graph ----
-import { ROOMS, doorAt, nodeAt, nodeRegion, PLAN, LINKS } from '../src/rooms.js';
+import { ROOMS, doorAt, nodeAt, nodeRegion, planOf, mapOf, regionOf, CITY, PLAN, LINKS } from '../src/rooms.js';
 import { NEIGHBOURS, FINDS } from '../src/quests.js';
-import { useDoor } from '../src/sim.js';
+import { useDoor, maxHp } from '../src/sim.js';
+import { CALM, FLOOR } from '../src/districts.js';
 const QUARTER = ROOMS.filter((m) => m.id === 'casa' || m.region === 'casa');
 // The floor counts as one platform only as far as the next block too tall to jump onto.
 const tops = (m) => {
@@ -160,7 +161,7 @@ const explore = (start, open = [], cut = []) => {
       const [m, i, z] = todo.pop(), k = key(m, i, z); if (seen.has(k)) continue; seen.add(k); const P = plats[m.id], q = P[i], on = (o) => (o.y || G) === q.y && o.x >= q.x && o.x <= q.x + q.w && side(m, o.x) === z;
       zones(m, q).forEach((b) => crossing(m)(z, b) && todo.push([m, i, b]));
       P.forEach((r, j) => { if (j !== i && !(q.y === G && r.y === G) && q.y - r.y <= 58 && r.x - (q.x + q.w) < 62 && q.x - (r.x + r.w) < 62) for (const b of zones(m, r)) if (b === z) todo.push([m, j, b]); });
-      for (const c of m.climbs) if ((!c.need || has(c.need)) && c.x >= q.x && c.x <= q.x + q.w && (q.y === c.y || q.y === c.y1)) P.forEach((r, j) => { if ((r.y === c.y || r.y === c.y1) && c.x >= r.x && c.x <= r.x + r.w) todo.push([m, j, side(m, c.x)]); });
+      for (const c of m.climbs) if ((!c.need || has(c.need)) && side(m, c.x) === z && c.x >= q.x && c.x <= q.x + q.w && (q.y === c.y || q.y === c.y1)) P.forEach((r, j) => { if ((r.y === c.y || r.y === c.y1) && c.x >= r.x && c.x <= r.x + r.w) todo.push([m, j, side(m, c.x)]); });
       for (const o of [...m.folk, ...m.finds, ...m.lamps, ...m.picks]) if (on(o)) things.add(o.id);
       for (const o of m.finds) if (on(o)) FINDS[o.id].flags.forEach((f) => flags.add(f));
       for (const g of m.gates) if (on({ x: g.from })) flags.add(g.id);
@@ -175,12 +176,12 @@ const explore = (start, open = [], cut = []) => {
 const HOME = [QUARTER[0], 0, 'casa-w'];
 test('quarter: every door has a partner that leads straight back, and both stand on something', () => {
   for (const m of ROOMS) for (const d of m.doors) { const [n, e] = doorAt(d.to); assert.equal(e.to, d.id); assert.notEqual(n, m); assert.ok([{ x: 0, y: G, w: m.w }, ...m.solids.slice(3), ...m.ledges].some((q) => q.y === (d.y || G) && d.x >= q.x && d.x <= q.x + q.w), d.id); }
-  for (const k of LINKS.flatMap(([a, b]) => [a, b])) assert.ok(PLAN[k], k);
+  for (const k of LINKS.flatMap(([a, b]) => [a, b])) assert.ok(PLAN[k] || CITY[k], k);
 });
 test('quarter: everything can be reached from the first stop, and every story finished', () => {
   const r = explore(HOME); assert.deepEqual(Object.keys(PLAN).filter((k) => nodeRegion(k) === 'casa' && !r.nodes.has(k)), []);
   for (const m of QUARTER) for (const o of [...m.doors, ...m.folk, ...m.finds, ...m.lamps]) assert.ok(r.things.has(o.id), o.id);
-  for (const f of ['q-ledger-done', 'q-marks-done', 'q-sixth-done', 'cellarkey', 'hooks', 'flame', 'bar', 'cellarbolt', 'sixth']) assert.ok(r.flags.has(f), f);
+  for (const f of ['q-ledger-done', 'q-marks-done', 'q-sixth-done', 'cellarkey', 'hooks', 'flame', 'bar', 'cellarbolt', 'sixth', 'q-crew-done', 'flame2', 'gardenbolt']) assert.ok(r.flags.has(f), f);
 });
 test('quarter: Trench Road has two separate routes, and needs one of them', () => {
   assert.ok(explore(HOME, [], ['ce-out']).nodes.has('casa-e'), 'by the roofs and the veil'); assert.ok(explore(HOME, [], ['gate']).nodes.has('casa-e'), 'by the cellars');
@@ -213,6 +214,35 @@ test('quarter: a tall block has a step on both sides', () => {
 
 test('ids of doors, people, finds and lamps are unique across every room', () => {
   for (const k of ['doors', 'folk', 'finds', 'lamps', 'gates']) { const ids = ROOMS.flatMap((m) => m[k].map((q) => q.id)); assert.deepEqual(ids.filter((q, i) => ids.indexOf(q) !== i), []); }
+});
+// ---- the seven districts ----
+const DISTRICT = ROOMS.filter((m) => m.id in FLOOR);
+test('districts: all seven can be walked to from the first stop, and lead nowhere past the bar', () => {
+  assert.equal(DISTRICT.length, 7); const shut = ['bar', 'l-riad', 'l-spice'], r = explore(HOME, [], shut);
+  for (const m of DISTRICT) assert.ok(r.nodes.has(m.id), m.id); for (const k of ['casa-m', 'casa-e']) assert.ok(!r.nodes.has(k), k);
+  for (const m of DISTRICT) for (const d of m.doors) { const [n, e] = doorAt(d.to); assert.ok(n.id in FLOOR || nodeAt(n, e.x) === 'casa-w', d.id); }
+  assert.ok(explore(HOME, [], ['l-bab']).nodes.has('casa-e'), 'the story does not need them');
+});
+test('districts: every place to stand has a way up, and everything stands on something', () => {
+  for (const m of DISTRICT) {
+    const T = tops(m), got = new Set([T[0]]), on = (c, q) => [c.y, c.y1].includes(q.y) && c.x >= q.x && c.x <= q.x + q.w;
+    for (const q of got) for (const l of T) if ((q.y - l.y <= 58 && l.x - (q.x + q.w) < 62 && q.x - (l.x + l.w) < 62) || m.climbs.some((c) => on(c, q) && on(c, l))) got.add(l);
+    for (const l of T) assert.ok(got.has(l), `${m.id}: out of reach ${JSON.stringify(l)}`);
+    for (const c of m.climbs) for (const y of [c.y, c.y1]) assert.ok(T.some((q) => q.y === y && c.x >= q.x && c.x <= q.x + q.w), `${m.id}: climb at ${c.x} ends in the air at ${y}`);
+    for (const q of [...m.foes, ...m.finds, ...m.lamps, ...m.doors]) assert.ok(T.some((t) => t.y === (q.y || G) && q.x > t.x && q.x < t.x + t.w), `${m.id}: nothing under ${q.id || q.k}`);
+    const spots = [...m.doors, ...m.lamps, ...m.finds]; for (const a of spots) for (const b of spots) if (a !== b && (a.y || G) === (b.y || G)) assert.ok(Math.abs(a.x - b.x) >= 30, `${m.id}: ${a.id} and ${b.id} overlap`);
+  }
+});
+test('districts: no demons by the mosque or the cathedral, and none within reach of a lamp or a door', () => {
+  assert.deepEqual(DISTRICT.filter((m) => !m.foes.length).map((m) => m.id).sort(), [...CALM].sort());
+  for (const m of DISTRICT) for (const q of [...m.lamps, ...m.doors]) {
+    const s = rig({ save: { lamp: m.lamps[0].id, lit: [m.lamps[0].id] } }); s.p.x = q.x; const seen = []; for (let i = 0; i < 300; i++) { step(s, NONE, i / FPB); seen.push(...s.ev.splice(0).map((e) => e.t)); }
+    assert.ok(!['kindle', 'wind', 'rouse'].some((k) => seen.includes(k)), `${m.id}: ${q.id}`);
+  }
+});
+test('districts: their lamps save the place, and the errand adds one flame', () => {
+  for (const m of DISTRICT) { assert.equal(mapOf(m.lamps[0].id), m); assert.equal(regionOf(m).id, 'casa'); assert.equal(planOf(m.id), CITY); }
+  assert.equal(planOf('casa-w'), PLAN); assert.equal(maxHp(rig({ save: { flags: ['flame', 'flame2'] } })), maxHp(rig()) + 2);
 });
 // ---- the six regions as graphs ----
 for (const main of SIX) {

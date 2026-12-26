@@ -1,6 +1,6 @@
 # Level graph
 
-47 rooms in seven places. Layout lives in `src/maps.js` (the seven long streets), `src/rooms.js` (Casablanca's rooms) and `src/regions.js` (the other thirty). Side stories are in `src/quests.js`. [ASSETS.md](ASSETS.md) says which sheet each picture was cut from.
+54 rooms in seven places. Layout lives in `src/maps.js` (the seven long streets), `src/rooms.js` (Casablanca's rooms), `src/districts.js` (its seven outer districts) and `src/regions.js` (the other thirty). Side stories are in `src/quests.js`. [ASSETS.md](ASSETS.md) says which sheet each picture was cut from.
 
 ## Casablanca
 
@@ -40,7 +40,31 @@ Ways up: two ladders on Spice street, a rope in the back lane, the stairs of the
 | Ba Jilali, mason | Three knots cut in the brick: Spice street, terraces, by the veil | Climbing hooks, and whose mark it is |
 | Lalla Batoul, riad | The sixth window's room | One more flame of health, and who slept there |
 
-Idder, in the spice shop, draws the unexplored places onto the map. Samira, in the canteen, only talks.
+Idder, in the spice shop, draws the unexplored places onto the map. Samira, in the canteen, asks after the night crew: see below.
+
+### The seven districts
+
+```
+          Hassan II waterfront (calm)
+             /              \
+  Bab Marrakech -- Marché Central -- Centre-ville -- Twin Center -- Finance City
+        |                            (tram stop)      /             (tram stop)
+   Old Medina                            ==bolt== Cathédrale (calm)
+```
+
+They join the quarter only at the Old Medina, so they do not go round the bar, the veil or the cellars. The story can be finished without them. The gate between Centre-ville and the Cathédrale is unbolted from the Cathédrale side, for good.
+
+| District | Way up | Demons on the street, above |
+|---|---|---|
+| Bab Marrakech | Stalls, the blue stairs, the rampart walk, over the gate and down the other side | 2, 1 |
+| Marché Central | A ladder to the arcade roofs, another to the gallery in the hall, stairs on the right | 3, 1 |
+| Centre-ville | Fire escape and roofs on the left; kiosk, awning and balconies on the right | 2, 1 |
+| Twin Center | Stairs, café terrace, shop roof, pergola | 2, 1 |
+| Finance City | Stairs to the deck over the tram, then the fire escape | 2, 1 |
+| Cathédrale | Stairs, over the lane arch, a balcony, two ladders | none |
+| Hassan II waterfront | Two flights of stairs, two ladders | none |
+
+A work sack lies at the top of each. Seven sacks taken to Samira give one more flame of health.
 
 ## The six regions
 
@@ -70,7 +94,7 @@ Positions are in game units. The hero is 62 high and the floor is at y = 400.
 
 | Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
 |---|---|---|---|---|---|---|
-| The long street (`casa`) | 3582 | 513 to Riad Batoul; 886 to Spice street; 1428 to Back lane; 1916 to Ba Jilali's rooms; 1954, 198 up to The terraces; 2590 to The old cellars (locked); 2696 to The night canteen | 3 | 11 | maalem, guerrab, rahma, aghali | resonance, burgundy, mark3 |
+| The long street (`casa`) | 3582 | 183 to Bab Marrakech; 513 to Riad Batoul; 886 to Spice street; 1428 to Back lane; 1916 to Ba Jilali's rooms; 1954, 198 up to The terraces; 2590 to The old cellars (locked); 2696 to The night canteen | 3 | 11 | maalem, guerrab, rahma, aghali | resonance, burgundy, mark3 |
 | Spice street (`spice`) | 820 | 49 to The long street; 340 to Fatna's café; 440 to Idder's spice shop; 588 to Back lane; 768, 228 up to The terraces | 2 | 15 | - | mark1 |
 | Back lane (`back`) | 900 | 60 to Spice street; 330 to Riad Batoul; 830 to The long street; 640, 280 up to The terraces | 1 | 5 | - | - |
 | The terraces (`terraces`) | 1240 | 60 to Spice street; 640 to Back lane; 1160 to The long street; 1110, 280 up to The sixth room | 1 | 6 | - | ledger, mark2 |
@@ -81,6 +105,13 @@ Positions are in game units. The hero is 62 high and the floor is at y = 400.
 | The sixth room (`sixth`) | 450 | 205 to The terraces; 424 to Riad Batoul (unbolts) | 1 | 1 | - | letter |
 | Ba Jilali's rooms (`flat`) | 305 | 28 to The long street | - | - | jilali | - |
 | The night canteen (`canteen`) | 393 | 26 to The long street | - | - | samira | - |
+| Bab Marrakech (`bab`) | 1194 | 598 to The long street; 883 to Marché Central; 1115 to Hassan II waterfront | 4 | 20 | - | crew1 |
+| Marché Central (`marche`) | 1194 | 270 to Bab Marrakech; 600 to Centre-ville; 862 to Hassan II waterfront | 4 | 12 | - | crew2 |
+| Centre-ville (`ville`) | 1194 | 78 to Marché Central; 240 to Twin Center; 1035 to Cathédrale (locked) | 6 | 23 | - | crew3 |
+| Twin Center (`twin`) | 1194 | 178 to Centre-ville; 913 to Cathédrale; 1105 to Finance City | 1 | 11 | - | crew4 |
+| Cathédrale (`cathedrale`) | 1194 | 665 to Twin Center; 955 to Centre-ville (unbolts) | 4 | 11 | - | crew5 |
+| Hassan II waterfront (`corniche`) | 1194 | 212 to Bab Marrakech; 897 to Marché Central | 5 | 5 | - | crew6 |
+| Finance City (`cfc`) | 1194 | 1112 to Twin Center | 7 | 9 | - | crew7 |
 
 ### Rabat
 

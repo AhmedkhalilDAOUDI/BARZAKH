@@ -42,11 +42,13 @@ Once you find the resonance ring on the roofs, hold strike until the ring sings,
 - Enemy blows land on the beat. A closing **round ring** can be parried. A **diamond** cannot: jump, dodge or move.
 - The ghouls claw at close range. The ember-callers throw fire, which a parry sends back.
 - Parries and strikes on the beat fill the energy meter faster. Off-beat strikes do the same damage, so the rhythm is optional.
-- Resting at a lamp sets the checkpoint. Two lamps are tram stops, and you can ride between them once both are lit.
+- Resting at a lamp sets the checkpoint. Four lamps in Casablanca are tram stops, and you can ride between the ones you have lit.
 
 ## The Casablanca quarter
 
 Casablanca is a set of connected rooms: the long street, two streets behind it, the terraces, and seven interiors. A bar cuts the street in two until you lift it from the far side. There are two routes to the boss, one over the roofs and one through the cellars. Three neighbours have side stories, and each one opens something. The map fills in as you explore.
+
+The stair arch by the first lamp leads out to seven more districts: Bab Marrakech, Marché Central, Centre-ville, Twin Center, Finance City, the Cathédrale gardens and the Hassan II waterfront. They are optional, and none of them is a short cut to the boss. Each has a way up to its roofs and something left there by the Trench Road night crew. Samira, in the canteen, wants to know how far they got. Nobody fights on the waterfront or by the cathedral.
 
 ## The other six places
 

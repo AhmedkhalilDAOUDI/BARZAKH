@@ -1,9 +1,9 @@
 # Where the pictures come from
 
-58 pictures made with Gemini are in `assets/`, unchanged: the first 43, and fifteen more in `assets/gemini-2026-12-26/`. Six Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
+58 pictures made with Gemini are in `assets/`, unchanged: the first 43, and fifteen more in `assets/gemini-2026-12-26/`. Seven Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
 
 ```bash
-python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-enemies.py && python3 tools/cut-ghoul.py && python3 tools/cut-vfx.py && python3 tools/cut-barzakh.py
+python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-enemies.py && python3 tools/cut-ghoul.py && python3 tools/cut-vfx.py && python3 tools/cut-barzakh.py && python3 tools/cut-districts.py
 ```
 
 They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_ASSET_MANIFEST.json` and `GEMINI_REPLACEMENTS_MANIFEST.json`. What is still missing is in [ART_REQUESTS.md](ART_REQUESTS.md).
@@ -28,6 +28,7 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 | `gemini-2026-12-26/barzakh-sigil-logo.png` | cut-barzakh | `sigil.png` | The mark on the title screen |
 | `gemini-2026-12-26/casa-title-citywide.jpeg` | cut-barzakh | `title-city.jpg` | The city behind the title screen |
 | `gemini-2026-12-26/casa-street-{1, 2, 3}-night.jpeg` | cut-barzakh | `regions/casa.png` | Casablanca's long street and the Doorkeeper's arena |
+| `gemini-2026-12-26/casa-{bab-marrakech, marche-central, centre-ville, twin-center, cathedrale, hassan-ii-waterfront, cfc}-night.jpeg` | cut-districts | `casa/{bab, marche, ville, twin, cathedrale, corniche, cfc}.png` | The seven districts |
 
 ## Not used
 
@@ -35,7 +36,6 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 |---|---|
 | `gemini-casablanca-background.jpeg` | One picture for a street almost twice as long, with the mosque in plain view above it. The three night streets are used instead |
 | `gemini-2026-12-26/casa-title-logo.png`, `barzakh-readable-title-logo.png`, `casa-title-background.jpeg` | The sigil and the citywide picture are used instead. Kept as an archive |
-| `gemini-2026-12-26/casa-{cfc, bab-marrakech, hassan-ii-waterfront, centre-ville, marche-central, twin-center, cathedrale}-night.jpeg` | Just arrived. Seven Casablanca districts, not built yet |
 | `gemini-environmental-props.jpeg` | The painted rooms already contain their furniture. Kept for later rooms |
 
 ## Changes made to the supplied pictures
@@ -43,6 +43,7 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 - Long streets: the ground is stretched by up to 48 px so that it is level, and the paving under flattened steps is copied from beside them. The Atlas picture is enlarged by a quarter and loses its right edge.
 - Chefchaouen long street: a minaret close beside the street is covered with houses and mist from the same picture, because people fight there. Distant ones on the skyline stay.
 - Casablanca long street: the three pictures are moved up or down by up to 20 px to share one walking line, and their sky and paving fade into each other over 80 px where they meet. The pavement of the third goes on in front of the open trench, so that people do not walk on air. Four groups of distant minarets are covered with the sky beside them, because people fight there. The one near the Old Medina Gate stays, out of sight of every fight.
+- Districts: the paving is continued below the picture where it was too short. Two towers in the distance are covered with the sky beside them, because people fight there: a domed one behind Marché Central and a square one behind Bab Marrakech. A ladder from the terrain sheet is added at Marché Central and one at Centre-ville. The night crew's sacks are the sacks from the same sheet.
 - Interiors: daylight in the windows is darkened to night.
 - Erg Chebbi oasis: two landing stages are joined with copied planks.
 - Daytime streets get a night tint while the game runs.

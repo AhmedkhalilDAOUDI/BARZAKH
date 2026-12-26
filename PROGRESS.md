@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for each outfit, and the first five replacement pictures. The version before it is tagged `baseline-0.5.0`. The first seven-place build is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
+Last updated 26 December 2026. Version 0.7.0: seven more Casablanca districts. Version 0.6.0: the name BARZAKH, a weapon for each outfit, and the first five replacement pictures. The version before it is tagged `baseline-0.5.0`. The first seven-place build is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
 
 ## Implemented
 
@@ -10,7 +10,7 @@ Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for eac
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
 - **Exploration map**: every place shows the rooms you have visited, ways out as "?", barred ways in red, and open errands. Idder's drawing names the rest of Casablanca.
 - **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
-- **Artwork** (new): 41 of the first 43 Gemini sheets and 5 of the 15 newer ones are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
+- **Artwork** (new): 41 of the first 43 Gemini sheets and 12 of the 15 newer ones are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
 
 - **Seven places**: Casablanca, Rabat, Tangier, Chefchaouen, Fes, the High Atlas and Erg Chebbi, each with its own light, weather and ground plan.
 - **Story**: skippable intro, an arrival scene and three townspeople in each new place, an ending for each door, and a last scene with Lalla Zhor once all seven are closed. Sources are in LEGENDS.md.
@@ -18,6 +18,7 @@ Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for eac
 - **Bosses**: the Doorkeeper; the Warden of the Hoard (coin armour halves damage until he is on his knees); Antaeus (heals while standing on the ground if left alone); Lalla Aisha (vanishes into water); Boughattat (his blows drain energy); the Mule of the Graves (charges); the Ghoula (goes under the sand). The six new ones share a pool of seven moves.
 - **Demons**: the ghoul and the ember-caller. The ghoul outside Casablanca is still the older drawing, with different horns, skin and clothes in each place. They fight the same way everywhere, with small changes to speed and toughness.
 - **Protagonist**: four outfits from Khalil's sprite sheet: alim, medersa student, guerab, Gnawa musician. 26 frames each, Old saves carry their outfits over.
+- **Seven Casablanca districts** (new): Bab Marrakech, Marché Central, Centre-ville, Twin Center, Finance City, Cathédrale and the Hassan II waterfront, joined to the Old Medina and to each other, with a map page of their own, a lamp in each, two more tram stops, and an errand for Samira. No demons on the waterfront or by the cathedral.
 - **Casablanca's long street** (new): the three painted night streets, joined. Doors, stairs, ladders, roofs, the cellar hatch, the canteen and the arena follow the painting. Lamps keep their names, so older saves still open at the right lamp.
 - **Weapons** (new): each outfit has its own. Measured to the middle of a demon, a strike reaches 86 px with the censer, 72 with the beads, 137 with water and 155 with sound. Damage per second on a target standing still: 4.5, 5.25, 3.25 and 2.6. Throws are real moving objects that solids stop, the light ones do not interrupt demons, and none can outreach the 160 px at which a caller notices you. No upward aim: jump to throw higher.
 - **Combat**: three-hit combo, sweep, air strike, parry, barrier, dodge, charged shockwave, on a 90 BPM beat clock that also drives the enemies and the music loops.
@@ -31,6 +32,8 @@ Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for eac
 
 **The new long street**, same day: 103 checks of errands, doors, climbs, reloads and falls passed with the keyboard and again by touch. One balcony jump on Spice street sometimes fails in the touch script. The version before this one fails at the same step in the same way, and both jump equally high at the same frame rate, so the cause is the script's timing. The way round the bar, the cellar route and the roof route were each played through, the last two up to the closed door. 60 frames per second in the arena.
 
+**The seven districts**, same day: every door, every climb used on the way up and every sack passed with the keyboard and by touch, as did the tram, the bolt, reloads, an older save and Samira's reward. A script stood on every platform and reached the next one through the real rules. The street demons in all five fighting districts were beaten with the alim, and with the Gnawa musician too. The demons up on the roofs were not fought by script. Falling wakes you at that district's lamp. 60 frames per second in the three measured. None of the 152 doors in the game opens onto an attack.
+
 **Everything else** was run on 26 December 2026. After the last changes to demons and doors, these were repeated: the rules, the errands in Rabat, Tangier, Chefchaouen and Fes, their four bosses, and one Casablanca route.
 
 - **Rules** (`npm test`): 94 of 94 pass. Nobody is struck in the first two seconds after a door. For all seven places: every door leads back to where you entered, every person, item and lamp can be reached, every errand can be finished, and no room is a trap.
@@ -39,7 +42,7 @@ Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for eac
 - **Casablanca, real input**: 101 checks in six parts, with the keyboard and again with touch. No failures. Demons were removed.
 - **Bosses**: all six regions played from the first lamp to the closed door with real keys. No falls and no page errors. Casablanca was cleared the same way by both of its routes.
 - **Screens and devices**: pause, death and restart, menus, tram travel, arrival scene, final scene, saved settings, touch and a simulated gamepad all pass.
-- **Speed**: 60 frames per second at 1280x720 in the Rabat, Atlas and Casablanca arenas. The game reaches its menu in about 0.9 seconds from this computer and loads 10 MB.
+- **Speed**: 60 frames per second at 1280x720 in the Rabat, Atlas and Casablanca arenas. The game reaches its menu in about 0.9 seconds from this computer and loads 13 MB.
 
 ### Not tested
 
@@ -76,7 +79,7 @@ Nothing below is built.
 1. **Playtest** with Khalil and Julia; tune timing, difficulty and sound.
 2. **The next Gemini batch** in ART_REQUESTS.md, starting with the hero's climbing frames.
 3. **Separate music for each place**, from new recordings Khalil approves.
-4. **Seven Casablanca districts**, whose pictures arrived on 26 December 2026: CFC, Bab Marrakech, Hassan II waterfront, Centre Ville, Marché Central, Twin Center, Cathédrale.
+4. **People for the districts.** Nobody lives there yet, because their pictures have not arrived. Interiors would follow the same way.
 5. **New jinn**, once their pictures arrive: goat-footed women, goat-headed men, and disguised ones that look like townspeople except for their hooves and only fight back if struck.
 
 ## Evidence
