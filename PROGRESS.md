@@ -32,30 +32,26 @@ Last updated 26 December 2026. Version 0.8.0: the story campaign, the painted gu
 
 ## Tests
 
-**Weapons**, run on 26 December 2026: 17 rule tests cover all four outfits near, at the edge of their reach, beyond it, facing both ways, against veils, on all seven bosses, and changing outfit in mid blow or mid flight. In the browser, both thrown weapons were checked by touch at five distances. With real keys, the scripted player beat Rabat and the High Atlas as the guerab, Fes and the Doorkeeper as the Gnawa musician, Erg Chebbi as the medersa student, and the Doorkeeper as the alim. Rabat as the guerab was much the hardest: 2 minutes 19 and one fall, because the Warden's coin armour halves blows that are already light.
+All of this was run on version 0.8.0 on 26 December 2026, in headless Chromium, never more than two browsers at once.
 
-**The new long street**, same day: 103 checks of errands, doors, climbs, reloads and falls passed with the keyboard and again by touch. One balcony jump on Spice street sometimes fails in the touch script. The version before this one fails at the same step in the same way, and both jump equally high at the same frame rate, so the cause is the script's timing. The way round the bar, the cellar route and the roof route were each played through, the last two up to the closed door. 60 frames per second in the arena.
-
-**The seven districts**, same day: every door, every climb used on the way up and every sack passed with the keyboard and by touch, as did the tram, the bolt, reloads, an older save and Samira's reward. A script stood on every platform and reached the next one through the real rules. The street demons in all five fighting districts were beaten with the alim, and with the Gnawa musician too. The demons up on the roofs were not fought by script. Falling wakes you at that district's lamp. 60 frames per second in the three measured. None of the 152 doors in the game opens onto an attack.
-
-**Everything else** was run on 26 December 2026. After the last changes to demons and doors, these were repeated: the rules, the errands in Rabat, Tangier, Chefchaouen and Fes, their four bosses, and one Casablanca route.
-
-- **Rules** (`npm test`): 94 of 94 pass. Nobody is struck in the first two seconds after a door. For all seven places: every door leads back to where you entered, every person, item and lamp can be reached, every errand can be finished, and no room is a trap.
-- **Jumps**: a script stood on every platform of the 36 regional rooms and long streets and jumped, dropped or climbed to the next one through the real rules. All of them can be reached.
-- **Regional errands, real input** (headless Chromium): asked, found, returned, locked room, bolt, reload, in all six places. No failures with the keyboard. No failures with touch either, and both runs entered every room. Demons were removed.
-- **Casablanca, real input**: 101 checks in six parts, with the keyboard and again with touch. No failures. Demons were removed.
-- **Bosses**: all six regions played from the first lamp to the closed door with real keys. No falls and no page errors. Casablanca was cleared the same way by both of its routes.
-- **Screens and devices**: pause, death and restart, menus, tram travel, arrival scene, final scene, saved settings, touch and a simulated gamepad all pass.
-- **Speed**: 60 frames per second at 1280x720 in the Rabat, Atlas and Casablanca arenas. The game reaches its menu in about 0.9 seconds from this computer and loads 13 MB.
+- **Rules** (`npm test`): 117 of 117 pass. They include: no demon and no guardian by day at any lamp, nothing rising beside you when night falls, the switch both ways, the hour surviving a reload, older saves, and the local server handing over every piece of music.
+- **Day and night, real input**: old save, waiting for morning and for nightfall, the switch both ways, reload, refusal during a guardian's fight, and dawn arriving by itself. Keyboard, phone landscape and phone portrait. No failures.
+- **Music**: the right piece plays at night, by day, in a fight and in the menu, with keyboard and touch.
+- **The campaign, real input**: the opening, all seven doubles, and the last act with each of its three endings, with keyboard and touch. It was run in parts from prepared saves, and the last fight was shortened by script.
+- **Errands and doors, real input**: Casablanca in thirteen parts and the six regions, with keyboard and touch. No failures. Demons were removed for these.
+- **People**: every townsperson in the game was walked up to and spoken to.
+- **Screens and devices**: pause, death and restart, menus, tram, saved settings, touch and a simulated gamepad pass. The title fits at five screen sizes.
+- **Fights, real keys**: a scripted player beat all seven guardians without a fall, in under 80 seconds a place: Rabat and Tangier as the alim, Chefchaouen and Fes as the Gnawa musician, the High Atlas as the guerab, Erg Chebbi as the medersa student, and the Doorkeeper as the alim and as the Gnawa musician. It also cleared the street demons of the five fighting districts as the alim and as the Gnawa musician. Rooftop demons were not fought by script.
+- **Speed**: 60 frames per second in the Casablanca, Rabat and Erg Chebbi arenas and in three districts. The menu appears in about 0.4 seconds from this computer and 14 MB are loaded.
 
 ### Not tested
 
 - **No person has played it.** Difficulty and feel are unproven, and the scripted player's times say nothing about a person's.
-- No one has played all seven places in one sitting, by script or by hand. The final scene was reached from a prepared save.
+- No one has played the whole campaign in one sitting, by script or by hand.
 - Portrait was looked at in six places in the regions, not played through there.
-- Sound was checked by numbers, not by ear. Beat-to-speaker delay is unmeasured.
+- Sound was checked by numbers, not by ear, including the two new pieces. Beat-to-speaker delay is unmeasured.
 - No real phone and no physical gamepad. Both were simulated.
-- Only headless Chromium. Safari and Firefox are untested.
+- Only headless Chromium. Safari and Firefox are untested. A browser that cannot play Ogg falls back to the older walking music.
 
 ## Known limits
 
@@ -88,4 +84,4 @@ Nothing below is built.
 
 ## Evidence
 
-`evidence/regions/` shows the six places as they are now, `evidence/casablanca/` its rooms, `evidence/quarter/` the same rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.
+`evidence/day-night/` shows version 0.8.0: day, night and three of the new guardians. The older folders show earlier versions. `evidence/regions/` shows the six places as they are now, `evidence/casablanca/` its rooms, `evidence/quarter/` the same rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.
