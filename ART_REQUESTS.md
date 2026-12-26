@@ -6,8 +6,8 @@ Until a replacement arrives and has been checked, the older artwork stays in the
 
 **What is still missing, checked after the ten sheets of 26 December (`gemini-playtest-20261226`):**
 
-1. **Guerab, sheet B** (blows, parry, dodge, hurt, fallen, seated), to match the delivered `10-guerab-hero-a.png`: beige turban, dark blue tunic, red water skin, brass cups. In sheet A, cells 14 and 15 (climbing) are cut off at the lower edge and need redoing. Until then the guerab keeps his old pictures.
-2. **Medersa student A and B, Gnawa musician A and B.**
+1. **Already requested, not arrived yet. Do not order these again:** Guerab sheet B, Gnawa musician A and B, Medersa student A and B. Until the originals are in the project and checked, those outfits keep their old pictures. Two notes for checking them: in Guerab sheet A, cells 14 and 15 (climbing) are cut off at the lower edge, and sheet B has to match that sheet's beige turban, dark blue tunic, red water skin and brass cups.
+2. **Merchants, goods and spells**: section 10. This is the next thing to order.
 3. **The alim, one head for both sheets.** Sheet A is bareheaded in slippers; sheet B has a white headscarf and sandals. The game explains it by letting him cover his head to fight. Two more running frames and a jump with the staff would help: sheet B has two strides.
 4. **Two opposite steps** for the sixteen modern people and the four of the old quarter. All their strides lead with the same leg, so the game steps between a stride and the standing pose.
 5. **Daytime paintings** of the Casablanca streets.
@@ -268,3 +268,34 @@ These painted steps and ladders lead nowhere the game can use, or would change a
 | Finance City | Second garden stair, and the escalators |
 | Cathédrale | Garden stair and ladder. Nobody climbs here on purpose |
 | The waterfront | Ladder on the roof of the left café |
+
+## 10. Merchants, goods and spells
+
+The game has eleven merchants with a place of their own and one who travels. They work, but they have no artwork of their own. Until it arrives they borrow painted townspeople, their goods are listed in words without pictures, and spells use the light, dust and ring effects the game already had. Nothing was drawn by code to stand in for them.
+
+Rules of section 1 for all of it. Nothing here may carry lettering, scripture or anything from a mosque: these are smiths, tailors, herb sellers and women who know about smoke and salt.
+
+**`merchants-1.png`, `merchants-2.png`, `merchants-3.png`.** 2048 × 2048, 4 columns × 4 rows, one person per row, figure 330 px high, feet at 486 px. Columns: waiting, waiting with the weight shifted, speaking with one hand open, holding out something small.
+
+| File | Rows, and who lends them a body now |
+|---|---|
+| 1 | Maalem Omar, weaponsmith, about 60, leather apron, one sleeve scorched (a turbaned man). Kenza, about 30, sells motorbike jackets, tape measure round her neck (the shopper). Mourad, about 40, shoes and belts, a string of slippers over one shoulder (the vendor). Lalla Khadija, about 55, remedies, basket of dried herbs (a woman with a basket) |
+| 2 | Lalla Mbarka, about 50, smoke and salt, dark red kaftan, small clay brazier (Zahra). Lalla Saadia, about 45, wool and leather, folded coats over one arm (Tamou). Si Benaissa, about 65, ship's chandler, navy jumper, coil of rope (the retired man). Hiba, about 22, mountain herbs, headscarf, back basket (the student) |
+| 3 | Maalem Jamal, about 50, brass and iron, hammer in his belt (Maalem Barka). Mother Tuda, about 75, Atlas silver at the neck, incense dish (Lalla Ghita). Moussa, about 40, caravan goods, dark blue robe, saddlebag (Aghali). Bouih, no age anybody can guess, a pack taller than his head (a hooded pedlar; keep his outline) |
+
+**`merchant-portraits.png`.** The same twelve in that order, laid out as the story portraits in section 4: two bands of six, silent above and speaking below.
+
+**`goods.png`.** 2048 × 1024, 8 columns × 4 rows of 256 px, transparent, one object per cell, centred, readable at 32 px.
+
+| Row | Eight objects |
+|---|---|
+| 1, weapons | Olive-wood staff. Iron-shod staff. Cedar beads. Amber beads. Narrow-necked water skin. Copper cups. Thin qraqeb. Steel qraqeb |
+| 2, worn | Quilted waistcoat. Tanned hide coat. Camel-hair burnous. Soft belgha. Rope soles. Coin belt. Amber pendant. Silver khamsa |
+| 3, carried and cast | Mint tea. Thyme honey. Orange-flower water. Spiced coffee. Sprig of rue. Harmel smoke in a dish. Heap of salt. Benzoin with a cup of milk |
+| 4, the rest | Henna bowl. Broken horn. Cold cinder. One coin with no face or lettering. Coin purse. Empty shelf. Shut padlock. Shoulder bag |
+
+**`spell-vfx.png`.** 2048 × 2048, 4 × 4 cells of 512 px, transparent. Row 1: a ring of harmel smoke spreading along the ground, four stages. Row 2: a ring of salt on the ground seen from the side: poured, lying, flaring when touched, spent. Row 3: warm rising light of benzoin, four stages. Row 4: henna glow around a pair of hands, four frames that loop.
+
+**`stalls.png`.** 2048 × 2048, 4 × 4 cells, objects standing on the line, no person: weapon rack, rail of coats, slipper stall, herb table, brazier on a mat, chandler's chest with rope, brass tray stand, caravan bales, and the pedlar's open pack on a blanket. Seven cells stay empty.
+
+**`hero-use.png`.** 2048 × 2048, one outfit per row (alim, medersa student, guerab, Gnawa musician), 400 px high: drinking (2), scattering something in front of him with an open hand (2). At the moment he drinks and casts without a pose of his own.

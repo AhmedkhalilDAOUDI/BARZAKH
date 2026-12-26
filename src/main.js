@@ -11,6 +11,8 @@ import { isDay, hour, DUSK } from './clock.js';
 import { loadEnemies } from './enemies.js';
 import { nameOf } from './cast.js';
 import { crewIn, hiddenIn, crewTalk, title, rahma, rule, reveal, lastDoor, later, released, goals, journal, clues, epilogue, allSettled, ENDINGS } from './story.js';
+import { SHOPS, ITEMS, count, minds, tidy, traderAt } from './shop.js';
+import { createCounter } from './counter.js';
 import { loadQuarter, hasFace, drawPortrait, pics } from './quarter.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'casa-unseen-v1', body = document.body;
@@ -27,16 +29,18 @@ if (old?.bossDead && !save.beaten.includes('casa')) save.beaten.push('casa'); //
 if (save) { save.outfits = [...new Set(save.outfits.map((k) => RENAMED[k] || k))]; save.outfit = RENAMED[save.outfit] || save.outfit; if (!OUTFITS[save.outfit]) save.outfit = 'alim'; }
 // the bar in the lane came later: nobody who had already passed that way should find it shut
 const mend = (v) => { if ((v.lit.includes('trench') || v.beaten.includes('casa')) && !v.flags.includes('bar')) v.flags.push('bar'); }; if (save) mend(save);
+if (save) { if (!('purse' in old)) save.purse += 60 * save.beaten.length; tidy(save); } // whoever shut doors before there were coins is paid for them
 const audio = createAudio(cfg);
 const newSim = (sv) => { sim = createSim(sv, { window: cfg.window, assist: cfg.assist }); };
+const counter = createCounter({ sim: () => sim, audio, persist: () => persist(), outfit: (k) => OUTFITS[k].name });
 const persist = () => { if (save && !trial) store(KEY, save); };
 
 // ---- input: every device writes to the same held set; presses are edges ----
 const held = {}, src = { key: new Set(), pad: new Set(), touch: new Set() }; let edges = {}, device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'key';
-const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowUp: 'up', KeyE: 'up', Space: 'jump', KeyW: 'jump', KeyJ: 'atk', KeyX: 'atk', KeyK: 'parry', KeyC: 'parry', KeyL: 'dodge', ShiftLeft: 'dodge', ShiftRight: 'dodge' };
+const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowUp: 'up', KeyE: 'up', Space: 'jump', KeyW: 'jump', KeyJ: 'atk', KeyX: 'atk', KeyK: 'parry', KeyC: 'parry', KeyL: 'dodge', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyQ: 'item', KeyF: 'cast' };
 const GLYPH = { key: { move: '← →', jump: 'Space', strike: 'J', parry: 'K', dodge: 'L', down: '↓', up: '↑' }, pad: { move: 'Stick', jump: 'A', strike: 'X', parry: 'Y', dodge: 'B', down: 'Down', up: 'Up' }, touch: { move: '← →', jump: 'Jump', strike: 'Strike', parry: 'Parry', dodge: 'Dodge', down: '↓', up: 'the prompt' } };
 const words = (t) => t.replace(/\{(\w+)\}/g, (_, k) => GLYPH[device][k]);
-const refresh = (dev) => { for (const k of ['left', 'right', 'up', 'down', 'jump', 'atk', 'parry', 'dodge']) { const on = src.key.has(k) || src.pad.has(k) || src.touch.has(k); if (on && !held[k]) edges[k] = 1; held[k] = on; } if (dev && dev !== device) { device = dev; layout(); } };
+const refresh = (dev) => { for (const k of ['left', 'right', 'up', 'down', 'jump', 'atk', 'parry', 'dodge', 'item', 'cast']) { const on = src.key.has(k) || src.pad.has(k) || src.touch.has(k); if (on && !held[k]) edges[k] = 1; held[k] = on; } if (dev && dev !== device) { device = dev; layout(); } };
 const release = () => { for (const k in src) src[k].clear(); refresh(); edges = {}; document.querySelectorAll('#touch .on').forEach((b) => b.classList.remove('on')); };
 
 const codes = new Set();
@@ -47,6 +51,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat) escape(); return; }
   if (e.code === 'KeyM' && (play || top() === 'map')) { if (play) { openMenu('pause'); openMenu('map'); } else back(); return; }
   if (e.code === 'KeyT' && play) { if (!e.repeat) turnDay(); return; }
+  if (e.code === 'KeyB' && (play || top() === 'bag')) { if (play) { openMenu('pause'); openMenu('bag'); } else back(); return; }
   if (e.code === 'KeyN' && (play || top() === 'journal')) { if (play) { openMenu('pause'); openMenu('journal'); } else back(); return; }
   if (play) { if (k) { e.preventDefault(); if (!e.repeat) { codes.add(e.code); src.key.add(k); refresh('key'); } } return; }
   if (asking()) { if (e.code.startsWith('Arrow')) { e.preventDefault(); askMove(e.code === 'ArrowUp' || e.code === 'ArrowLeft' ? -1 : 1); } else if (!e.repeat && ['Space', 'Enter', 'KeyJ', 'KeyX'].includes(e.code)) { e.preventDefault(); askTake(); } return; }
@@ -64,7 +69,7 @@ addEventListener('focus', () => audio.hold(mode === 'menu' && stack[0] !== 'titl
 let padPrev = {};
 function pollPad() {
   const p = [...(navigator.getGamepads?.() || [])].find((q) => q?.connected && q.mapping === 'standard') || null; if (!p) { if (src.pad.size) { src.pad.clear(); refresh(); } return; }
-  const b = (i) => p.buttons[i]?.pressed, [ax, ay] = p.axes, now = { left: b(14) || ax < -0.4, right: b(15) || ax > 0.4, up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, jump: b(0), atk: b(2), parry: b(3) || b(5), dodge: b(1), start: b(9), map: b(8) };
+  const b = (i) => p.buttons[i]?.pressed, [ax, ay] = p.axes, now = { left: b(14) || ax < -0.4, right: b(15) || ax > 0.4, up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, jump: b(0), atk: b(2), parry: b(3) || b(5), dodge: b(1), item: b(4), cast: b(6), start: b(9), map: b(8) };
   const hit = (k) => now[k] && !padPrev[k];
   if (Object.values(now).some(Boolean)) audio.unlock();
   if (mode === 'play') { src.pad = new Set(Object.keys(now).filter((k) => now[k])); refresh(Object.values(now).some(Boolean) ? 'pad' : null); if (hit('start')) openMenu('pause'); else if (hit('map')) { openMenu('pause'); openMenu('map'); } }
@@ -88,17 +93,17 @@ addEventListener('pointerdown', (e) => { audio.unlock(); const d = e.pointerType
 addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---- screens ----
-const PANELS = ['title', 'pause', 'map', 'journal', 'outfit', 'controls', 'settings', 'rest', 'end'], top = () => stack.at(-1);
+const PANELS = ['title', 'pause', 'map', 'journal', 'bag', 'shop', 'outfit', 'controls', 'settings', 'rest', 'end'], top = () => stack.at(-1);
 const items = () => [...$(top())?.querySelectorAll('button:not(:disabled), input, select') || []].filter((b) => b.offsetParent);
 const focusMove = (d) => { if (top() === 'journal') return $('journal').scrollBy(0, d * 90); const a = items(); if (!a.length) return; const i = a.indexOf(document.activeElement); a[i < 0 ? 0 : (i + d + a.length) % a.length].focus(); audio.play('tick'); };
 function show() {
   for (const p of PANELS) $(p).hidden = p !== top();
-  const menu = stack.length > 0; body.classList.toggle('busy', menu || mode !== 'play'); $('city').hidden = stack[0] !== 'title'; $('b-pause').hidden = $('b-day').hidden = mode !== 'play'; layout();
+  const menu = stack.length > 0; body.classList.toggle('busy', menu || mode !== 'play'); $('city').hidden = stack[0] !== 'title'; $('b-pause').hidden = $('b-day').hidden = $('kit').hidden = mode !== 'play'; layout();
   if (menu) { toastT = 0; $('toast').classList.remove('on'); $(top()).scrollTop = 0; items()[0]?.focus({ preventScroll: true }); } else document.activeElement?.blur?.();
 }
 function openMenu(name) {
   release(); codes.clear(); if (mode === 'play') audio.hold(true); mode = 'menu'; stack.push(name);
-  if (name === 'map') buildMap(); if (name === 'journal') buildJournal(); if (name === 'outfit') buildFits(); show(); if (name === 'map') $('plan').querySelector('.here')?.scrollIntoView({ block: 'nearest' });
+  if (name === 'map') buildMap(); if (name === 'journal') buildJournal(); if (name === 'outfit') buildFits(); if (name === 'bag') counter.drawBag(); if (name === 'shop') counter.drawShop(); show(); if (name === 'map') $('plan').querySelector('.here')?.scrollIntoView({ block: 'nearest' });
 }
 function back() { if (stack.length > 1) { stack.pop(); if (top() === 'rest') drawRest(); show(); } else if (top() !== 'title') resume(); }
 const escape = () => { if (mode === 'play') openMenu('pause'); else if (mode === 'menu') back(); };
@@ -107,7 +112,7 @@ function toTitle() { persist(); stack = []; look = [1610, 172]; sit = true; newS
 const pending = { outfit: save?.outfit || 'alim' };
 
 const GO = {
-  resume, back, day() { resume(); turnDay(); }, title: toTitle, map: () => openMenu('map'), journal: () => openMenu('journal'), outfit: () => openMenu('outfit'), controls: () => openMenu('controls'), settings: () => openMenu('settings'),
+  resume, back, day() { resume(); turnDay(); }, title: toTitle, map: () => openMenu('map'), journal: () => openMenu('journal'), bag: () => openMenu('bag'), outfit: () => openMenu('outfit'), controls: () => openMenu('controls'), settings: () => openMenu('settings'),
   continue() { newSim(save); enter(); },
   new() {
     // starting over erases a real save, so it takes a second press
@@ -240,7 +245,7 @@ function drawFace(l, talking) {
   drawPortrait(c.getContext('2d'), id, open);
 }
 function talkFolk(q) {
-  sim.p.face = q.x > sim.p.x ? 1 : -1; if (NEIGHBOURS[q.id]) return sayFor(...NEIGHBOURS[q.id]);
+  sim.p.face = q.x > sim.p.x ? 1 : -1; if (SHOPS[q.id]) { counter.open(q.id); return openMenu('shop'); } if (NEIGHBOURS[q.id]) return sayFor(...NEIGHBOURS[q.id]);
   const kin = q.id === 'rahma' && rahma(has, raise, save.beaten); if (kin) { if (!save.met.includes('rahma')) save.met.push('rahma'); return say(voice(kin, 'Mi Rahma', 'rahma'), resume); }
   const w = TALES[MAP.id].people[q.id], m = save.met, ls = save.beaten.includes(MAP.id) ? w.done : m.includes(q.id) ? w.again : w.first; if (!m.includes(q.id)) m.push(q.id);
   say(ls.map((t) => ({ who: w.name, t, face: q.id })), resume);
@@ -294,6 +299,8 @@ function onEvent(e) {
     case 'swing': if (sim.save.outfit === 'gnawa') audio.play('tek', { g: 0.7 }); if (e.heavy) audio.play('swing', { r: 0.7 }); break;
     case 'lamp': audio.play('charged', { r: 0.8 }); toast(LAMPS.find((l) => l.id === e.id).name + ' lamp lit'); persist(); break;
     case 'saved': case 'veil': persist(); break;
+    case 'used': audio.play('charged', { r: 1.2, g: 0.7 }); toast(ITEMS[e.id].name, 1.4); persist(); break;
+    case 'cannot': audio.play('tick'); toast(e.why, 1.8); break;
     case 'room': persist(); toast(nodeName(e.id)); if (SIGHTS[e.id] && !sim.locked) say(SIGHTS[e.id], () => { look = null; resume(); toast(nodeName(e.id)); }); break;
     case 'respawn': fadeTo = 1; break;
     case 'dawn': toast('Morning. The shutters go up, and nothing with horns is about', 3.6); persist(); break;
@@ -327,9 +334,24 @@ function layout() {
   let k = Math.max(1, Math.round(dh / 270)); if (dw / k < 290) k = Math.max(1, Math.floor(dw / 290)); while (dw / k > 860 || dh / k > 440) k++;
   const view = { w: Math.ceil(dw / k), h: Math.ceil(dh / k), floor: tch && !tall ? 0.66 : 0.77 }, sig = JSON.stringify([view, h]);
   $('stage').style.height = tall ? h + 'px' : ''; body.style.setProperty('--gameh', h + 'px');
-  if (sig === layout.sig) return; layout.sig = sig; R.layout(view); $('game').style.width = (view.w * k) / dpr + 'px'; $('game').style.height = (view.h * k) / dpr + 'px';
+  if (sig === layout.sig) return; layout.sig = sig; R.layout(view); body.style.setProperty('--hud', (38 * k) / dpr + 'px'); $('game').style.width = (view.w * k) / dpr + 'px'; $('game').style.height = (view.h * k) / dpr + 'px';
 }
 addEventListener('resize', layout);
+
+// Who is out: townspeople by day, merchants in their hours, and the trader if this is his place today. He does not come or go while you watch, only with the light.
+let roam = null;
+function about(day) {
+  if (!roam || roam.map !== MAP.id || roam.day !== day) { const T = traderAt(sim.save); roam = { map: MAP.id, day, who: T.room === MAP.id ? [T] : [] }; }
+  return [...FOLK.filter((q) => (SHOPS[q.id] ? minds(q.id, day) : MAP.indoor || day || q.id === 'rahma')), ...roam.who];
+}
+// The purse, what is ready, and what is still working. On touch the two ready things are buttons.
+const BUFFS = { beat: 'Coffee', ward: 'Rue', henna: 'Henna' };
+function kit() {
+  const S = sim.save, p = sim.p, tch = device === 'touch', item = ITEMS[S.hand], spell = ITEMS[S.spell], key = { key: ['Q', 'F'], pad: ['LB', 'LT'], touch: [] }[device];
+  const on = [...Object.keys(p.buffs).map((k) => `${BUFFS[k]} ${Math.ceil(p.buffs[k] / 60)}`), ...(sim.salt ? [`Salt ${Math.ceil(sim.salt.t / 60)}`] : [])];
+  boxed($('kit'), 'textContent', [`${S.purse} dh`, ...(tch ? [] : [item && `${key[0]}: ${item.short} ${count(S, S.hand)}`, spell && `${key[1]}: ${spell.short}`]), ...on].filter(Boolean).join('   '));
+  for (const [id, it, t] of [['t-item', item, item && `${item.short} ${count(S, S.hand)}`], ['t-cast', spell, spell && spell.short]]) { boxed($(id), 'hidden', !it); if (it) { boxed($(id), 'textContent', t); $(id).classList.toggle('dim', id === 't-cast' && p.en < it.cost); } }
+}
 
 // ---- loop ----
 let last = 0, acc = 0, lastBeat = 0, men = [], aimed = '', falling = false; // falling: a guardian is down and its last scene is still to come
@@ -338,7 +360,7 @@ function frame(now) {
   requestAnimationFrame(frame); if (mode === 'load') { last = now; return; }
   let dt = Math.min(0.1, (now - last) / 1000); last = now; if (Math.abs(dt - 1 / 60) < 0.0025) dt = 1 / 60;
   pollPad();
-  const p = sim.p, B = sim.boss, day = isDay(sim.save.clock), out = MAP.indoor || day ? FOLK : FOLK.filter((q) => q.id === 'rahma'), fighting = !!(B && B.st !== 'sleep') || sim.foes.some((f) => f.st !== 'heap' && f.st !== 'calm' && Math.abs(f.x - p.x) < 260 && Math.abs(f.y - p.y) < 120);
+  const p = sim.p, B = sim.boss, day = isDay(sim.save.clock), out = about(day), fighting = !!(B && B.st !== 'sleep') || sim.foes.some((f) => f.st !== 'heap' && f.st !== 'calm' && Math.abs(f.x - p.x) < 260 && Math.abs(f.y - p.y) < 120);
   const beat = audio.tick(dt, mode === 'menu' && ['title', 'end'].includes(stack[0]) ? -1 : mode === 'play' && B && B.st !== 'sleep' && B.st !== 'dying' ? 2 : mode === 'play' && fighting ? 1 : 0, day);
   if (scene) { men = scene.men; for (const q of men) { q.walking = Math.abs(q.x - q.to) > 1; if (q.walking) q.x += Math.sign(q.to - q.x) * Math.min(1, 55 * dt); } men.at = ''; }
   else if (stack[0] === 'title') men = []; else if (mode !== 'talk' || men.at !== MAP.id) { men = [...crewIn(MAP.id, has, save.beaten), ...(day ? [] : hiddenIn(MAP.id))].filter((q) => q.wild ? sim.foes.some((f) => f.man === q.id && f.st === 'calm') : !q.double || !sim.foes.some((f) => f.man === q.id && f.st !== 'calm')); men.at = MAP.id; }
@@ -348,17 +370,18 @@ function frame(now) {
     for (let i = 0; i < n && mode === 'play'; i++) {
       if (card && (edges.jump || edges.atk)) card = false;
       if (edges.up && near) { edges = {}; near.go(); break; }
-      step(sim, { x: (held.right ? 1 : 0) - (held.left ? 1 : 0), up: held.up, down: held.down, jump: held.jump, jumpP: edges.jump, atk: held.atk, atkP: edges.atk, parry: held.parry, parryP: edges.parry, dodgeP: edges.dodge }, lastBeat + ((beat - lastBeat) * (i + 1)) / n);
+      step(sim, { x: (held.right ? 1 : 0) - (held.left ? 1 : 0), up: held.up, down: held.down, jump: held.jump, jumpP: edges.jump, atk: held.atk, atkP: edges.atk, parry: held.parry, parryP: edges.parry, dodgeP: edges.dodge, itemP: edges.item, castP: edges.cast }, lastBeat + ((beat - lastBeat) * (i + 1)) / n);
       edges = {}; const ev = sim.ev.splice(0); for (const e of ev) onEvent(e);
     }
     const calm = p.ground && !sim.locked, at = (q, r) => Math.abs(q.x - p.x) < r && Math.abs((q.y || G) - p.y) < 4;
     const door = calm && MAP.doors.find((d) => at(d, 15)), who = calm && out.find((q) => at(q, 24)), away = calm && FOLK.find((q) => !out.includes(q) && at(q, 24)), guard = calm && day && MAP.boss && p.x > ARENA.x0 - 70 && p.x < ARENA.x0 + 90 && (!save.beaten.includes(MAP.id) || (MAP.id === 'casa' && has('last') && !has('lastwon'))), man = calm && men.filter((q) => at(q, 24)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0], find = calm && MAP.finds.find((q) => at(q, 18) && !(FINDS[q.id].gone && has(q.id))), gate = calm && MAP.gates.find((q) => !has(q.id) && Math.abs(q.from - p.x) < 17), lamp = calm && LAMPS.find((l) => at(l, 20) && sim.save.lit.includes(l.id));
-    near = !calm ? null : NPC && at({ x: NPC }, 40) ? { t: 'Talk to Lalla Zhor', go: talkZhor } : who ? { t: `Talk to ${nameOf(who.id)}`, go: () => talkFolk(who) } : man ? { t: `Talk to ${title(man, has).replace(/^(A|The) /, (w) => w.toLowerCase())}`, go: () => talkCrew(man) } : door ? { t: door.t, go: () => passDoor(door) } : gate ? { t: gate.t, go: () => { raise(gate.id); persist(); audio.play('knock'); toast('The bar is off. The lane is open again', 3.6); } }
-      : find ? { t: FINDS[find.id].t, go: () => { const F = FINDS[find.id]; raise(...F.flags); audio.play('charged', { g: 0.6 }); say(F.lines.map((t) => ({ t })), resume); } } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : away ? { t: `${nameOf(away.id)} is indoors. Wait for morning`, go: turnDay } : guard ? { t: 'Nothing knocks by day. Wait for nightfall', go: turnDay } : null;
+    near = !calm ? null : NPC && at({ x: NPC }, 40) ? { t: 'Talk to Lalla Zhor', go: talkZhor } : who ? { t: `${SHOPS[who.id] ? 'Trade with' : 'Talk to'} ${nameOf(who.id)}`, go: () => talkFolk(who) } : man ? { t: `Talk to ${title(man, has).replace(/^(A|The) /, (w) => w.toLowerCase())}`, go: () => talkCrew(man) } : door ? { t: door.t, go: () => passDoor(door) } : gate ? { t: gate.t, go: () => { raise(gate.id); persist(); audio.play('knock'); toast('The bar is off. The lane is open again', 3.6); } }
+      : find ? { t: FINDS[find.id].t, go: () => { const F = FINDS[find.id]; raise(...F.flags); audio.play('charged', { g: 0.6 }); say(F.lines.map((t) => ({ t })), resume); } } : lamp ? { t: 'Rest', go: () => { restAt(sim); sim.ev.splice(0).forEach(onEvent); persist(); drawRest(); sit = true; openMenu('rest'); } } : away ? { t: day ? `${nameOf(away.id)} comes after dark. Wait for nightfall` : `${nameOf(away.id)} is indoors. Wait for morning`, go: turnDay } : guard ? { t: 'Nothing knocks by day. Wait for nightfall', go: turnDay } : null;
     const says = `${day ? 'Day' : 'Night'} ${hour(sim.save.clock)}`; boxed($('hour'), 'textContent', says); boxed($('turn'), 'textContent', (device === 'key' ? 'T: ' : '') + (day ? 'make it night' : 'make it day').replace(/^m/, device === 'key' ? 'm' : 'M'));
     let h = near ? (device === 'touch' ? '' : words(`{up}: ${near.t}`)) : ''; if (!h && !sim.locked) { const q = HINTS.find((q) => p.x > q.x0 && p.x < q.x1 && (!q.need || save.picks.includes(q.need)) && (!q.lack || !save.picks.includes(q.lack)) && (!q.veil || !save.broken.includes(q.veil)) && (!q.needflag || has(q.needflag)) && (!q.lackflag || !has(q.lackflag))); if (q) h = words(q.t); }
     const rise = !near && climbAt(sim, -1), down = !near && !rise && climbAt(sim, 1), WAY = { stairs: 'Take the stairs', ladder: 'Climb the ladder', rope: 'Climb the rope', rough: 'Climb the wall' }; if (!h && p.ground && !sim.locked && Math.abs(p.vx) < 0.5 && (rise || down) && device !== 'touch') h = words(rise ? `{up}: ${WAY[rise.k]}` : `{down}: Go down`);
     $('hint').classList.toggle('on', !!h); if (h) boxed($('hint'), 'textContent', h); const act = $('t-act'); if (!act.classList.contains('on')) { boxed(act, 'hidden', !near && !rise && !down); if (near || rise || down) { boxed(act, 'textContent', near ? near.t : rise ? WAY[rise.k] : 'Go down'); boxed(act.dataset, 'k', down ? 'down' : 'up'); } }
+    kit();
   } else { acc = 0; edges = {}; near = null; $('hint').classList.remove('on'); if (mode === 'talk' || mode === 'intro') tickTalk(dt); sim.beat = beat; if (mode !== 'menu' || stack[0] === 'title') sim.tick++; }
   lastBeat = beat;
   if (card && B?.st !== 'intro') card = false; const shown = card && mode === 'play'; boxed($('card'), 'hidden', !shown); body.classList.toggle('framed', shown);

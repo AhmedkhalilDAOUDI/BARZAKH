@@ -70,6 +70,8 @@ export function createRenderer(canvas, cfg) {
       case 'daze': waves.push({ x: e.x, y: e.y, r: 6, v: 6, max: 110 }); spray(24, e.x, e.y, AMB, { v: 4, glow: 1 }); shake(7); break;
       case 'crumble': spray(9, e.x, e.y, ['#96483f', '#6a2d35', '#dcc294', '#58c4ae'], { v: 2.6, g: 0.18, z: 3, l: 40 }); shake(4); break;
       case 'bossdead': spray(80, e.x, e.y, AMB.concat(SPIRIT), { v: 4.6, g: -0.02, glow: 1, l: 90 }); waves.push({ x: e.x, y: e.y, r: 6, v: 7, max: 240, big: 1 }); shake(12); break;
+      case 'used': waves.push({ x: e.x, y: e.y, r: 3, v: 5, max: { smoke: 120, salt: 66 }[e.id] || 46, cold: e.id === 'smoke' }); spray(e.id === 'smoke' ? 46 : 24, e.x, e.y, e.id === 'smoke' ? ['#d8cbb0', '#b9a08a', '#8a7476'] : AMB, { v: e.id === 'smoke' ? 3.4 : 1.8, g: -0.04, glow: 1, l: 60 }); break;
+      case 'grain': spray(5, e.x, e.y, ['#fff6d8', '#f3e3bf'], { a: -1.57, w: 1.2, v: 1.6, g: 0.05, glow: 1, l: 24 }); break;
       case 'lamp': case 'pickup': case 'rest': case 'mend': spray(24, e.x, e.y, AMB, { v: 1.8, g: -0.04, glow: 1, l: 60 }); waves.push({ x: e.x, y: e.y, r: 3, v: 2.5, max: 46 }); break;
     }
   }
@@ -186,11 +188,11 @@ export function createRenderer(canvas, cfg) {
     for (const q of MAP.gates) if (!s.save.flags.includes(q.id)) { box(q.x, G - 96, q.w, 96, '#6b4526'); for (const y of [80, 48, 16]) box(q.x - 5, G - y, q.w + 10, 7, '#a8783f'); }
     for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id.startsWith('crew')) { if (!got) g.drawImage(pics['kit-sacks'], q.x - 17 - cx, y - 27 - cy); } else if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
-    if (lit) stroll(art.crowd, lit, bare, put, (a) => { g.globalAlpha = a; });
+    if (lit) stroll(art.crowd, lit, bare, (a) => { g.globalAlpha = a; });
     if (NPC && !o.title) { // Lalla Zhor sits behind her sacks of tea and mint. Nobody gets to see her feet
       const f = art.folk.zhor[0].img; g.drawImage(f, 0, 0, 84, 66, Math.round(NPC - cx) - 40, Math.round(G - 77 - cy), 84, 66); const im = pics['kit-sacks']; put(im, NPC, G - im.height, false, im.width >> 1); }
     if (o.scene) g.globalAlpha = lit;
-    folk.forEach((q) => { const A = art.folk[q.id]; if (A) both(A[Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - 88, q.x > p.x, 40); }); g.globalAlpha = 1;
+    folk.forEach((q) => { const A = (art.folk[q.id] ??= sitter(q.id)); if (q.stall) { const im = pics[q.stall]; put(im, q.x + 30, G - im.height, false, im.width >> 1); } if (A) both(A[Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - 88, q.x > p.x, 40); }); g.globalAlpha = 1;
     for (const q of o.men || []) if (!q.wild) both(crewman(q.row + (q.double ? 7 : 0))[q.walking ? 2 + (T >> 3) % 3 : Math.abs(q.x - p.x) < 44 ? 5 : ((T >> 5) + q.row) % 2], q.x, G - 88, q.x > p.x, 40);
     graze(art.herd, p, T, put);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const own = KEEPSAKES.indexOf(q.id); if (own >= 0) { g.drawImage(pics.keepsakes, own * 30, 0, 30, 30, Math.round(q.x - cx) - 15, Math.round(q.y - 42 + Math.sin(T * 0.05) * 3 - cy), 30, 30); continue; } const im = props[{ burgundy: 'chest', resonance: 'ring' }[q.id]]; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }

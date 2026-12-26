@@ -308,7 +308,7 @@ test('nobody is struck in the first two seconds after a door', () => {
 test('everybody has a painted body, and no drawn body is left', async () => {
   const { ROWS, nameOf } = await import('../src/cast.js'), { readdirSync, readFileSync } = await import('node:fs');
   const all = [...new Set([...MAPS, ...ROOMS].flatMap((m) => [...(m.folk || []).map((q) => q.id), ...(m.npc ? ['zhor'] : [])]))];
-  assert.equal(all.length, 34);
+  assert.equal(all.length, 45);
   for (const id of all) { assert.ok(id in ROWS, id); assert.ok(nameOf(id), id); }
   for (const f of readdirSync('src', { recursive: true }).filter((n) => String(n).endsWith('.js'))) assert.doesNotMatch(readFileSync('src/' + f, 'utf8'), /bakeFolk|folk\.js|PEOPLE\b|seller\(|props\.(seller|cat)\b/, String(f));
 });

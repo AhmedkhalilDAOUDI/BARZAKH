@@ -39,6 +39,10 @@ npm test
 | Day or night | T | From the pause menu | The clock button |
 | Map | M | Back | From the pause menu |
 | Journal | N | From the pause menu | From the pause menu |
+| Use the drink you keep ready | Q | LB | Button, once you carry one |
+| Cast the spell you keep ready | F | LT | Button, once you know one |
+| Bag | B | From the pause menu | From the pause menu |
+| Trade | Up or E beside a merchant | Up | Button appears when near |
 
 Once you find the resonance ring on the roofs, hold strike until the ring sings, then let go to send out a shockwave. It costs energy and is the only thing that breaks veils.
 
@@ -56,6 +60,19 @@ A painted sill with a pale edge and a brass stop at each end marks every surface
 ## Day and night
 
 A whole day passes in 16 minutes. By day the streets are full of people, and there are no demons and no guardians. At night people go indoors and the demons come out, along with a few that look like somebody you know and do nothing unless you hit them. The clock button (or T) changes from one to the other at once, except in the middle of a guardian's fight. If somebody you need is indoors, or a guardian is not there yet, you can wait on the spot. The hour is saved.
+
+## Money and merchants
+
+Demons leave coins (4 to 7 dirhams), and each guardian leaves 60 the first time. Some drop a broken horn or a cold cinder, which is only good for selling. People never pay for being struck, and neither do the jinn who only stood there.
+
+Eleven merchants have a place of their own, and Bouih the pedlar moves on every day. Most trade by day. Lalla Mbarka in the riad comes out after dark, Mother Tuda in the Atlas is always in, and Bouih spends every night in the café. Your bag names everyone, what they sell, when, and where Bouih is today.
+
+- **Weapons**, one slot for each outfit. A better staff is still a staff and better water still falls in an arc: melee gains reach and a harder third blow, ranged gains a shorter wait or a harder third throw, never more distance.
+- **Under the robe, feet, charm**: more flames, a cheaper barrier, a longer dodge, quicker climbing, more light, more coins. A shop shows each number beside the one you have now.
+- **Drinks** give back flames or light, put every blow on the beat for a while, or stop one blow.
+- **Spells** cost light. Harmel smoke dazes demons close by, a ring of salt keeps small ones out, benzoin gives back flames, henna makes every blow land harder.
+
+Selling pays half. Shelves fill again after sixteen minutes of play, and switching between day and night does not hurry them. Better goods wait until one door, or three, have been shut. Everything is saved, and an older save starts with 30 dirhams and 60 more for each door already closed.
 
 ## The story
 

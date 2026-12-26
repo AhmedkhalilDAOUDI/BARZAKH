@@ -1,5 +1,6 @@
 // Places are made of rooms joined by doors. The seven street maps are rooms too; the ones below belong to a region.
 // Everything here is layout only. LEVEL_GRAPH.md explains it and maps the artwork.
+import { SHOPS } from './shop.js';
 import { G, MAPS, shell } from './maps.js';
 import { REGIONS } from './regions.js';
 import { DISTRICTS } from './districts.js';
@@ -101,6 +102,7 @@ const districts = DISTRICTS(room), regional = REGIONS(room);
 for (const m of MAPS) for (const k of ['doors', 'climbs', 'gates', 'finds', 'animals']) m[k] ||= [];
 
 export const ROOMS = [...MAPS, spice, back, terraces, cafe, cellar, shop, riad, sixth, flat, canteen, ...districts, ...regional];
+for (const id in SHOPS) if (SHOPS[id].x) ROOMS.find((m) => m.id === SHOPS[id].room).folk.push({ id, x: SHOPS[id].x, stall: SHOPS[id].stall });
 export const mapOf = (lamp) => ROOMS.find((m) => m.lamps.some((l) => l.id === lamp)) || MAPS[0];
 export const regionOf = (m) => (m.region ? MAPS.find((q) => q.id === m.region) : m);
 export const doorAt = (id) => { for (const m of ROOMS) { const d = m.doors.find((q) => q.id === id); if (d) return [m, d]; } };

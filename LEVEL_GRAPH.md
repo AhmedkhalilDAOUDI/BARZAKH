@@ -180,3 +180,22 @@ Positions are in game units. The hero is 62 high and the floor is at y = 400.
 | The caravan inn (`desert-inn`) | 504 | 40 to The ksar and the oasis; 467 to The ksar and the oasis | - | - | hmad | - |
 | The striped tent (`desert-tent`) | 503 | 40 to The ksar and the oasis; 464 to The long street (unbolts) | - | 2 | - | - |
 | The hall under the sand (`desert-hall`) | 434 | 40 to The ksar and the oasis | - | 2 | - | desert-tale |
+
+## Merchants
+
+| Who | Sells | Where | When |
+|---|---|---|---|
+| Maalem Omar | Weapons | Bab Marrakech | Day |
+| Kenza | Clothes that stop a blow | Twin Center | Day |
+| Mourad | Shoes and belts | Marché Central | Day |
+| Lalla Khadija | Remedies | Spice street | Day |
+| Lalla Mbarka | Smoke and salt | Riad Batoul | Night |
+| Lalla Saadia | Wool and leather | The kasbah | Day |
+| Si Benaissa | Ship's chandler | The port stairs | Day |
+| Hiba | Mountain herbs | The blue stairs | Day |
+| Maalem Jamal | Brass and iron | The covered souk | Day |
+| Mother Tuda | Smoke and salt | The house of earth | Always |
+| Moussa | Caravan goods | The ksar and the oasis | Day |
+| Bouih | Whatever is in the pack | A different place each day, the café at night | Always |
+
+Bouih's days: Old Medina, Centre-ville, the waterfront, and after the first door is shut also Rabat, Tangier, Fes, the Atlas, Erg Chebbi and Chefchaouen.

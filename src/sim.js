@@ -4,9 +4,10 @@ import { mapOf, doorAt, nodeAt } from './rooms.js';
 import { act, bossY } from './bosses.js';
 import { crewIn, hiddenIn } from './story.js';
 import { isDay, onward, turned } from './clock.js';
+import { ITEMS, bonus, count, equip, find, forge, spend } from './shop.js';
 
 export const BPM = 90, SPB = 60 / BPM, FPB = 60 * SPB;
-export const maxHp = (s) => MAX_HP + ['flame', 'flame2'].filter((k) => s.save.flags.includes(k)).length;
+export const maxHp = (s) => MAX_HP + ['flame', 'flame2'].filter((k) => s.save.flags.includes(k)).length + bonus(s.save, 'hp');
 export const MAX_HP = 6, SHOCK_COST = 40, BARRIER_COST = 22;
 export const WINDOWS = { standard: { parry: 11, beat: 0.1 }, wide: { parry: 17, beat: 0.15 }, widest: { parry: 25, beat: 0.21 } };
 
@@ -45,25 +46,32 @@ export const WEAPONS = {
   guerab: { name: 'Water', use: 'Ranged. Stops at one demon', moves: thrown({ rest: 18, fly: { k: 'water', v: 4.6, vy: -0.9, g: 0.075, r: 7, h: 8, range: 115 } }) },
   gnawa: { name: 'Qraqeb', use: 'Ranged. Passes through', moves: thrown({ rest: 24, fly: { k: 'sound', v: 3.6, vy: 0, g: 0, r: 7, h: 13, range: 135, through: 1 } }) },
 };
-export const movesOf = (s) => (WEAPONS[s.save.outfit] || WEAPONS.alim).moves;
+const FORGED = Object.fromEntries(Object.entries(ITEMS).filter(([, it]) => it.fit).map(([k, it]) => [k, forge(WEAPONS[it.fit].moves, it)]));
+export const movesOf = (s) => FORGED[s.save.gear[s.save.outfit]] || (WEAPONS[s.save.outfit] || WEAPONS.alim).moves;
+const DODGE_WAIT = 34, GLOW = 40, SALT = 66;
+// The numbers a buyer compares, read from the rules themselves.
+export function numbers(save, fit = save.outfit) {
+  const s = { save: { ...save, outfit: fit } }, m = movesOf(s), shot = m.atk3.shot, add = (k) => bonus(s.save, k);
+  return { strong: shot ? 2 + (shot.strong || 0) : m.atk3.dmg, reach: shot ? shot.range : m.atk1.box[1], wide: shot ? shot.h * 2 : 0, wait: m.atk1.cd || 0, light: 5 + add('light'), flames: maxHp(s), barrier: BARRIER_COST - add('guard'), dodge: DODGE_WAIT - add('dodge'), climb: Math.round((1 + add('climb')) * 100), glow: GLOW + add('glow'), coin: Math.round((1 + add('coin')) * 100) };
+}
 export const PW = 7, PH = 46, clampv = (v, a, b) => Math.max(a, Math.min(b, v));
 export const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
 
-export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'alim', outfits: ['alim', 'medersa'], met: [], rooms: [], flags: [], intro: false, time: 0, falls: 0, clock: 21 * 60 });
+export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'alim', outfits: ['alim', 'medersa'], met: [], rooms: [], flags: [], intro: false, time: 0, falls: 0, clock: 21 * 60, purse: 30, bag: {}, gear: {}, hand: '', spell: '', sold: {} });
 
 export function createSim(save, opts = {}) {
   const s = { save, opts: { window: 'standard', assist: false, ...opts }, tick: 0, beat: 0, stop: 0, ev: [], foes: [], shots: [], boss: null, locked: false, over: false };
-  s.p = { x: 0, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: MAX_HP, en: 0, ground: true, coyote: 0, inv: 0, dodgeCd: 0, cd: 0, airDodge: true, hold: 0, combo: null, comboT: 0, buf: null, bufT: 0, on: false, hitSet: null, drop: 0, step: 0 };
+  s.p = { x: 0, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: MAX_HP, en: 0, ground: true, coyote: 0, inv: 0, dodgeCd: 0, cd: 0, airDodge: true, hold: 0, combo: null, comboT: 0, buf: null, bufT: 0, on: false, buffs: {}, sip: 0, spared: false, hitSet: null, drop: 0, step: 0 };
   spawn(s);
   return s;
 }
 export function spawn(s) {
   useMap(mapOf(s.save.lamp));
   const l = LAMPS.find((q) => q.id === s.save.lamp) || LAMPS[0], p = s.p;
-  Object.assign(p, { x: l.x + 22, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: maxHp(s), en: Math.max(p.en, 40), inv: 60, buf: null, hold: 0, ground: true });
+  Object.assign(p, { x: l.x + 22, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: maxHp(s), en: Math.max(p.en, 40), inv: 60, buf: null, hold: 0, ground: true, buffs: {}, sip: 0, spared: false });
   wake(s);
 }
-function wake(s) { s.day = isDay(s.save.clock); resetFoes(s); s.locked = false; s.stop = 0; stir(s); }
+function wake(s) { s.salt = null; s.day = isDay(s.save.clock); resetFoes(s); s.locked = false; s.stop = 0; stir(s); }
 // The Doorkeeper stands up once more when Lalla Zhor has told the last of it.
 const again = (s) => MAP.id === 'casa' && s.save.flags.includes('last') && !s.save.flags.includes('lastwon');
 export function stir(s) { s.boss = !MAP.boss || s.day || (s.save.beaten.includes(MAP.id) && !again(s)) ? null : makeBoss(again(s) ? { ...MAP.boss, hp: Math.round(MAP.boss.hp * 1.25) } : MAP.boss); }
@@ -137,10 +145,12 @@ export function strikePlayer(s, o) {
     return 'parry';
   }
   if (p.st === 'guard' && p.en > 0) {
-    p.en = Math.max(0, p.en - BARRIER_COST); p.inv = 14; p.vx = (o.x < p.x ? 1 : -1) * 2; s.stop = 4; emit(s, 'guard', { x: p.x, y: p.y - 28 });
+    p.en = Math.max(0, p.en - BARRIER_COST + bonus(s.save, 'guard')); p.inv = 14; p.vx = (o.x < p.x ? 1 : -1) * 2; s.stop = 4; emit(s, 'guard', { x: p.x, y: p.y - 28 });
     if (p.en <= 0) set(p, 'idle');
     return 'guard';
   }
+  if (p.buffs.ward) { delete p.buffs.ward; p.inv = 72; s.stop = 4; emit(s, 'guard', { x: p.x, y: p.y - 28 }); return 'guard'; }
+  if (p.hp === 1 && !p.spared && bonus(s.save, 'last')) { p.spared = true; p.hp++; emit(s, 'mend', { x: p.x, y: p.y - 30 }); }
   p.hp--; p.inv = 72; p.vx = (o.x < p.x ? 1 : -1) * 3.2; p.vy = p.ground ? -2 : -1; p.buf = null; p.hold = 0; s.stop = 7;
   set(p, p.hp <= 0 ? 'down' : 'hurt'); emit(s, 'hurt', { x: p.x, y: p.y - 28 });
   if (p.hp <= 0) { emit(s, 'down', { x: p.x, y: p.y }); s.save.falls++; }
@@ -157,7 +167,7 @@ export const climbAt = (s, dir) => {
   return MAP.climbs.filter((c) => far(c) < 14 && (!c.need || s.save.flags.includes(c.need)) && (dir < 0 ? p.y > c.y + 1 && p.y - PH < c.y1 : p.ground && Math.abs(p.y - c.y) < 2)).sort((a, b) => far(a) - far(b))[0];
 };
 function climb(s, inp) {
-  const p = s.p, c = p.way, along = c.k === 'stairs' && inp.x ? Math.sign((c.x - (c.x1 ?? c.x)) * inp.x) : 0, dy = inp.up || (!inp.down && along > 0) ? -1.9 : inp.down || along < 0 ? 2.4 : 0;
+  const p = s.p, c = p.way, along = c.k === 'stairs' && inp.x ? Math.sign((c.x - (c.x1 ?? c.x)) * inp.x) : 0, dy = inp.up || (!inp.down && along > 0) ? -1.9 * (1 + bonus(s.save, 'climb')) : inp.down || along < 0 ? 2.4 : 0;
   p.vx = p.vy = 0; p.ground = false; if (p.buf !== 'jump') p.buf = null;
   if (p.buf === 'jump' || p.buf === 'dodge') { p.buf = null; p.noClimb = 16; if (inp.x) p.face = Math.sign(inp.x); p.vx = inp.x * 2.4; p.vy = inp.down ? 0 : -4.6; set(p, inp.down ? 'fall' : 'rise'); emit(s, 'jump', { x: p.x, y: p.y }); return; }
   p.y += dy; p.step += Math.abs(dy); if (p.step > 24) { p.step -= 24; emit(s, 'step', { x: p.x, y: p.y }); }
@@ -173,7 +183,7 @@ const FREE = new Set(['idle', 'run', 'rise', 'fall', 'land']);
 function startMove(s, name) {
   const p = s.p, m = movesOf(s)[name];
   set(p, name); p.hitSet = new Set(); p.buf = null;
-  p.on = s.opts.assist || p.pressErr <= win(s).beat; p.cd = m.cd || 0;
+  p.on = s.opts.assist || !!p.buffs.beat || p.pressErr <= win(s).beat; p.cd = m.cd || 0;
   if (p.ground && m.push) p.vx = p.face * m.push;
   emit(s, 'swing', { x: p.x, y: p.y - 30, heavy: !!m.heavy, on: p.on });
 }
@@ -182,7 +192,8 @@ function player(s, inp) {
   const p = s.p, w = win(s);
   p.t++; if (p.inv) p.inv--; if (p.dodgeCd) p.dodgeCd--; if (p.cd) p.cd--; if (p.comboT) p.comboT--; if (p.drop) p.drop--; if (p.bufT && !--p.bufT) p.buf = null;
   p.hold = inp.atk ? p.hold + 1 : 0;
-  if (p.en < 40 && p.st !== 'guard') p.en = Math.min(40, p.en + 0.05);
+  if (p.sip) p.sip--; for (const k in p.buffs) if (!--p.buffs[k]) delete p.buffs[k];
+  const glow = GLOW + bonus(s.save, 'glow'); if (p.en < glow && p.st !== 'guard') p.en = Math.min(glow, p.en + 0.05);
   if (p.st === 'down') { p.vx *= 0.86; p.vy += 0.3; p.ground = move(s, p, PW, PH); if (p.t === 130) emit(s, 'respawn'); return; }
   if (p.noClimb) p.noClimb--; if (p.noGrab) p.noGrab--;
   if (p.st === 'climb') return climb(s, inp);
@@ -195,7 +206,7 @@ function player(s, inp) {
   const canHit = FREE.has(p.st) || (m && p.t >= m.next) || (p.st === 'parry' && (p.parried || p.t > w.parry + 6)) || (p.st === 'dodge' && p.t > 12) || (p.st === 'hurt' && p.t > 18);
   if (p.buf === 'dodge' && loose && !p.dodgeCd && (p.ground || p.airDodge)) {
     if (steer) p.face = Math.sign(steer);
-    set(p, 'dodge'); p.buf = null; p.dodgeCd = 34; p.slip = false; if (!p.ground) p.airDodge = false; p.vx = p.face * 5.4; emit(s, 'dodge', { x: p.x, y: p.y });
+    set(p, 'dodge'); p.buf = null; p.dodgeCd = DODGE_WAIT - bonus(s.save, 'dodge'); p.slip = false; if (!p.ground) p.airDodge = false; p.vx = p.face * 5.4; emit(s, 'dodge', { x: p.x, y: p.y });
   } else if (p.buf === 'parry' && loose && p.st !== 'guard') {
     if (steer) p.face = Math.sign(steer);
     set(p, 'parry'); p.buf = null; p.parried = false; emit(s, 'raise', { x: p.x, y: p.y });
@@ -275,13 +286,13 @@ function touch(s, a, o) {
 }
 function playerHits(s, mv) {
   const p = s.p, b = mv.box, a = p.face > 0 ? [p.x + b[0], p.x + b[1], p.y + b[2], p.y + b[3]] : [p.x - b[1], p.x - b[0], p.y + b[2], p.y + b[3]];
-  if (!touch(s, a, { seen: p.hitSet, dmg: mv.dmg, heavy: mv.heavy, dir: p.face, x: p.x, y: p.y - 36, at: p.x + p.face * 40 }).some((k) => k !== 'fire')) return;
-  gain(s, p.on ? 11 : 5); s.stop = mv.heavy ? 6 : 3; if (p.st === 'air') p.vy = Math.min(p.vy, -2.2); if (p.on) emit(s, 'onbeat', { x: p.x + p.face * 44, y: p.y - 32 });
+  if (!touch(s, a, { seen: p.hitSet, dmg: mv.dmg + (p.buffs.henna ? 1 : 0), heavy: mv.heavy, dir: p.face, x: p.x, y: p.y - 36, at: p.x + p.face * 40 }).some((k) => k !== 'fire')) return;
+  gain(s, (p.on ? 11 : 5) + bonus(s.save, 'light')); s.stop = mv.heavy ? 6 : 3; if (p.st === 'air') p.vy = Math.min(p.vy, -2.2); if (p.on) emit(s, 'onbeat', { x: p.x + p.face * 44, y: p.y - 32 });
 }
 // ---- what the guerab and the Gnawa musician send out ----
 function launch(s, mv) {
   const p = s.p, o = mv.shot, strong = !!o.cost && p.en >= SHOCK_COST + o.cost; if (strong) p.en -= o.cost;
-  const q = { own: 'hero', k: o.k, x: p.x, y: p.y - o.up, x0: p.x, vx: p.face * o.v, vy: o.vy, g: o.g, r: o.r, h: strong ? o.h + 4 : o.h, range: o.range, through: o.through, strong, dmg: strong ? 2 : 1, on: p.on, seen: new Set(), life: 90 };
+  const q = { own: 'hero', k: o.k, x: p.x, y: p.y - o.up, x0: p.x, vx: p.face * o.v, vy: o.vy, g: o.g, r: o.r, h: strong ? o.h + 4 : o.h, range: o.range, through: o.through, strong, dmg: (strong ? 2 + (o.strong || 0) : 1) + (p.buffs.henna ? 1 : 0), on: p.on, seen: new Set(), life: 90 };
   s.shots.push(q); emit(s, 'throw', { x: p.x + p.face * 20, y: q.y, k: q.k });
   // it leaves the body, not the hand, so nothing standing close is skipped and no thin wall is reached through
   fly(s, q, p.face * 18, 0);
@@ -305,9 +316,36 @@ export function wear(s, k) {
   Object.assign(p, { buf: null, bufT: 0, combo: null, comboT: 0, hold: 0, hitSet: null }); s.shots = s.shots.filter((q) => q.own !== 'hero');
   s.save.outfit = k; return true;
 }
+// Demons carry what they took from people. Nobody is paid for striking somebody down who was only standing there.
+const earn = (s, n, x, y) => { n = Math.round(n * (1 + bonus(s.save, 'coin'))); s.save.purse += n; emit(s, 'coins', { x, y, n }); };
+function reward(s, f) { earn(s, f.k === 'caller' ? 6 : f.twin ? 7 : 4, f.x, f.y); if (f.id % 3 === 0) find(s.save, f.k === 'caller' ? 'cinder' : 'horn'); }
+// Anything drunk or cast answers with why it did not work, or with nothing when it did.
+export function use(s, id) {
+  const p = s.p, it = ITEMS[id], spell = it?.kind === 'spell';
+  if (!it || !count(s.save, id) || (!spell && it.kind !== 'drink')) return 'There is none left';
+  if (p.hp <= 0 || p.sip || p.st === 'hurt' || p.st === 'climb') return 'Not now';
+  if (it.heal && p.hp >= maxHp(s)) return 'Every flame is lit already';
+  if (it.fill && p.en >= 100) return 'You are full of light already';
+  if (spell && p.en < it.cost) return `It takes ${it.cost} light. You have ${Math.floor(p.en)}`;
+  if (spell) p.en -= it.cost; else spend(s.save, id);
+  p.sip = 45; if (it.heal) p.hp = Math.min(maxHp(s), p.hp + it.heal); if (it.fill) gain(s, it.fill); if (it.buff) p.buffs[it.buff] = it.secs * 60;
+  if (id === 'salt') s.salt = { x: p.x, y: p.y, t: it.secs * 60 };
+  if (id === 'smoke') for (const f of s.foes) if (f.hp > 0 && f.st !== 'calm' && f.st !== 'heap' && Math.abs(f.x - p.x) < 120 && Math.abs(f.y - p.y) < 90) { f.st = 'daze'; f.t = 0; }
+  emit(s, 'used', { id, x: p.x, y: p.y - 26 }); return '';
+}
+export const quick = (s, id) => { const no = id ? use(s, id) : 'Nothing is ready. Choose something in the bag'; if (no) emit(s, 'cannot', { x: s.p.x, y: s.p.y, why: no }); };
+// Taking off something warm can leave more flames than there is room for.
+export const dress = (s, id) => { const no = equip(s.save, id); s.p.hp = Math.min(s.p.hp, maxHp(s)); return no; };
+// A ring of salt lies where it was poured. The small ones cannot step over it, nor can what they throw. Guardians do not notice it.
+function salted(s) {
+  const q = s.salt; if (!q) return; if (--q.t <= 0) { s.salt = null; return; }
+  if (q.t % 12 === 0) for (const d of [-SALT, SALT]) emit(s, 'grain', { x: q.x + d, y: q.y - 2 });
+  for (const f of s.foes) if (f.hp > 0 && f.st !== 'calm' && Math.abs(f.y - q.y) < 30 && Math.abs(f.x - q.x) < SALT) { f.vx = 0; f.x += (f.x < q.x ? -1 : 1) * 3; }
+  for (const o of s.shots) if (o.own === 'foe' && o.from !== s.boss && Math.abs(o.x - q.x) < SALT && Math.abs(o.y - q.y + 30) < 50) { o.dead = true; emit(s, 'snuff', { x: o.x, y: o.y }); }
+}
 function hurtFoe(s, f, dmg, heavy, dir, thrown) {
   f.hp -= dmg; f.flash = 6; emit(s, 'hit', { x: f.x - dir * 6, y: f.y - (f.k === 'caller' ? 36 : 26), heavy, dir });
-  if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - 26, k: f.k, f }); gain(s, 8); if (f.man && !f.wild) { s.save.flags.push('dead-' + f.man); emit(s, 'mandown', { x: f.x, y: f.y, id: f.man }); } return; }
+  if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - 26, k: f.k, f }); gain(s, 8); if (!f.man) reward(s, f); if (f.man && !f.wild) { s.save.flags.push('dead-' + f.man); emit(s, 'mandown', { x: f.x, y: f.y, id: f.man }); } return; }
   if (f.st === 'heap') { f.st = 'stalk'; f.t = 0; }
   if (f.st === 'daze') { f.vx = dir * 1; return; }
   if (thrown) return; // a light throw stings but does not stop it, or it could be held at a distance for ever
@@ -419,7 +457,7 @@ function boss(s) {
   if (B.st === 'intro') { B.hands.forEach(idleHand); if (B.t >= 190) { B.st = 'idle'; B.t = 0; } return; }
   if (B.st === 'turn') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 96 : -96), G - 130, 0.08)); if (B.t === 60) { p.hp = Math.min(maxHp(s), p.hp + 2); emit(s, 'mend', { x: p.x, y: p.y - 30 }); } if (B.t > 150) { B.st = 'idle'; B.t = 0; } return; }
   if (B.st === 'daze') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 62 : -62), G - 18, 0.1)); if (B.t > 210) { B.st = 'idle'; B.t = 0; } return; }
-  if (B.st === 'dying') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 70 : -70), G - 14, 0.05)); if (B.t % 14 === 0 && B.t < 190) emit(s, 'crumble', { x: B.x + Math.sin(B.t * 7) * 40, y: G - 20 - ((B.t * 5) % 110) }); if (B.t === 210) { if (again(s)) s.save.flags.push('lastwon'); if (!s.save.beaten.includes(MAP.id)) s.save.beaten.push(MAP.id); s.locked = false; s.boss = null; emit(s, 'bossdead', { x: B.x, y: G - 60 }); } return; }
+  if (B.st === 'dying') { B.hands.forEach((h) => ease(h, B.x + (h.n ? 70 : -70), G - 14, 0.05)); if (B.t % 14 === 0 && B.t < 190) emit(s, 'crumble', { x: B.x + Math.sin(B.t * 7) * 40, y: G - 20 - ((B.t * 5) % 110) }); if (B.t === 210) { if (again(s)) s.save.flags.push('lastwon'); if (!s.save.beaten.includes(MAP.id)) { s.save.beaten.push(MAP.id); earn(s, 60, B.x, G); } s.locked = false; s.boss = null; emit(s, 'bossdead', { x: B.x, y: G - 60 }); } return; }
 
   if (B.k !== 'keeper') return act(s, B);
   if (B.st === 'idle') {
@@ -497,14 +535,15 @@ function places(s) {
     if (k.id === 'burgundy') s.save.outfits.push('guerab');
   }
 }
-export function restAt(s) { s.p.hp = maxHp(s); s.p.en = Math.max(s.p.en, 60); resetFoes(s); emit(s, 'rest', { x: s.p.x, y: s.p.y }); }
+export function restAt(s) { s.p.hp = maxHp(s); s.p.en = Math.max(s.p.en, 60); s.p.spared = false; resetFoes(s); emit(s, 'rest', { x: s.p.x, y: s.p.y }); }
 
 export function step(s, inp, beat) {
   s.tick++; s.beat = beat;
   const p = s.p;
   // presses are remembered even through hitstop, so nothing the player does is swallowed
   for (const [k, on] of [['jump', inp.jumpP], ['atk', inp.atkP], ['parry', inp.parryP], ['dodge', inp.dodgeP]]) if (on) { p.buf = k; p.bufT = 9; p.pressErr = beatError(beat); }
+  if (inp.itemP) quick(s, s.save.hand); if (inp.castP) quick(s, s.save.spell);
   if (s.stop > 0) { s.stop--; return; }
   s.save.time++; if (!s.locked) { s.save.clock = onward(s.save.clock); if (isDay(s.save.clock) !== s.day) turn(s); }
-  player(s, inp); foes(s); shots(s); boss(s); places(s);
+  player(s, inp); foes(s); shots(s); salted(s); boss(s); places(s);
 }
