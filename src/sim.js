@@ -40,7 +40,8 @@ export function useDoor(s, d) {
   if (d.sets && !h.includes(d.sets)) h.push(d.sets);
   const [m, e] = doorAt(d.to); useMap(m);
   Object.assign(s.p, { x: e.x, y: e.y || G, vx: 0, vy: 0, st: 'idle', t: 0, buf: null, hold: 0, ground: true, drop: 0, inv: Math.max(s.p.inv, 45) });
-  wake(s); return true;
+  wake(s); for (const f of s.foes) if (Math.abs(f.x - e.x) < 200) f.cd = 130; // whoever waits by a door gives you two seconds
+  return true;
 }
 export function resetFoes(s) {
   s.shots = [];
@@ -239,7 +240,7 @@ function foes(s) {
     if (f.k === 'ghoul') {
       const aware = near && Math.abs(dy) < 70;
       if (f.st === 'heap') { if (aware && Math.abs(dx) < 150) { f.st = 'rouse'; f.t = 0; emit(s, 'rouse', { x: f.x, y: f.y }); } }
-      else if (f.st === 'rouse') { f.face = Math.sign(dx) || 1; if (f.t > 26) { f.st = 'stalk'; f.t = 0; f.cd = 14; } }
+      else if (f.st === 'rouse') { f.face = Math.sign(dx) || 1; if (f.t > 26) { f.st = 'stalk'; f.t = 0; f.cd = Math.max(f.cd, 14); } }
       else if (f.st === 'stalk') {
         if (f.cd) f.cd--;
         if (Math.abs(dx) > 6) f.face = Math.sign(dx);

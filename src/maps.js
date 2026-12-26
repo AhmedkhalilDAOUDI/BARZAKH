@@ -96,8 +96,8 @@ const tangier = {
   glow: [[155, 250, 90], [470, 105, 70], [1415, 305, 90], [1638, 305, 90]],
   veils: [], lamps: [{ id: 'kasbah', x: 200, name: 'The kasbah gate', stop: true }, { id: 'caves', x: 1158, name: 'The cave road', stop: true }],
   picks: [{ id: 'clay', x: 748, y: 140 }], folk: [{ id: 'larbi', x: 112 }, { id: 'tamou', x: 320 }, { id: 'rachid', x: 1212 }],
-  foes: [{ k: 'ghoul', x: 400, y: 250, hp: 7, sp: 0.85 }, { k: 'ghoul', x: 820, hp: 7, sp: 0.85 }, { k: 'ghoul', x: 960, hp: 7, sp: 0.85, twin: true }, { k: 'caller', x: 930, y: 358 }],
-  hints: [{ x0: 600, x1: 690, t: 'Along the sea wall, or over the stalls and up the white stairs' }, { x0: 1224, x1: 1290, t: 'The ground feeds him. Three answers lift him off it: {parry}' }],
+  foes: [{ k: 'ghoul', x: 700, hp: 7, sp: 0.85 }, { k: 'ghoul', x: 820, hp: 7, sp: 0.85 }, { k: 'ghoul', x: 960, hp: 7, sp: 0.85, twin: true }, { k: 'caller', x: 930, y: 358 }],
+  hints: [{ x0: 236, x1: 296, t: 'There is a door at the top of the ladder' }, { x0: 600, x1: 690, t: 'Along the sea wall, or over the stalls and up the white stairs' }, { x0: 1224, x1: 1290, t: 'The ground feeds him. Three answers lift him off it: {parry}' }],
 };
 
 const chaouen = {
@@ -109,7 +109,7 @@ const chaouen = {
   glow: [[152, 255, 90], [465, 100, 60], [745, 275, 90], [885, 245, 90], [1408, 260, 90], [1548, 260, 90]],
   veils: [], lamps: [{ id: 'bluegate', x: 200, name: 'The blue gate', stop: true }, { id: 'raselmaa', x: 1130, name: 'Ras el-Maa', stop: true }],
   picks: [{ id: 'khamsa', x: 990, y: 205 }], folk: [{ id: 'rhimou', x: 140 }, { id: 'abdeslam', x: 262 }, { id: 'yamina', x: 1186 }],
-  foes: [{ k: 'ghoul', x: 620, y: 140 }, { k: 'ghoul', x: 740, twin: true }, { k: 'caller', x: 472, y: 240 }, { k: 'ghoul', x: 950 }],
+  foes: [{ k: 'ghoul', x: 450 }, { k: 'ghoul', x: 780, twin: true }, { k: 'caller', x: 830, y: 304 }, { k: 'ghoul', x: 950 }],
   hints: [{ x0: 310, x1: 362, t: 'The stairs climb to the roofs: {jump}' }, { x0: 1206, x1: 1262, t: 'She goes where the water goes. Watch the ground' }],
 };
 const fes = {
@@ -121,7 +121,7 @@ const fes = {
   glow: [[68, 305, 60], [157, 245, 90], [372, 305, 70], [642, 285, 70], [1062, 185, 80], [1438, 320, 90], [1612, 320, 90]],
   veils: [], lamps: [{ id: 'bluedoor', x: 200, name: 'The upper lane', stop: true }, { id: 'tanneries', x: 1168, name: 'The tanneries', stop: true }],
   picks: [{ id: 'bowl', x: 1215, y: 256 }], folk: [{ id: 'ghita', x: 114 }, { id: 'mehdi', x: 320 }, { id: 'driss', x: 1226 }],
-  foes: [{ k: 'ghoul', x: 420, y: 250 }, { k: 'caller', x: 860, y: 262 }, { k: 'ghoul', x: 800 }, { k: 'ghoul', x: 940, twin: true }],
+  foes: [{ k: 'ghoul', x: 800 }, { k: 'caller', x: 690, y: 342 }, { k: 'ghoul', x: 900 }, { k: 'ghoul', x: 980, twin: true }],
   hints: [{ x0: 320, x1: 382, t: 'Climb out of the lane: {jump}' }, { x0: 1240, x1: 1300, t: 'His weight takes your strength. Do not be under him' }],
 };
 const rabat = {
@@ -133,7 +133,7 @@ const rabat = {
   glow: [[155, 285, 90], [1055, 285, 90], [1435, 335, 110], [1615, 335, 110]],
   veils: [], lamps: [{ id: 'oudaya', x: 200, name: 'The rampart gate', stop: true }, { id: 'garden', x: 1166, name: 'The walled garden', stop: true }],
   picks: [{ id: 'feather', x: 568, y: 158 }], folk: [{ id: 'allal', x: 140 }, { id: 'hassan', x: 420 }, { id: 'zahra', x: 1222 }],
-  foes: [{ k: 'ghoul', x: 480, y: 284 }, { k: 'ghoul', x: 660, y: 158 }, { k: 'ghoul', x: 900, twin: true }, { k: 'caller', x: 960, y: 230 }],
+  foes: [{ k: 'ghoul', x: 480, y: 284 }, { k: 'ghoul', x: 650 }, { k: 'ghoul', x: 1000, twin: true }, { k: 'caller', x: 960, y: 230 }],
   hints: [{ x0: 290, x1: 390, t: 'Up onto the wall: {jump}' }, { x0: 1240, x1: 1300, t: 'Gold turns half of every blow. Bring him to his knees first: {parry}' }],
 };
 

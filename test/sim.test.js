@@ -241,3 +241,7 @@ for (const main of SIX) {
     }
   });
 }
+test('nobody is struck in the first two seconds after a door', () => {
+  const flags = ROOMS.flatMap((m) => m.doors.flatMap((d) => [d.lock, d.sets])).filter(Boolean);
+  for (const m of ROOMS) for (const d of m.doors) { const s = rig({ save: { flags: [...flags], broken: ['gate', 'niche'], beaten: ['casa'], picks: ['resonance'] } }); useDoor(s, { to: d.id }); s.p.inv = 0; for (let i = 0; i < 120; i++) { step(s, NONE, i / FPB); assert.ok(!s.ev.splice(0).some((e) => ['wind', 'kindle', 'hurt'].includes(e.t)), d.id); } }
+});

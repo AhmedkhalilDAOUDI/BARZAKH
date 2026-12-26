@@ -144,6 +144,17 @@ If a long street is ever repainted: the ground was level in none of the six, and
 | Old Medina people | Bodies for Barka with guembri, Ba Hmad, Aghali, Lalla Zhor. Portraits exist for five |
 | Animals | One gull: stand, walk, take off, fly. City and rural animals are complete |
 
+### Portraits of the people with side stories
+
+`story-portraits.png`, 11 people. Same layout and style as `gemini-regional-npc-portraits.png`: transparent, head and shoulders, facing right, silent above and speaking below, at least 400 px high, 24 px clear between people. Two bands of six and five.
+
+| Band | In order |
+|---|---|
+| 1 | Fatna, Ba Jilali, Idder, Lalla Batoul, Samira, Younes |
+| 2 | Hamza, Ba Mfeddal, Si Idriss, Ali, Hmad |
+
+Fatna, Lalla Batoul and Samira follow section 3.2. The men must match their figures in `gemini-quest-npc-sprites.jpeg`, counting rows from the top: Younes 9, Hamza 1, Ba Mfeddal 6, Si Idriss 4, Ali 8, Hmad 5. Ba Jilali is the mason and Idder the spice seller on the same sheet.
+
 ### Objects for the side stories
 
 One 2688 × 1512 sheet, 4 × 3 cells, transparent: green account book, mason's knot of three loops cut in brick, lamp glass, climbing hooks, child's letter, lane bar (closed, lifted), cold light veil (4 frames), resting lamp (unlit, lit).

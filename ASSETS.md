@@ -1,9 +1,9 @@
 # Where the pictures come from
 
-43 sheets made with Gemini are in `assets/`, unchanged. Three Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
+43 sheets made with Gemini are in `assets/`, unchanged. Four Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
 
 ```bash
-python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-enemies.py
+python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-enemies.py && python3 tools/cut-ghoul.py
 ```
 
 They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_ASSET_MANIFEST.json`. What is still missing is in [ART_REQUESTS.md](ART_REQUESTS.md).
@@ -36,6 +36,7 @@ They need Pillow. File sizes and SHA-256 sums of the originals are in `GEMINI_AS
 ## Changes made to the supplied pictures
 
 - Long streets: the ground is stretched by up to 48 px so that it is level, and the paving under flattened steps is copied from beside them. The Atlas picture is enlarged by a quarter and loses its right edge.
+- Chefchaouen long street: a minaret close beside the street is covered with houses and mist from the same picture, because people fight there. Distant ones on the skyline stay.
 - Interiors: daylight in the windows is darkened to night.
 - Erg Chebbi oasis: two landing stages are joined with copied planks.
 - Daytime streets get a night tint while the game runs.

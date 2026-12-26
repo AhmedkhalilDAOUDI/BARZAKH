@@ -20,9 +20,9 @@ export const REGIONS = (room) => {
   const street = (region, name, floor, f) => add(region, 'street', name, sheet(STREET, 0, 2576, floor), f);
   const house = (region, id, name, box, f) => add(region, id, name, sheet(INSIDE, ...box), (s) => ({ indoor: true, tint: LIT, ...f(s) }));
   // the two doors on the long street, both painted: into the quarter, and one that only opens from inside
-  const main = (id, x0, to0, t0, [x1, y1], to1, t1, more) => {
+  const main = (id, at0, to0, t0, [x1, y1], to1, t1, more) => {
     const m = MAPS.find((q) => q.id === id);
-    Object.assign(m, { doors: [{ id: id + '-in', x: x0, to: to0, t: t0 }, { id: id + '-far', x: x1, y: y1, to: to1, t: t1, ...more }] });
+    Object.assign(m, { doors: [{ id: id + '-in', x: [at0].flat()[0], y: [at0].flat()[1] || G, to: to0, t: t0 }, { id: id + '-far', x: x1, y: y1, to: to1, t: t1, ...more }] });
   };
 
   // ---- Rabat: a riad court whose gallery joins two houses, and a tower ----
@@ -52,7 +52,7 @@ export const REGIONS = (room) => {
   }));
 
   // ---- Tangier: terraces over the port, a café that climbs through the hill, a lighthouse ----
-  main('tangier', 580, 'ts-main', 'The port stairs', [548, 208], 'tl-far', 'The old lighthouse', shut('tangier-bolt', 'Bolted from the inside.'));
+  main('tangier', [245, 238], 'ts-main', 'The port stairs', [548, 208], 'tl-far', 'The old lighthouse', shut('tangier-bolt', 'Bolted from the inside.'));
   street('tangier', 'The port stairs', 1000, (s) => ({
     tint: [120, 132, 164],
     doors: [s.door('ts-main', 2468, 'tangier-in', 'The kasbah gate'), s.door('ts-cafe', 1810, 'tc-in', 'Café'), s.door('ts-blue', 1243, 'tc-up', 'Café, upper door', 735), s.door('ts-home', 885, 'th-out', 'A captain\'s house', 575), s.door('ts-roof', 1562, 'th-in', 'A blue door', 468), s.door('ts-depot', 530, 'td-in', 'The harbour tower', 490)],

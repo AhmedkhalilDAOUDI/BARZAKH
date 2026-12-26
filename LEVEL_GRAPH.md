@@ -97,7 +97,7 @@ Positions are in game units. The hero is 62 high and the floor is at y = 400.
 
 | Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
 |---|---|---|---|---|---|---|
-| The long street (`tangier`) | 1720 | 580 to The port stairs; 548, 192 up to The old lighthouse (locked) | 1 | 8 | larbi, tamou, rachid | clay |
+| The long street (`tangier`) | 1720 | 245, 162 up to The port stairs; 548, 192 up to The old lighthouse (locked) | 1 | 8 | larbi, tamou, rachid | clay |
 | The port stairs (`tangier-street`) | 1194 | 1144 to The long street; 839 to Café of the two seas; 576, 123 up to Café of the two seas; 410, 197 up to The captain's house; 724, 247 up to The captain's house; 246, 236 up to The harbour store | - | 8 | - | - |
 | Café of the two seas (`tangier-cafe`) | 503 | 35 to The port stairs; 469 to The port stairs | - | - | hamza | - |
 | The captain's house (`tangier-home`) | 503 | 38 to The port stairs; 476 to The port stairs | 1 | 1 | - | tangier-key |

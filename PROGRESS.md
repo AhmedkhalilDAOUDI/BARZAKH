@@ -6,7 +6,7 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 
 - **The Casablanca quarter** (new): 11 connected rooms instead of one corridor. Four outdoor areas (the original street, Spice street, the back lane, the terraces) and seven interiors (café, spice shop, riad, mason's rooms, canteen, cellars, and a hidden room). Layout and artwork list in LEVEL_GRAPH.md.
 - **Routes**: a bar splits the street until it is lifted from the far side. Trench Road can be reached over the roofs with the ring, or through the cellars with a key.
-- **Climbing**: ladders, ropes, and rough brick that needs the mason's hooks. Uses the climbing frames in Khalil's sheet.
+- **Climbing**: ladders, ropes, and rough brick that needs the mason's hooks. Climbing borrows two jump frames, because the hero's sheet has none for it.
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
 - **Exploration map**: every place shows the rooms you have visited, ways out as "?", barred ways in red, and open errands. Idder's drawing names the rest of Casablanca.
 - **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
@@ -25,9 +25,9 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 
 ## Tests
 
-Run on 26 December 2026. All of them ran on this build, except the regional errands by touch, which came just before the keepsake and map pictures went in.
+Run on 26 December 2026. After the last changes to demons and doors, these were repeated: the rules, the errands in Rabat, Tangier, Chefchaouen and Fes, their four bosses, and one Casablanca route.
 
-- **Rules** (`npm test`): 75 of 75 pass. For all seven places: every door leads back to where you entered, every person, item and lamp can be reached, every errand can be finished, and no room is a trap.
+- **Rules** (`npm test`): 76 of 76 pass. Nobody is struck in the first two seconds after a door. For all seven places: every door leads back to where you entered, every person, item and lamp can be reached, every errand can be finished, and no room is a trap.
 - **Jumps**: a script stood on every platform of the 36 regional rooms and long streets and jumped, dropped or climbed to the next one through the real rules. All of them can be reached.
 - **Regional errands, real input** (headless Chromium): asked, found, returned, locked room, bolt, reload, in all six places. No failures with the keyboard. No failures with touch either, and both runs entered every room. Demons were removed.
 - **Casablanca, real input**: 101 checks in six parts, with the keyboard and again with touch. No failures. Demons were removed.
@@ -39,6 +39,7 @@ Run on 26 December 2026. All of them ran on this build, except the regional erra
 
 - **No person has played it.** Difficulty and feel are unproven, and the scripted player's times say nothing about a person's.
 - No one has played all seven places in one sitting, by script or by hand. The final scene was reached from a prepared save.
+- Portrait was looked at in six places in the regions, not played through there.
 - Sound was checked by numbers, not by ear. Beat-to-speaker delay is unmeasured.
 - No real phone and no physical gamepad. Both were simulated.
 - Only headless Chromium. Safari and Firefox are untested.
@@ -48,6 +49,8 @@ Run on 26 December 2026. All of them ran on this build, except the regional erra
 - **Two art styles meet.** The Casablanca long street, the walls of its back lane and terraces, and the street people are still drawn by code. ART_REQUESTS.md asks for replacements.
 - Bosses have no walking frames, so they glide in a waiting pose.
 - Lalla Batoul and Samira are recoloured copies of Fatna, because the sheets hold one woman.
+- Demons keep to street level in Rabat, Tangier, Chefchaouen and Fes, because minarets are visible from the roofs. A script stood by every demon and in every arena of those four, at four screen sizes, and no minaret was in the frame.
+- In Tangier and the High Atlas the door that opens from inside is a second entrance, not a shorter way to the boss.
 - The six errands follow the same steps. The layouts and stories differ.
 - Demons return each time you re-enter a street.
 - There are no demons on the terraces, because the mosque is in plain view behind them.
@@ -70,4 +73,4 @@ Nothing below is built.
 
 ## Evidence
 
-`evidence/regions/` shows the six places as they are now, `evidence/quarter/` Casablanca's rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.
+`evidence/regions/` shows the six places as they are now, `evidence/casablanca/` its rooms, `evidence/quarter/` the same rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.

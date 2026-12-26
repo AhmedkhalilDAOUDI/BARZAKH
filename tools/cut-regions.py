@@ -67,6 +67,8 @@ for name, (w, keep, floor, ground) in LONG.items():
     im = src(f'gemini-{name}-background.jpeg'); im = level(im.resize((w, round(im.height * w / im.width)), Image.LANCZOS), floor, ground)
     out = Image.new('RGB', (keep, floor + 80), (14, 11, 20)); out.paste(im, (0, 0))
     if im.height < floor + 80: out.paste(im.crop((0, 2 * im.height - floor - 80, w, im.height)).transpose(Image.FLIP_TOP_BOTTOM), (0, im.height))
+    if name == 'chefchaouen':  # a minaret stood beside the street, where people fight: the mist on its right and the houses on its left go on across it
+        out.paste(out.crop((833, 324, 895, 418)).transpose(Image.FLIP_LEFT_RIGHT), (895, 324)); out.paste(out.crop((948, 250, 990, 324)).transpose(Image.FLIP_LEFT_RIGHT), (906, 250))
     save(out, name)
 
 # name: (left, top, right, bottom, floor), then daylight to put out
@@ -128,10 +130,11 @@ save(out, 'faces'); assert len(faces) == len(order)
 # ---- six keepsakes, 30 x 30 each, and the map of the country with its frame cut off ----
 im = src('gemini-keepsake-icons.jpeg'); W = im.width / 740; out = Image.new('RGBA', (180, 30))
 for i, (x, y) in enumerate([(66, 28), (287, 28), (508, 28), (66, 222), (287, 222), (508, 222)]):  # feather, clay bird, khamsa, bowl, fibula, bone
-    p = im.crop([round(v * W) for v in (x + 18, y + 18, x + 149, y + 149)]); w, h = p.size; px = p.load(); away = bytearray(w * h); q = deque([(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
+    p = im.crop([round(v * W) for v in (x + 18, y + 18, x + 149, y + 149)]); w, h = p.size; px = p.load(); ground = px[2, 2]; away = bytearray(w * h); q = deque([(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
     while q:
         a, b = q.popleft()
-        if 0 <= a < w and 0 <= b < h and not away[b * w + a] and max(px[a, b]) < 62: away[b * w + a] = 1; q.extend(((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)))
+        if 0 <= a < w and 0 <= b < h and not away[b * w + a] and max(abs(v - g) for v, g in zip(px[a, b], ground)) < 12: away[b * w + a] = 1; q.extend(((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)))
+    if i == 4: away = bytearray(max(abs(v - g) for v, g in zip(q, ground)) < 14 for q in (px[n % w, n // w] for n in range(w * h)))  # the ring of the fibula is open
     p.putalpha(Image.frombytes('L', (w, h), bytes(0 if v else 255 for v in away))); box = p.getchannel('A').getbbox(); p = p.crop(box); k = 28 / max(p.size); p = shrink(p, round(p.width * k), round(p.height * k)); out.paste(p, (i * 30 + 15 - p.width // 2, 15 - p.height // 2))
 save(out, 'keepsakes')
 im = src('gemini-morocco-world-map.jpeg'); W = im.width / 1100; save(im.crop([round(v * W) for v in (150, 45, 1070, 565)]).resize((396, 224), Image.LANCZOS), 'morocco')
