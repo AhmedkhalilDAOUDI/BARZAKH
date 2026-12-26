@@ -1,8 +1,8 @@
-# Casablanca: level graph and artwork slots
+# Level graph
 
-Layout lives in `src/rooms.js`, side stories in `src/quests.js`. Rooms without finished artwork are drawn as plain shapes from their collision data by `src/blockout.js`.
+47 rooms in seven places. Layout lives in `src/maps.js` (the seven long streets), `src/rooms.js` (Casablanca's rooms) and `src/regions.js` (the other thirty). Side stories are in `src/quests.js`. [ASSETS.md](ASSETS.md) says which sheet each picture was cut from.
 
-## Graph
+## Casablanca
 
 ```
                  The terraces ................ (rough brick, needs hooks) .... The sixth room (hidden)
@@ -32,7 +32,7 @@ The riad joins the back lane to the Old Medina. The terrace door comes out on th
 
 Ways up: two ladders on Spice street, a rope in the back lane, awnings to the souk roofs, blocks and ledges on the terraces, and the rough wall.
 
-## Side stories
+### Side stories in Casablanca
 
 | Who | Asks for | Gives |
 |---|---|---|
@@ -42,31 +42,108 @@ Ways up: two ladders on Spice street, a rope in the back lane, awnings to the so
 
 Idder, in the spice shop, draws the unexplored places onto the map. Samira, in the canteen, only talks.
 
-## Artwork slots
+## The six regions
 
-Nothing below has been delivered except the ghoul. To install a room picture, put the file in `assets/casa/` and add one line to `ROOM_ART` in `src/blockout.js`. Until then the plain shapes stay.
+Each has six rooms: the long street with its lamps, townspeople and boss, a second street that climbs, and four interiors. They share a pattern, and differ in how the rooms join:
 
-Every room picture is **the room's width x 480 px at 1:1**, side on, with the floor line at **y = 400**. The faqih is 62 px tall. Anything walkable must have its top edge exactly on the y given. Street rooms need transparency above the walls, because the skyline is drawn behind. Leave out people, animals, lamps, the account book, and demons: those are separate sprites.
+1. A door on the long street leads into the quarter.
+2. Somebody inside has lost something. It lies somewhere high up.
+3. Bringing it back opens a locked room, and that room holds a story.
+4. A second door on the long street only opens from inside. After that it is a second way in.
 
-| Room (file name) | Size | Doors, as x (y if not 400). Opening about 28 x 63 px | Ladders, ropes, rough wall: x, top to bottom | Platforms: x, y, width | Blocks: x, y, width, height |
-|---|---|---|---|---|---|
-| Spice street (`spice.png`) | 1060 x 480 | 60, 300, 620, 990, 730 (130) | ladder 420, 290 to 400; ladder 540, 130 to 236 | 380, 290, 200; 500, 236, 120; 500, 130, 260; 780, 346, 80; 612, 290, 148 | none |
-| Back lane (`back.png`) | 900 x 480 | 60, 330, 830, 640 (120) | rope 540, 120 to 400 | 510, 120, 160; 590, 250, 110 | 700, 352, 60, 48; 640, 304, 60, 96; 580, 352, 60, 48 |
-| The terraces (`terraces.png`) | 1240 x 480 | 60, 640, 1160, 1110 (120) | rough 1000, 120 to 400 | 560, 256, 110; 700, 210, 120; 980, 120, 180 | 360, 352, 90, 48; 450, 304, 80, 96; 530, 352, 60, 48 |
-| Fatna's café (`cafe.png`) | 480 x 480 | 60, 420 | none | none | none |
-| The old cellars (`cellar.png`) | 1000 x 480 | 60, 930 | none | none | 300, 352, 120, 48; 640, 352, 50, 48 |
-| Idder's spice shop (`shop.png`) | 420 x 480 | 60 | none | none | none |
-| Riad Batoul (`riad.png`) | 620 x 480 | 60, 560, 530 (250) | ladder 420, 250 to 400 | 380, 250, 220 | none |
-| The sixth room (`sixth.png`) | 380 x 480 | 60, 320 | none | none | none |
-| Ba Jilali's rooms (`flat.png`) | 380 x 480 | 60 | none | none | none |
-| The night canteen (`canteen.png`) | 420 x 480 | 60 | none | none | none |
+None of this is needed to reach the boss, and no room can trap you.
 
-People, 84 x 92 px cells, feet at (40, 88), two frames. For now they borrow figures from other cities: Fatna and Samira (Zahra), Ba Jilali (Ba Allal), Lalla Batoul (Mi Rahma), Idder (Hassan).
+| Place | Who | Lost thing, and where | What it opens |
+|---|---|---|---|
+| Rabat | Younes, barber | A key in a stork's nest, on the green roof by the gallery | The captains' store |
+| Tangier | Hamza, waiter | The keeper's key, in the captain's house | The lighthouse |
+| Chefchaouen | Ba Mfeddal, weaver | A key on a blue thread, behind the highest door | The spring |
+| Fes | Si Idriss, librarian | The library key, in the hide loft | The library |
+| High Atlas | Ali, on the road | His crook, on the top ledge of the cliff | The shepherds' cave |
+| Erg Chebbi | Hmad, innkeeper | A camel bell, on the highest roof of the ksar | The hall under the inn |
 
-Smaller pieces drawn as plain markers: the bar across the lane (12 x 96), the terrace door on the souk roof (30 x 58), the knot in the brick (15 x 10), the account book (14 x 6).
+## Every room
 
-Animals. Cats are in the game. These have a place in the data but are **not visible** until there is a sprite: donkey (Spice street, 880, 400), pigeon (The terraces, 500, 304), gull (The terraces, 1080, 120). Goats, sheep, horses, camels and storks belong to regions that have not been expanded yet.
+Positions are in game units. The hero is 62 high and the floor is at y = 400.
 
-| Delivered | Used for |
-|---|---|
-| `old-medina-ghoul-gemini.png` | Casablanca's ghouls, cut to `ghoul-medina.png` by `tools/cut-ghoul.py`. 16 poses. It has no separate backhand, so the second blow reuses the reach pose. |
+### Casablanca
+
+| Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
+|---|---|---|---|---|---|---|
+| The long street (`casa`) | 3140 | 495 to Riad Batoul; 868 to Spice street; 1308 to Back lane; 1679 to Ba Jilali's rooms; 1846, 146 up to The terraces; 2111 to The old cellars (locked); 2366 to The night canteen | - | 11 | maalem, guerrab, rahma, aghali | resonance, burgundy, mark3 |
+| Spice street (`spice`) | 820 | 49 to The long street; 340 to Fatna's café; 440 to Idder's spice shop; 588 to Back lane; 768, 228 up to The terraces | 2 | 15 | - | mark1 |
+| Back lane (`back`) | 900 | 60 to Spice street; 330 to Riad Batoul; 830 to The long street; 640, 280 up to The terraces | 1 | 5 | - | - |
+| The terraces (`terraces`) | 1240 | 60 to Spice street; 640 to Back lane; 1160 to The long street; 1110, 280 up to The sixth room | 1 | 6 | - | ledger, mark2 |
+| Fatna's café (`cafe`) | 480 | 30 to Spice street; 452 to The old cellars (locked) | - | 7 | fatna | - |
+| The old cellars (`cellar`) | 834 | 38 to Fatna's café; 803 to The long street (unbolts) | 2 | 2 | - | - |
+| Idder's spice shop (`shop`) | 436 | 26 to Spice street | - | - | idder | - |
+| Riad Batoul (`riad`) | 486 | 30 to The long street; 460 to Back lane; 354, 125 up to The sixth room (locked) | 1 | 1 | batoul | - |
+| The sixth room (`sixth`) | 450 | 205 to The terraces; 424 to Riad Batoul (unbolts) | 1 | 1 | - | letter |
+| Ba Jilali's rooms (`flat`) | 305 | 28 to The long street | - | - | jilali | - |
+| The night canteen (`canteen`) | 393 | 26 to The long street | - | - | samira | - |
+
+### Rabat
+
+| Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
+|---|---|---|---|---|---|---|
+| The long street (`rabat`) | 1740 | 88 to The kasbah; 836 to The old battery (locked) | 2 | 10 | allal, hassan, zahra | feather |
+| The kasbah (`rabat-street`) | 1194 | 56 to The long street; 299 to The house with two doors; 318, 160 up to The barber's shop; 597, 219 up to The house with two doors; 970, 237 up to The old battery | 2 | 7 | - | rabat-key |
+| The house with two doors (`rabat-salon`) | 495 | 33 to The kasbah; 396, 108 up to The kasbah; 465 to The captains' store (locked) | 1 | 1 | - | - |
+| The barber's shop (`rabat-barber`) | 442 | 31 to The kasbah | - | - | younes | - |
+| The old battery (`rabat-fort`) | 495 | 395, 102 up to The kasbah; 33 to The captains' store (locked); 465 to The long street (unbolts) | - | 3 | - | - |
+| The captains' store (`rabat-store`) | 524 | 45 to The house with two doors; 474 to The old battery | 1 | 1 | - | rabat-tale |
+
+### Tangier
+
+| Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
+|---|---|---|---|---|---|---|
+| The long street (`tangier`) | 1720 | 580 to The port stairs; 548, 192 up to The old lighthouse (locked) | 1 | 8 | larbi, tamou, rachid | clay |
+| The port stairs (`tangier-street`) | 1194 | 1144 to The long street; 839 to Café of the two seas; 576, 123 up to Café of the two seas; 410, 197 up to The captain's house; 724, 247 up to The captain's house; 246, 236 up to The harbour store | - | 8 | - | - |
+| Café of the two seas (`tangier-cafe`) | 503 | 35 to The port stairs; 469 to The port stairs | - | - | hamza | - |
+| The captain's house (`tangier-home`) | 503 | 38 to The port stairs; 476 to The port stairs | 1 | 1 | - | tangier-key |
+| The harbour store (`tangier-depot`) | 503 | 33 to The port stairs; 472 to The old lighthouse (locked) | - | - | - | - |
+| The old lighthouse (`tangier-lighthouse`) | 503 | 35 to The harbour store; 469 to The long street (unbolts) | - | 4 | - | tangier-tale |
+
+### Chefchaouen
+
+| Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
+|---|---|---|---|---|---|---|
+| The long street (`chaouen`) | 1700 | 85 to The blue stairs; 616 to The spring under the hill (locked) | 1 | 15 | rhimou, abdeslam, yamina | khamsa |
+| The blue stairs (`chaouen-street`) | 1194 | 320 to The long street; 97, 146 up to The house on three levels; 383, 219 up to The house on three levels; 742 to The house on three levels; 865, 174 up to The weaver's room; 95, 311 up to The room at the top; 740, 297 up to The weaver's room; 587 to The spring under the hill (locked) | 2 | 20 | - | - |
+| The house on three levels (`chaouen-house`) | 486 | 26 to The blue stairs; 462 to The blue stairs; 287, 96 up to The blue stairs | 1 | 1 | - | - |
+| The weaver's room (`chaouen-weaver`) | 487 | 25 to The blue stairs; 462 to The blue stairs | - | - | mfeddal | - |
+| The room at the top (`chaouen-loft`) | 451 | 26 to The blue stairs | - | 2 | - | chaouen-key |
+| The spring under the hill (`chaouen-spring`) | 487 | 35 to The blue stairs; 456 to The long street (unbolts) | - | 2 | - | chaouen-tale |
+
+### Fes
+
+| Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
+|---|---|---|---|---|---|---|
+| The long street (`fes`) | 1740 | 572 to The covered souk; 994, 138 up to The covered souk (locked) | 3 | 9 | ghita, mehdi, driss | bowl |
+| The covered souk (`fes-street`) | 1194 | 46 to The long street; 1155 to The long street (unbolts); 366, 151 up to The riad of the two galleries; 705, 146 up to The riad of the two galleries; 760, 274 up to The riad of the two galleries; 435, 274 up to The tea room; 925, 146 up to The hide loft; 1159, 253 up to The quiet library (locked) | 3 | 17 | - | - |
+| The riad of the two galleries (`fes-riad`) | 488 | 38 to The covered souk; 452 to The covered souk; 374, 97 up to The covered souk | 1 | 1 | - | - |
+| The tea room (`fes-salon`) | 435 | 38 to The covered souk; 372, 83 up to The quiet library (locked) | 1 | 1 | idriss | - |
+| The hide loft (`fes-tannery`) | 432 | 33 to The covered souk | 1 | 1 | - | fes-key |
+| The quiet library (`fes-library`) | 488 | 38 to The tea room; 455 to The covered souk | 2 | 1 | - | fes-tale |
+
+### The High Atlas
+
+| Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
+|---|---|---|---|---|---|---|
+| The long street (`atlas`) | 1750 | 1207 to The village and the cliff; 806, 266 up to The refuge in the tower (locked) | 1 | 6 | bilmawen, itto, hammou | fibula |
+| The village and the cliff (`atlas-street`) | 1194 | 341 to The long street; 145, 60 up to The house of earth; 195, 204 up to The house of earth; 88, 261 up to The kitchen; 519 to The shepherds' cave (locked); 677, 174 up to The shepherds' cave (locked); 1018, 195 up to The refuge in the tower | 4 | 23 | - | atlas-key |
+| The house of earth (`atlas-house`) | 493 | 48 to The village and the cliff; 447 to The village and the cliff | - | - | - | - |
+| The kitchen (`atlas-kitchen`) | 425 | 51 to The village and the cliff | 1 | 1 | - | - |
+| The refuge in the tower (`atlas-refuge`) | 493 | 48 to The village and the cliff; 442 to The long street (unbolts) | 1 | 1 | ali | - |
+| The shepherds' cave (`atlas-cave`) | 484 | 27 to The village and the cliff; 453 to The village and the cliff | - | 4 | - | atlas-tale |
+
+### Erg Chebbi
+
+| Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
+|---|---|---|---|---|---|---|
+| The long street (`desert`) | 1760 | 590 to The ksar and the oasis; 858, 112 up to The striped tent (locked) | 2 | 8 | moha, zineb, salem | bone |
+| The ksar and the oasis (`desert-street`) | 1194 | 56 to The long street; 299 to The house that was let in; 274, 123 up to The house that was let in; 285, 241 up to The house that was let in; 451, 144 up to The caravan inn; 767, 232 up to The caravan inn; 1104, 86 up to The hall under the sand (locked); 1164 to The striped tent | 3 | 19 | - | desert-key |
+| The house that was let in (`desert-house`) | 503 | 32 to The ksar and the oasis; 474 to The ksar and the oasis; 414, 106 up to The ksar and the oasis | - | 3 | - | - |
+| The caravan inn (`desert-inn`) | 504 | 40 to The ksar and the oasis; 467 to The ksar and the oasis | - | - | hmad | - |
+| The striped tent (`desert-tent`) | 503 | 40 to The ksar and the oasis; 464 to The long street (unbolts) | - | 2 | - | - |
+| The hall under the sand (`desert-hall`) | 434 | 40 to The ksar and the oasis | - | 2 | - | desert-tale |

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 26 December 2026. Version 0.4.0, the Casablanca quarter. The seven-place build before it is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
+Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore, and the Gemini artwork in place. The first seven-place build is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
 
 ## Implemented
 
@@ -8,14 +8,15 @@ Last updated 26 December 2026. Version 0.4.0, the Casablanca quarter. The seven-
 - **Routes**: a bar splits the street until it is lifted from the far side. Trench Road can be reached over the roofs with the ring, or through the cellars with a key.
 - **Climbing**: ladders, ropes, and rough brick that needs the mason's hooks. Uses the climbing frames in Khalil's sheet.
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
-- **Exploration map**: shows rooms once visited, ways out as "?", and barred ways in red. Idder's drawing names the rest.
-- **Ghoul**: Casablanca's ghouls now use the delivered Gemini sheet.
+- **Exploration map**: every place shows the rooms you have visited, ways out as "?", barred ways in red, and open errands. Idder's drawing names the rest of Casablanca.
+- **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
+- **Artwork** (new): 40 of the 43 Gemini sheets are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
 
-- **Seven places**: Casablanca, and six single streets of about 1,700 px. Rabat: misty ramparts, garden and river. Tangier: a gale, white town, lighthouse and sea cave. Chefchaouen: blue stairs and the spring. Fes: amber lanes and dye pits. High Atlas: snow, cedars and two lakes. Erg Chebbi: dunes and an uncovered village. Each has its own palette, weather, skyline and ground plan.
+- **Seven places**: Casablanca, Rabat, Tangier, Chefchaouen, Fes, the High Atlas and Erg Chebbi, each with its own light, weather and ground plan.
 - **Story**: skippable intro, an arrival scene and three townspeople in each new place, an ending for each door, and a last scene with Lalla Zhor once all seven are closed. Sources are in LEGENDS.md.
 - **Night line**: beating the Doorkeeper opens the other six places in any order. Two tram stops in each place.
 - **Bosses**: the Doorkeeper; the Warden of the Hoard (coin armour halves damage until he is on his knees); Antaeus (heals while standing on the ground if left alone); Lalla Aisha (vanishes into water); Boughattat (his blows drain energy); the Mule of the Graves (charges); the Ghoula (goes under the sand). The six new ones share a pool of seven moves.
-- **Demons**: the ghoul and the ember-caller, redrawn for each place with their own horns, skin and torn clothes. They fight the same way everywhere, with small changes to speed and toughness.
+- **Demons**: the ghoul and the ember-caller. The ghoul outside Casablanca is still the older drawing, with different horns, skin and clothes in each place. They fight the same way everywhere, with small changes to speed and toughness.
 - **Protagonist**: four outfits from Khalil's sprite sheet: alim, medersa student, guerab, Gnawa musician. 26 frames each, with smoke, bead, water and sound-wave attacks. Same damage and reach. Old saves carry their outfits over.
 - **Combat**: three-hit combo, sweep, air strike, parry, barrier, dodge, charged shockwave, on a 90 BPM beat clock that also drives the enemies and the music loops.
 - **Keepsakes**: one small object to find in each new place.
@@ -24,14 +25,15 @@ Last updated 26 December 2026. Version 0.4.0, the Casablanca quarter. The seven-
 
 ## Tests
 
-All run on 25 and 26 December 2026 against this build.
+All run on 26 December 2026. The regional errand runs came before the keepsake and map pictures went in; everything else ran on this build.
 
-- **Rules** (`npm test`): 44 of 44 pass. Eight cover the quarter: every door leads back to where you entered, every person, item and lamp can be reached, all three stories can be finished, Trench Road stays reachable with either route removed, and no room is a trap.
-- **Quarter, real input** (headless Chromium): every door, ladder, rope, the rough wall, all three stories, a reload in mid-story, and falling far from the last lamp. 91 checks with the keyboard and the same 91 with touch, in six parts, with demons removed.
-- **Quarter with demons**: a new game round to the souk and the bar lifted; the cellar route through to the boss and the closing panel; the street and veil route to the same. No falls and no page errors.
-- **Other six places**: each played from arrival lamp to closed door with real keys. No falls and no page errors.
-- **Screens and devices**: pause, death and restart, menus, tram travel, moving an old save forward, arrival scene, final scene, saved settings, touch and a simulated gamepad all pass.
-- **Speed**: 60 frames per second at 1280x720 in all seven boss arenas. The new rooms open in 5 to 12 ms with plain art.
+- **Rules** (`npm test`): 75 of 75 pass. For all seven places: every door leads back to where you entered, every person, item and lamp can be reached, every errand can be finished, and no room is a trap.
+- **Jumps**: a script stood on every platform of the 36 regional rooms and long streets and jumped, dropped or climbed to the next one through the real rules. All of them can be reached.
+- **Regional errands, real input** (headless Chromium): asked, found, returned, locked room, bolt, reload, in all six places. No failures with the keyboard. No failures with touch either, and the touch run entered every room. Demons were removed.
+- **Casablanca, real input**: 101 checks in six parts, with the keyboard and again with touch. No failures. Demons were removed.
+- **Bosses**: all six regions played from the first lamp to the closed door with real keys. No falls and no page errors. Casablanca was cleared the same way by both of its routes.
+- **Screens and devices**: pause, death and restart, menus, tram travel, arrival scene, final scene, saved settings, touch and a simulated gamepad all pass.
+- **Speed**: 60 frames per second at 1280x720 in the Rabat, Atlas and Casablanca arenas. The game reaches its menu in about 0.9 seconds from this computer and loads 10 MB.
 
 ### Not tested
 
@@ -43,9 +45,10 @@ All run on 25 and 26 December 2026 against this build.
 
 ## Known limits
 
-- **The new rooms look unfinished on purpose.** They are plain shapes until the Gemini pictures are exported, and their five residents borrow figures from other cities.
-- Only cats are visible. A donkey, a pigeon and a gull have places in the data but no sprite.
-- The other six places are still single streets.
+- **Two art styles meet.** The Casablanca long street, the walls of its back lane and terraces, and the street people are still drawn by code. ART_REQUESTS.md asks for replacements.
+- Bosses have no walking frames, so they glide in a waiting pose.
+- Lalla Batoul and Samira are recoloured copies of Fatna, because the sheets hold one woman.
+- The six errands follow the same steps. The layouts and stories differ.
 - Demons return each time you re-enter a street.
 - There are no demons on the terraces, because the mosque is in plain view behind them.
 
@@ -53,7 +56,7 @@ All run on 25 and 26 December 2026 against this build.
 - The sprite sheet's author and licence are not recorded. Needed before anything is published.
 - The sheet has no seated, dodging or landing poses, so those reuse and tilt other frames.
 - There is no audio delay calibration. The wider timing windows are the workaround.
-- Only Lalla Zhor has a dialogue portrait.
+- The eleven people with side stories have no portrait.
 - The name is provisional.
 
 ## Next
@@ -61,11 +64,10 @@ All run on 25 and 26 December 2026 against this build.
 Nothing below is built.
 
 1. **Playtest** with Khalil and Julia; tune timing, difficulty and sound.
-2. **Install the Gemini artwork** room by room as it is exported.
-3. **Expand the next region** the same way, with its own shape.
-4. **Separate music for each place**, from new recordings Khalil approves.
-5. More of Casablanca: Downtown and Finance City.
+2. **The next Gemini batch** in ART_REQUESTS.md, starting with the hero's climbing frames.
+3. **Separate music for each place**, from new recordings Khalil approves.
+4. More of Casablanca: Downtown and Finance City.
 
 ## Evidence
 
-`evidence/quarter/` shows the new rooms, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.
+`evidence/regions/` shows the six places as they are now, `evidence/quarter/` Casablanca's rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.
