@@ -28,7 +28,7 @@ button:disabled { cursor: default; }
 #title h1 img + img { width: min(440px, 62vw); margin: 14px auto 0; }
 #title .menu { width: max-content; padding: 6px 22px 6px 0; margin-left: 0; background: linear-gradient(90deg, #0b0920d9 70%, #0b092000); }
 
-.panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, 94%); max-height: 94%; overflow: auto; touch-action: pan-y; padding: 38px 26px 22px; background: #11102cf2; border: 2px solid var(--line); }
+.panel { scroll-padding: 56px 0 12px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, 94%); max-height: 94%; overflow: auto; touch-action: pan-y; padding: 38px 26px 22px; background: #11102cf2; border: 2px solid var(--line); }
 .panel.wide { width: min(760px, 96%); }
 .panel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 24px; background: var(--frieze) repeat-x; background-size: auto 24px; image-rendering: pixelated; }
 .panel h2 { font: inherit; font-size: 30px; line-height: 1.2; margin-bottom: 12px; }
@@ -90,7 +90,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 /* the counter and the bag */
 .till { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 20px; } .till b { font-weight: normal; color: #ffe08a; }
 #sides { display: flex; gap: 10px; } #sides button { min-height: 44px; min-width: 84px; padding: 6px 14px; text-align: center; border: 2px solid var(--line); color: var(--dim); } #sides [aria-pressed=true] { background: var(--plaster); border-color: var(--plaster); color: var(--night); }
-.panel .told { min-height: 1.45em; color: #9fe0c4; } .panel .told:not(:empty) { position: sticky; top: 0; z-index: 1; padding: 6px 0; margin: 2px 0; background: #11102c; } .panel .told.no { color: #f0927e; }
+.panel .told { min-height: 1.45em; color: #9fe0c4; } .panel .told:not(:empty) { position: sticky; top: -40px; z-index: 1; max-width: none; padding: 8px 26px; margin: 2px -26px; background: #11102c; } .panel .told.no { color: #f0927e; }
 .goods { list-style: none; padding: 0; } .goods li { display: flex; justify-content: space-between; align-items: center; gap: 8px 18px; padding: 10px 0; border-top: 2px solid var(--line); line-height: 1.2; } .goods .empty { color: var(--dim); }
 .goods b { font-weight: normal; color: var(--plaster); margin-right: 12px; } .goods span { display: block; color: var(--dim); } .goods small { font-size: 16px; color: #a79dba; } .goods .note { color: #ffe08a; }
 .goods .cmp small { white-space: nowrap; } .goods .cmp { display: flex; flex-wrap: wrap; gap: 0 18px; } .goods .cmp i { font-style: normal; } .goods .up { color: #9fe0c4; } .goods .down { color: #f0927e; }
@@ -115,7 +115,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 .tall #touch #t-item, .tall #touch #t-cast { bottom: auto; top: -56px; } .tall #hint { bottom: 64px; }
 .tall.busy #stage { bottom: 0; height: auto !important; }
 
-@media (max-width: 620px) { .acts { width: 128px; }  #fits { grid-template-columns: repeat(2, 1fr); } .panel { padding: 34px 14px 14px; } td, th { padding-right: 6px; line-height: 1.2; } thead th:nth-child(3), td:nth-child(3) { display: none; } }
+@media (max-width: 620px) { .acts { width: 128px; }  #fits { grid-template-columns: repeat(2, 1fr); } .panel { padding: 34px 14px 14px; } .panel .told:not(:empty) { top: -36px; padding: 8px 14px; margin: 2px -14px; } td, th { padding-right: 6px; line-height: 1.2; } thead th:nth-child(3), td:nth-child(3) { display: none; } }
 @media (max-height: 520px) { #face { width: 126px; height: 132px; } #title { top: 8px; } #title h1 { margin: 0 0 4px; } #title h1 img { width: min(330px, 80vh); } #title h1 img + img { width: min(230px, 56vh); margin-top: 6px; } .menu button { min-height: 40px; padding-block: 4px; } #talk { min-height: 96px; padding-block: 8px; bottom: 6px; } .intro #bars::after { height: 116px; } #fits canvas { width: 84px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 480px) { #plan { column-gap: 8px; } #plan button { padding: 4px 1px; } }

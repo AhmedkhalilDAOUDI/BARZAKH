@@ -20,7 +20,7 @@ test('too little money buys nothing and costs nothing', () => {
   const s = rich({ purse: 7 }), was = JSON.stringify([s.purse, s.bag]); assert.equal(buy(s, 'm-khadija', 'tea'), 'You are 1 dh short'); assert.equal(JSON.stringify([s.purse, s.bag]), was);
 });
 test('an empty shelf stays empty until the next day', () => {
-  const s = rich(); buy(s, 'm-khadija', 'honey'); buy(s, 'm-khadija', 'honey'); const p = s.purse; assert.equal(buy(s, 'm-khadija', 'honey'), 'Sold out until tomorrow'); assert.equal(s.purse, p);
+  const s = rich(); buy(s, 'm-khadija', 'honey'); buy(s, 'm-khadija', 'honey'); const p = s.purse; assert.equal(buy(s, 'm-khadija', 'honey'), 'Sold out for now'); assert.equal(s.purse, p);
   s.clock = 720; assert.equal(left(s, 'm-khadija', 'honey'), 0, 'the day switch does not fill it'); s.time += DAY; assert.equal(left(s, 'm-khadija', 'honey'), 2);
 });
 test('nobody carries more than three of a drink, or two of the same coat', () => {

@@ -80,7 +80,7 @@ export function refuse(save, shop, id) {
   if (many(it) === 1 && count(save, id)) return 'You have it';
   if (save.beaten.length < doors) return doors === 1 ? 'Once a door has been shut' : `Once ${doors} doors have been shut`;
   if (it.fit && !save.outfits.includes(it.fit)) return 'You do not have that outfit yet';
-  if (left(save, shop, id) < 1) return 'Sold out until tomorrow';
+  if (left(save, shop, id) < 1) return 'Sold out for now';
   if (count(save, id) >= many(it)) return 'You cannot carry more';
   if (save.purse < priceOf(shop, id)) return `You are ${priceOf(shop, id) - save.purse} dh short`;
   return '';

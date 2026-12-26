@@ -12,7 +12,7 @@ const CITY = {
   twin: ['shopper', 'banker', 'neighbour', 'vendor', 'guard', 'student', 'retired', 'analyst'], marche: ['vendor', 'shopper', 'waiter', 'retired', 'fatna', 'samira', 'hassan', 'rider'],
   cathedrale: ['student', 'retired', 'shopper', 'neighbour', 'analyst', 'architect', 'yamina'], corniche: ['neighbour', 'student', 'retired', 'shopper', 'vendor', 'clerk', 'larbi'],
 };
-export function walkers(map) {
+export function walkers(map, body = walker) {
   if (map.indoor) return [];
   const here = map.folk.map((q) => ROWS[q.id]), sd = map.id.length * 7 + map.w, pool = (CITY[map.id] || FACES).filter((k) => !here.includes(ROWS[k])).sort((a, b) => hash(ROWS[a], sd) - hash(ROWS[b], sd));
   // stretches of open ground: people turn round at a wall
@@ -20,7 +20,7 @@ export function walkers(map) {
   const inside = (x) => SOLIDS.some((q) => q.y < G && q.y + q.h > G - 60 && x > q.x - 13 && x < q.x + q.w + 13), runs = cuts.slice(1).map((b, i) => [cuts[i], b]).filter(([a, b]) => b - a > 140 && !inside((a + b) / 2));
   if (!runs.length) return [];
   const n = Math.min(pool.length, Math.max(5, Math.round(map.w / 190)));
-  return pool.slice(0, n).map((id, i) => { const [a, b] = runs[i % runs.length], x = a + 20 + hash(i, sd, 3) * (b - a - 40); return { x, a, b, face: i % 2 ? 1 : -1, v: 0.38 + hash(i, sd, 5) * 0.3, n: 0, f: walker(id), wait: 0 }; });
+  return pool.slice(0, n).map((id, i) => { const [a, b] = runs[i % runs.length], x = a + 20 + hash(i, sd, 3) * (b - a - 40); return { x, a, b, face: i % 2 ? 1 : -1, v: 0.38 + hash(i, sd, 5) * 0.3, n: 0, f: body(id), wait: 0 }; });
 }
 // light: 1 at noon, 0 at night. At dusk they go home one after another, not all at once.
 export function stroll(all, light, both, fade) {

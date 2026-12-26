@@ -1,9 +1,11 @@
 # Progress
 
-Last updated 26 December 2026. Version 0.10.0: modern townspeople, painted climbing pieces, bodies for the last four people, and a new alim. Earlier versions: 0.9.0 climbing and platforms rebuilt after Khalil's playtest, a new map, an opening scene and guardian titles, 0.8.0 the story campaign, painted guardians and townspeople, day and night, new street music, 0.7.0 seven Casablanca districts, 0.6.0 the name BARZAKH and a weapon for each outfit. `baseline-0.5.0` and `baseline-0.3.0` are tagged.
+Last updated 26 December 2026. Version 0.11.0: merchants, money, equipment, drinks and spells, and two streets put back on their painted ground. Earlier versions: 0.10.0 modern townspeople, painted climbing pieces, bodies for the last four people, and a new alim, 0.9.0 climbing and platforms rebuilt after Khalil's playtest, a new map, an opening scene and guardian titles, 0.8.0 the story campaign, painted guardians and townspeople, day and night, new street music, 0.7.0 seven Casablanca districts, 0.6.0 the name BARZAKH and a weapon for each outfit. `baseline-0.5.0` and `baseline-0.3.0` are tagged.
 
 ## Implemented
 
+- **Merchants** (new): eleven with a place of their own and a pedlar who moves every day. Weapons, clothes, shoes, charms, remedies and spells, bought and sold for dirhams, with stock, prices, slots and each number beside the present one. Rules in `src/shop.js`, screens in `src/counter.js`. **They have no artwork of their own**: they borrow painted townspeople, goods are listed in words without pictures, and spells use effects the game already had. Section 10 of ART_REQUESTS.md lists what is missing.
+- **Ground** (corrected): the paving of the Back lane was painted 14 px lower than the line people stood on, so everybody there floated. The picture and its stairs, ladders and roof now share one line. The upper street of Chefchaouen has real landings and steps where it is painted with them. Three small mismatches stay: stepping stones at the Chefchaouen spring, the front vats of the Fes tannery, and about 3 px at the right end of the Atlas street.
 - **Modern townspeople** (new): twelve painted people walk Finance City, Centre-ville, Twin Center, Marché Central, the Cathédrale gardens and the waterfront by day. The Old Medina and the other cities keep their own. They are only passers-by and cannot be spoken to.
 - **Modern jinn** (new): one each in Finance City, Centre-ville, Twin Center and Marché Central, at night only, dressed for the district and with goat feet. They can be spoken to and do nothing until struck. Their sheet has no blows, so once struck they fight in a demon's body, as the night crew's doubles do.
 - **The last four people** (new): Lalla Zhor, Maalem Barka, Ba Hmad and Aghali have bodies. Lalla Zhor sits behind her sacks with her feet out of sight, because the story depends on nobody seeing them.
@@ -39,6 +41,20 @@ Last updated 26 December 2026. Version 0.10.0: modern townspeople, painted climb
 - **Music**: two original pieces for walking, one by night and one by day. Menu, fights and guardians keep the real recordings listed in CREDITS.md. All seven places share the same music.
 
 ## Tests
+
+### Version 0.11.0, 26 December 2026
+
+Headless Chromium, never more than two browsers at once.
+
+- **Rules** (`npm test`): 149 of 149 pass, 21 of them new for trading: buying, selling, too little money, an empty shelf and its refill, the carrying limit, goods behind doors and outfits, wearing and taking off, every drink and spell, coins, a damaged save, and a save read back. With nothing bought, every number is the one version 0.10.0 had. **Every route**: 54 rooms, no faults. New tests check that people, lamps, doors and finds stand on a surface, that passers-by and animals stay on level ground along their whole way, and that climbs end on a surface.
+- **Trading in the running game**, on a save from before there was money: at 1280 by 720 with keys (one shop from walking up to it to leaving, without the mouse, also reaching goods below the fold and selling a coat while wearing it), and by touch at 390 by 844 and 844 by 390. Bought, was refused for lack of stock, sold, wore a staff, drank, cast, reloaded: money, bag, gear, spell and shelves came back the same. Drinking, casting, opening a shop and buying also work with a simulated gamepad.
+- **Every merchant** was looked at from beside them, the pedlar at all nine day stops and in the café. All stand on the ground and answer. The hero was put there by script.
+- **The floating figure**: reproduced in the Back lane, corrected, and walked with real keys: rope up and down, stairs, and in one go from the street over the crates to the roof and through its door to the terraces. The upper street of Chefchaouen was walked both ways.
+- **The whole campaign, real keys**, buying nothing: the first half from New game, the second from a save made by version 0.8.0. No falls, no errors in either.
+- **Climbs with real input**: 100 stairs, ladders and ropes in 35 rooms, with keys and with simulated touch. None failed. An earlier run the same day failed one climb down in the Atlas street with keys, which passed twice when repeated.
+- **Bar and veils**: 160 tries at the lane bar and 248 at the veil before the boss, none got past. The veil that hides the water seller's costume can still be jumped over, in the same places as before.
+- **Balance**, measured on a target standing still: the best weapons add 19 to 38 percent damage, and henna about doubles it for ten seconds. No guardian was fought by hand in full gear.
+- Not tried: a real phone, a real gamepad, or a person playing it.
 
 ### Version 0.10.0, 26 December 2026
 
@@ -125,4 +141,4 @@ Nothing below is built.
 
 ## Evidence
 
-`evidence/townspeople/` shows version 0.10.0: eleven places before (left) and after (right), the new portraits, a modern jinn once struck, and every pose of the alim. `evidence/climbing/` shows version 0.9.0: 24 places before and after, the bold marks, the map, the opening and a guardian's title. `evidence/day-night/` shows version 0.8.0: day, night and three of the new guardians. The older folders show earlier versions. `evidence/regions/` shows the six places as they are now, `evidence/casablanca/` its rooms, `evidence/quarter/` the same rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.
+`evidence/merchants/` shows version 0.11.0: shops and bag on desktop and phone, every merchant, and the two corrected streets before and after. `evidence/townspeople/` shows version 0.10.0: eleven places before (left) and after (right), the new portraits, a modern jinn once struck, and every pose of the alim. `evidence/climbing/` shows version 0.9.0: 24 places before and after, the bold marks, the map, the opening and a guardian's title. `evidence/day-night/` shows version 0.8.0: day, night and three of the new guardians. The older folders show earlier versions. `evidence/regions/` shows the six places as they are now, `evidence/casablanca/` its rooms, `evidence/quarter/` the same rooms before their artwork, `evidence/seven-places/` the baseline, and the files directly in `evidence/` the first build. They were set up with the debug link to reach each moment.

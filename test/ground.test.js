@@ -10,6 +10,12 @@ const stands = (m, x, y = G) => !inside(m, x, y) && tops(m).some((q) => Math.abs
 test('people, animals, lamps, doors and demons all begin with their feet on a surface', () => {
   for (const m of ROOMS) for (const q of [...m.folk, ...m.animals, ...m.lamps, ...m.doors, ...m.foes, ...m.finds]) assert.ok(stands(m, q.x, q.y), `${m.id} ${q.id || q.k} ${q.x},${q.y || G}`);
 });
+test('passers-by and animals keep to level ground along the whole of their way', async () => {
+  globalThis.document = { createElement: () => ({}) }; const { walkers } = await import('../src/crowd.js'); let n = 0; // where they walk needs no pictures
+  for (const m of ROOMS) { useMap(m); for (const q of walkers(m, () => null)) { n++; for (let x = q.a; x <= q.b; x += 4) assert.ok(stands(m, x), `${m.id} passer-by at ${x}`); }
+    for (const q of m.animals) for (let x = q.x - (q.w || 0); x <= q.x + (q.w || 0); x += 4) assert.ok(stands(m, x, q.y), `${m.id} ${q.k} at ${x}`); }
+  assert.ok(n > 60, `${n}`);
+});
 test('every way up ends on a surface at both ends', () => {
   for (const m of ROOMS) for (const c of m.climbs) { assert.ok(stands(m, c.x, c.y), `${m.id} top ${c.x}`); if (!c.hang) assert.ok(stands(m, c.x1 ?? c.x, c.y1), `${m.id} foot ${c.x1 ?? c.x}`); }
 });
