@@ -20,7 +20,7 @@ export const CREW = [
     talk: (q, h, set) => named(q, h, set, ['You did not tell her.', f('Not yet. Where is the real Karim?'), 'Where I was. It is not a bad place. It is only very quiet, and there is nobody to be.', 'He looked in, and I looked out. Then he was there and I was here, and I had his hands.', f('You are not Karim.'), 'No.', 'It is strange, how much better that is.']),
     stay: ['Then I will need a name. One that nobody is using.'], home: ['Yes. I thought so.', 'I would have liked to see a winter. I am told there are oranges.'],
     back: ['You are the one who knocked? It was three weeks. It felt like waiting for a kettle.', 'My aunt says I was very polite while I was away. I would like to meet him.'], after: ['He sells mint beside Mi Rahma now, under a name of his own.', 'He left before dawn. Mi Rahma put oranges in his pockets.'] },
-  { id: 'bouchaib', name: 'Bouchaib', room: 'marche', x: 160, door: 'tangier', man: ['marche', 208], last: 'cooking at Marché Central',
+  { id: 'bouchaib', name: 'Bouchaib', room: 'marche', x: 160, door: 'tangier', man: ['marche', 330], last: 'cooking at Marché Central',
     talk: (q, h, set) => {
       if (!h('salt')) { set('b-soup'); return ['Harira! The best in the market. Nobody finishes it, but ask anyone.', 'Before this I had a shovel, they tell me. I like the ladle better.', f('There is no salt in this.'), 'Is there not? What is it like?']; }
       return [f('I found some salt.'), 'Ah.', { who: null, t: 'He does not step back. He only watches the salt.', ask: [

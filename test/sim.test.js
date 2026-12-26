@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim, step, freshSave, FPB, MAX_HP, spawn, SHOCK_COST } from '../src/sim.js';
-import { G, ARENA, VEILS } from '../src/level.js';
+import { G, ARENA, VEILS, useMap } from '../src/level.js';
 import { MAPS } from '../src/maps.js';
 
 const NONE = { x: 0 };
@@ -228,6 +228,13 @@ test('stairs are walked along their slope, and a ladder is left by a step at its
   s.run(1, { x: 0, up: true }); assert.equal(s.p.st, 'climb'); let seen = 0;
   for (let i = 0; i < 90 && s.p.st === 'climb'; i++) { s.run(1, { x: 1 }); if (s.p.st === 'climb') { seen++; assert.ok(Math.abs(s.p.x - (c.x + (c.x1 - c.x) * (s.p.y - c.y) / (c.y1 - c.y))) < 4, `off the steps at ${s.p.x},${s.p.y}`); } }
   assert.ok(seen > 20); assert.equal(s.p.y, c.y); assert.ok(s.p.ground);
+});
+test('a climb goes up with a direction held as well, and a hanging ladder can be caught from below', () => {
+  for (const m of ROOMS) for (const c of m.climbs) for (const x of [-1, 0, 1]) {
+    const s = rig({ save: { lamp: 'gatestop', flags: ['hooks'], beaten: ['casa'] } }); useMap(m); s.foes = []; s.boss = null; Object.assign(s.p, { x: c.x1 ?? c.x, y: c.hang ? G : c.y1, ground: true });
+    let top = false; for (let i = 0; i < 160 && !top; i++) { s.run(1, { x: s.p.st === 'climb' || !c.hang ? x : 0, up: true, jump: !!c.hang && s.p.st !== 'climb', jumpP: !!c.hang && i === 0 }); s.foes = []; top = s.p.y <= c.y + 0.5; }
+    assert.ok(top, `${m.id} ${c.k} ${c.x},${c.y} with ${x}: stopped at ${s.p.x},${s.p.y} ${s.p.st}`);
+  }
 });
 test('a jump that falls just short of a ledge is saved by the hands, unless he asks to go down', () => {
   const go = (inp, n = 30) => { const s = rig({ x: 700 }); s.p.y = 366; s.p.x = 768; s.p.vy = 0.2; s.p.ground = false; s.p.coyote = 0; s.p.st = 'fall'; s.run(n, inp); return s.p.y; };

@@ -6,6 +6,10 @@ import { pathToFileURL } from 'node:url';
 import { createSim, step, freshSave, FPB, climbX } from '../src/sim.js';
 import { G, useMap } from '../src/level.js';
 import { ROOMS, nodeName } from '../src/rooms.js';
+import { CREW, hiddenIn } from '../src/story.js';
+
+// everybody and everything that answers to the same button as a climb, and from how far. The bar is left out: one press lifts it for good
+const taken = (m) => [...m.doors.map((q) => [q.id, q.x, q.y, 15]), ...m.lamps.map((q) => [q.id, q.x, G, 20]), ...m.folk.map((q) => [q.id, q.x, q.y, 24]), ...hiddenIn(m.id).map((q) => ['hidden ' + q.id, q.x, G, 24]), ...m.finds.map((q) => [q.id, q.x, q.y, 18]), ...(m.npc ? [['zhor', m.npc, G, 40]] : []), ...CREW.flatMap((q) => [...(q.room === m.id ? [[q.id, q.x, G, 24]] : []), ...(q.man[0] === m.id ? [[q.id + ' himself', q.man[1], G, 24]] : [])])];
 
 const FLAGS = [...new Set(ROOMS.flatMap((m) => [...m.doors.flatMap((d) => [d.lock, d.sets]), ...m.climbs.map((c) => c.need), ...m.gates.map((g) => g.id)]).filter(Boolean))];
 export const surfaces = (m) => [{ x: 0, y: G, w: m.w - 16 }, ...m.solids.slice(3).filter((q) => q.y > -400), ...m.ledges];
@@ -23,6 +27,7 @@ export function walk(m, flags = FLAGS) {
   const S = surfaces(m), way = S.map(() => new Map()), add = (a, b, how) => { if (b >= 0 && b !== a && !way[a].has(b)) way[a].set(b, how); };
   for (const c of m.climbs) {
     if (c.need && !flags.includes(c.need)) continue; const foot = c.x1 ?? c.x, a = under(S, c.x, c.y), b = under(S, foot, c.y1), n = Math.ceil((c.y1 - c.y) / 1.9) + 12;
+    if (c.hang) { const g = under(S, foot, G), got = attempt(m, S, flags, foot, G, (i, p) => ({ x: 0, up: true, jump: p.st !== 'climb', jumpP: i === 0 }), n + 90); add(g, got, c.k); if (got !== a) way[0].set(-1, c.k + ' not caught'); }
     if (b >= 0) { const got = attempt(m, S, flags, foot, c.y1, (i, p) => ({ x: 0, up: p.y > c.y + 0.5 }), n); add(b, got, c.k); }
     if (a >= 0) add(a, attempt(m, S, flags, c.x, c.y, () => ({ x: 0, down: true }), n + 60), c.k);
   }
@@ -46,8 +51,8 @@ export function audit(m, flags) {
   const { S, way } = walk(m, flags), from = flood(way, 0), bad = [], at = (q) => under(S, q.x, q.y || G), name = (q) => `${q.x},${q.y} to ${q.x + q.w}`;
   S.forEach((q, i) => { if (!from.has(i)) bad.push(`cannot reach ${name(q)}`); else if (i && !flood(way, i).has(0)) bad.push(`cannot leave ${name(q)}`); });
   for (const q of [...m.doors, ...m.finds, ...m.picks, ...m.lamps, ...m.folk]) if (!from.has(at(q))) bad.push(`cannot reach ${q.id}`);
-  for (const c of m.climbs) if (!c.need || !flags || flags.includes(c.need)) { const a = under(S, c.x, c.y), b = under(S, c.x1 ?? c.x, c.y1); if (a < 0) bad.push(`climb ${c.x},${c.y} has no top`); if (b < 0 && !c.hang) bad.push(`climb ${c.x},${c.y} has no foot`); if (b >= 0 && way[b].get(a) !== c.k && !way[b].has(a)) bad.push(`climb ${c.x},${c.y} does not arrive`);
-    for (const q of [...m.doors, ...m.lamps, ...m.folk]) if (Math.abs((q.y || G) - c.y1) < 2 && Math.abs(q.x - (c.x1 ?? c.x)) < 22) bad.push(`the foot of climb ${c.x1 ?? c.x},${c.y1} is taken by ${q.id}`); }
+  for (const c of m.climbs) if (!c.need || !flags || flags.includes(c.need)) { const a = under(S, c.x, c.y), b = under(S, c.x1 ?? c.x, c.y1); if (a < 0) bad.push(`climb ${c.x},${c.y} has no top`); if (b < 0 && !c.hang) bad.push(`climb ${c.x},${c.y} has no foot`); if (b >= 0 && way[b].get(a) !== c.k && !way[b].has(a) || (c.hang && way[0].has(-1))) bad.push(`climb ${c.x},${c.y} does not arrive`);
+    if (!c.hang) for (const [id, x, y, r] of taken(m)) if (Math.abs((y || G) - c.y1) < 4 && Math.abs(x - (c.x1 ?? c.x)) < r + 2) bad.push(`the foot of climb ${c.x1 ?? c.x},${c.y1} is taken by ${id}`); }
   return { S, way, bad, ways: way.flatMap((w) => [...w.values()]) };
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {

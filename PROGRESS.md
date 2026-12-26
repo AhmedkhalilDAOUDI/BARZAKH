@@ -11,7 +11,7 @@ Last updated 26 December 2026. Version 0.9.0: climbing and platforms rebuilt aft
 - **Ropes and brick**: ladders, ropes, and rough brick that needs the mason's hooks. Climbing borrows two jump frames, because the hero's sheet has none for it.
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
 - **Exploration map** (rebuilt): the Old Medina and the whole city on two pages, one page for each other place. Walked, unwalked, here, goal, tram, open and shut are told apart, with a legend. Choosing a place shows its floor plan, where you stand, and each way out with the reason when it is shut. Idder's drawing still names the rest of the Old Medina.
-- **Scenes** (new): the game opens on the market emptying at dusk. Each of the seven districts has a two-line first look, once in a save. Each guardian gets its name on screen while it gets up. All can be skipped, and with *Reduce shake and flashes* on the camera cuts instead of moving. No fight timing changed.
+- **Scenes** (new): the game opens on the market emptying at dusk. Each of the seven districts has a two-line first look, once in a save. Each guardian gets its name on screen while it gets up. The opening has a skip button, a guardian's title goes at the press of jump or strike, and a first look is two lines to press through. With *Reduce shake and flashes* on the camera cuts instead of moving. No fight timing changed.
 - **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
 - **Artwork** (new): 88 Gemini originals are in the project. ASSETS.md says what each one became, and which are no longer used.
 
@@ -39,10 +39,10 @@ Last updated 26 December 2026. Version 0.9.0: climbing and platforms rebuilt aft
 
 Headless Chromium, never more than two browsers at once.
 
-- **Rules** (`npm test`): 122 of 122 pass.
+- **Rules** (`npm test`): 123 of 123 pass.
 - **Every route** (`node tools/routes.mjs`, results in ROUTES.md): in all 54 rooms every surface can be reached from the ground and left again under the game's own rules, and every climb arrives. The check was fed a broken room to show that it can fail.
-- **Climbs by hand**: all 39 climbs in eight streets, up and down, with real keys and again with simulated touch. The hero was put at the foot of each by script. No failures.
-- **The whole campaign, real keys**: New game to the ending "Two lamps", no falls, no errors. It was played in parts, each from a save the campaign itself had made. The first part stopped twice because the script did not expect the new movement, and was continued after correcting the script. The second part, from Rabat to the end, started from a save made by version 0.8.0.
+- **Climbs with real input**: 100 stairs, ladders and ropes in 35 rooms, up and down, with keys (a direction held as well as Up) and again with simulated touch. The hero was put at the foot of each by script. No failures. The hanging ladder at Twin Center and the two rough brick walls were climbed in the rules test only.
+- **The whole campaign, real keys**: New game to the ending "Two lamps", no falls, no errors. It was played in parts, each from a save the campaign itself had made. The first part stopped twice because the script did not expect the new movement, and was continued after correcting the script. The second part, from Rabat to the end, started from a save made by version 0.8.0. Two late fixes to ladders came after it; only the roofs of Twin Center and Finance City were played again.
 - **Barriers**: the lane bar and the veil under the tall house were tried from every surface with jumps and dashes. Neither can be crossed.
 - **Map, opening, guardian titles**: looked at on a desktop and a phone size, with touch and keys. The seven first looks were run by keyboard only.
 - **Music files**: the two street pieces match the checksums supplied with them. Sources and licences are in CREDITS.md.

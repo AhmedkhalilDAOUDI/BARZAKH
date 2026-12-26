@@ -159,9 +159,9 @@ function climb(s, inp) {
   p.y += dy; p.step += Math.abs(dy); if (p.step > 24) { p.step -= 24; emit(s, 'step', { x: p.x, y: p.y }); }
   if (dy && c.k === 'stairs' && c.x1 !== undefined && c.x1 !== c.x) p.face = Math.sign(c.x - c.x1) * -Math.sign(dy);
   p.x += clampv(climbX(c, p.y) - p.x, -3.5, 3.5);
-  if (p.y >= c.y1 && c.hang) { p.noClimb = 16; return set(p, 'fall'); }
+  if (p.y >= c.y1 && c.hang && dy > 0) { p.noClimb = 16; return set(p, 'fall'); }
   // near the foot a step to the side is enough to be off
-  if (p.y <= c.y || p.y >= c.y1 || (inp.x && !along && !c.hang && c.y1 - p.y < 12)) { p.y = p.y <= c.y ? c.y : c.y1; p.ground = true; p.airDodge = true; set(p, 'idle'); }
+  if (p.y <= c.y || (p.y >= c.y1 && !c.hang) || (inp.x && !inp.up && !along && !c.hang && c.y1 - p.y < 12)) { p.y = p.y <= c.y ? c.y : c.y1; p.ground = true; p.airDodge = true; set(p, 'idle'); }
 }
 const GRAB = 13; // how far under a lip his hands still reach it
 const FREE = new Set(['idle', 'run', 'rise', 'fall', 'land']);
