@@ -55,7 +55,7 @@ Run on 26 December 2026. After the last changes to demons and doors, these were 
 - Demons return each time you re-enter a street.
 - There are no demons on the terraces, because the mosque is in plain view behind them.
 
-- **To decide**: DESIGN_BRIEF.md rules out worship used as a weapon. The medersa student in the supplied sheet strikes with a misbaha, which is prayer beads. It is in the game as drawn.
+- **Decided on 26 December 2026**: the medersa student keeps striking with a misbaha (prayer beads), as drawn in the supplied sheet. This is a deliberate exception to the rule in DESIGN_BRIEF.md against worship used as a weapon.
 - The sprite sheet's author and licence are not recorded. Needed before anything is published.
 - The sheet has no seated, dodging or landing poses, so those reuse and tilt other frames.
 - There is no audio delay calibration. The wider timing windows are the workaround.

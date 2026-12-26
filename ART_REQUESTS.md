@@ -30,7 +30,7 @@ Until a replacement arrives and has been checked, the older artwork stays in the
 | Light | Night, lit by lamps. No daylight sky and no daylight in windows |
 | References | `Gemini_Generated_Image_6a848e25.jpeg` for how routes read, `gemini-fes-background.jpeg` for light |
 
-**Respect.** Mosques only far away in a background, never on a playable street or in an arena. No Quranic text, prayer, or prayer beads used as a weapon. No signs of real businesses.
+**Respect.** Mosques only far away in a background, never on a playable street or in an arena. No Quranic text or prayer used as a weapon. The medersa student's beads are the one agreed exception: keep them as they are on the outfit sheet, and give them to nobody else. No signs of real businesses.
 
 ## 2. The next batch, in order of value
 
@@ -163,10 +163,11 @@ One 2688 × 1512 sheet, 4 × 3 cells, transparent: green account book, mason's k
 
 One sheet: panel frame that can be stretched from 32 px corners, prayer-free geometric border, health flame (full, half, empty), counter ring, door marker, speech marker, quest marker, map pin, region seals (7).
 
-## 5. Two pictures that need a decision, not a new drawing
+## 5. One picture that needs a decision, not a new drawing
 
 - `gemini-attack-cast-vfx.jpeg` has a row with a raised hand and lettering-like glyphs. It is not used, because the brief forbids worship as a weapon. A plain wind, water and ember row would replace it.
-- The medersa student strikes with prayer beads in the outfit sheet. The same rule applies. A replacement could swing a bound notebook or a satchel strap.
+
+Decided on 26 December 2026: the medersa student keeps the beads from the outfit sheet. `hero-medersa-moves.png` should show them too.
 
 ## 6. Already delivered: do not draw again
 
