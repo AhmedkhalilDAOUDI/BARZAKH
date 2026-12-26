@@ -1,21 +1,28 @@
 // Places are made of rooms joined by doors. The seven street maps are rooms too; the ones below belong to a region.
-// Everything here is layout only. LEVEL_GRAPH.md explains it and lists the artwork each room is waiting for.
+// Everything here is layout only. LEVEL_GRAPH.md explains it and maps the artwork.
 import { G, MAPS, shell } from './maps.js';
 
-const room = (o) => ({ region: 'casa', solids: [], ledges: [], veils: [], lamps: [], picks: [], folk: [], foes: [], hints: [], cats: [], doors: [], climbs: [], gates: [], finds: [], animals: [], tint: [158, 152, 196], ...o, solids: [...shell(o.w), ...(o.solids || [])] });
+const room = (o) => ({ region: 'casa', solids: [], ledges: [], veils: [], lamps: [], picks: [], folk: [], foes: [], hints: [], cats: [], doors: [], climbs: [], gates: [], finds: [], animals: [], tint: [150, 146, 194], ...o, solids: [...shell(o.w), ...(o.solids || [])] });
 
 // A door leads to its partner and nowhere else, so leaving always returns you where you came in.
 // lock: the flag that opens it. sets: the flag that using it raises, for bolts on the far side.
+// glow: where the painted lanterns are, [x, y, reach].
+const LIT = [212, 202, 208], step = (y, ...at) => at.map(([x, w], i) => ({ x, y: y[i], w }));
 const spice = room({
-  id: 'spice', w: 1060, wall: 96, tone: '#8a5a3c', name: 'Spice street',
-  doors: [{ id: 'sp-lane', x: 60, to: 'l-spice', t: 'Old Medina' }, { id: 'sp-shop', x: 300, to: 'sh-out', t: 'Spice shop' }, { id: 'sp-cafe', x: 620, to: 'cf-out', t: 'Café' }, { id: 'sp-back', x: 990, to: 'bk-spice', t: 'Back lane' }, { id: 'sp-up', x: 730, y: 130, to: 'tr-spice', t: 'Terraces' }],
-  lamps: [{ id: 'spicelamp', x: 180, name: 'Spice street' }],
-  climbs: [{ x: 420, y: 290, y1: G, k: 'ladder' }, { x: 540, y: 130, y1: 236, k: 'ladder' }],
-  ledges: [{ x: 380, y: 290, w: 200 }, { x: 500, y: 236, w: 120 }, { x: 500, y: 130, w: 260 }, { x: 780, y: 346, w: 80 }, { x: 612, y: 290, w: 148 }],
-  finds: [{ id: 'mark1', x: 730, y: 290 }], cats: [[470, 290, 1], [900, G, 0]],
-  foes: [{ k: 'ghoul', x: 500 }, { k: 'ghoul', x: 830 }, { k: 'caller', x: 690, y: 290 }],
-  hints: [{ x0: 380, x1: 460, t: 'Hold {up} to climb   Let go: {jump}' }],
-  animals: [{ k: 'donkey', x: 880, y: G }],
+  id: 'spice', w: 820, wall: 0, name: 'Spice street', tint: [122, 118, 170],
+  doors: [{ id: 'sp-lane', x: 49, to: 'l-spice', t: 'Old Medina' }, { id: 'sp-cafe', x: 340, to: 'cf-out', t: 'Café' }, { id: 'sp-shop', x: 440, to: 'sh-out', t: 'Spice shop' }, { id: 'sp-back', x: 588, to: 'bk-spice', t: 'Back lane' }, { id: 'sp-up', x: 768, y: 172, to: 'tr-spice', t: 'Terraces' }],
+  lamps: [{ id: 'spicelamp', x: 256, name: 'Spice street' }],
+  climbs: [{ x: 186, y: 198, y1: 288, k: 'ladder' }, { x: 202, y: 288, y1: G, k: 'ladder' }],
+  ledges: [
+    ...step([366, 336, 310, 288], [96, 42], [116, 36], [128, 44], [136, 78]), // stone stairs to the first landing
+    { x: 162, y: 198, w: 118 }, { x: 278, y: 180, w: 88 }, { x: 404, y: 198, w: 52 }, { x: 456, y: 208, w: 64 }, { x: 520, y: 218, w: 156 }, // over the arch, the balcony, the gallery, the footbridge
+    ...step([366, 336, 308, 266], [716, 40], [708, 40], [700, 38], [660, 68]), // wooden stairs
+    { x: 676, y: 196, w: 60 }, { x: 736, y: 172, w: 54 }],
+  finds: [{ id: 'mark1', x: 322, y: 180 }],
+  foes: [{ k: 'ghoul', x: 530 }, { k: 'ghoul', x: 690 }, { k: 'caller', x: 600, y: 218 }],
+  hints: [{ x0: 170, x1: 226, t: 'Hold {up} to climb   Let go: {jump}' }],
+  animals: [{ k: 'donkey', x: 640, w: 60 }, { k: 'cat', x: 215, y: 198, w: 26 }, { k: 'pigeon', x: 480, y: 208, w: 16 }],
+  glow: [[105, 276, 70], [373, 236, 100], [470, 316, 80], [689, 316, 80], [555, 170, 60], [449, 140, 60]],
 });
 const back = room({
   id: 'back', w: 900, wall: 60, tone: '#4f6a86', name: 'Back lane',
@@ -23,7 +30,7 @@ const back = room({
   climbs: [{ x: 540, y: 120, y1: G, k: 'rope' }],
   ledges: [{ x: 510, y: 120, w: 160 }, { x: 590, y: 250, w: 110 }],
   solids: [{ x: 700, y: 352, w: 60, h: 48, art: 'block' }, { x: 640, y: 304, w: 60, h: 96, art: 'block' }, { x: 580, y: 352, w: 60, h: 48, art: 'block' }],
-  cats: [[660, 250, 0]], foes: [{ k: 'ghoul', x: 440 }, { k: 'ghoul', x: 790, twin: true }],
+  animals: [{ k: 'cat', x: 645, y: 250, w: 30 }, { k: 'dog', x: 190, w: 80 }], foes: [{ k: 'ghoul', x: 440 }, { k: 'ghoul', x: 790, twin: true }],
 });
 const terraces = room({
   id: 'terraces', w: 1240, wall: 372, tone: '#6d5f86', name: 'The terraces',
@@ -32,44 +39,50 @@ const terraces = room({
   solids: [{ x: 360, y: 352, w: 90, h: 48, art: 'block' }, { x: 450, y: 304, w: 80, h: 96, art: 'block' }, { x: 530, y: 352, w: 60, h: 48, art: 'block' }],
   ledges: [{ x: 560, y: 256, w: 110 }, { x: 700, y: 210, w: 120 }, { x: 980, y: 120, w: 180 }],
   climbs: [{ x: 1000, y: 120, y1: G, k: 'rough', need: 'hooks' }],
-  finds: [{ id: 'ledger', x: 780, y: 210 }, { id: 'mark2', x: 900, y: G }], cats: [[330, G, 1], [1060, 120, 0]],
+  finds: [{ id: 'ledger', x: 780, y: 210 }, { id: 'mark2', x: 900, y: G }], 
   // no demons up here: the mosque stands in plain view behind the terraces, and nobody fights in front of it
   hints: [{ x0: 950, x1: 1050, t: 'Rough old brick, all edges. Bare hands will not hold on it', lackflag: 'hooks' }, { x0: 950, x1: 1050, t: 'The hooks bite. Hold {up} to climb', needflag: 'hooks' }],
-  animals: [{ k: 'pigeon', x: 500, y: 304 }, { k: 'gull', x: 1080, y: 120 }],
+  animals: [{ k: 'pigeon', x: 490, y: 304, w: 24 }, { k: 'pigeon', x: 760, y: 210, w: 30 }, { k: 'pigeon', x: 860, w: 40 }, { k: 'stork', x: 1060, y: 120, w: 30 }, { k: 'calico', x: 290, w: 40 }],
 });
 const cafe = room({
-  id: 'cafe', w: 480, indoor: true, tone: '#5c4030', name: 'Fatna\'s café',
-  doors: [{ id: 'cf-out', x: 60, to: 'sp-cafe', t: 'Spice street' }, { id: 'cf-down', x: 420, to: 'ce-up', t: 'Cellar', lock: 'cellarkey', deny: 'Locked. The key hangs behind Fatna\'s counter.' }],
-  folk: [{ id: 'fatna', x: 240, look: 'zahra' }], cats: [[330, G, 1]],
+  id: 'cafe', w: 480, indoor: true, tint: LIT, name: 'Fatna\'s café',
+  doors: [{ id: 'cf-out', x: 30, to: 'sp-cafe', t: 'Spice street' }, { id: 'cf-down', x: 452, to: 'ce-up', t: 'Cellar', lock: 'cellarkey', deny: 'Locked. The key hangs behind Fatna\'s counter.' }],
+  ledges: [...step([370, 349, 321, 307, 282, 262], [384, 44], [384, 38], [355, 48], [321, 34], [286, 36], [207, 80]), { x: 322, y: 269, w: 72 }],
+  folk: [{ id: 'fatna', x: 196 }], animals: [{ k: 'cat', x: 330, w: 40 }], glow: [[94, 257, 110], [180, 257, 110], [413, 257, 110], [311, 230, 70]],
 });
+// Two paintings side by side: the vault under the café, then the store with its lofts. They meet at x 392.
 const cellar = room({
-  id: 'cellar', w: 1000, indoor: true, tone: '#33303f', name: 'The old cellars', haunted: true, tint: [120, 116, 160],
-  doors: [{ id: 'ce-up', x: 60, to: 'cf-down', t: 'Café' }, { id: 'ce-out', x: 930, to: 'l-cellar', t: 'Unbolt the door', sets: 'cellarbolt' }],
-  solids: [{ x: 300, y: 352, w: 120, h: 48, art: 'block' }, { x: 640, y: 352, w: 50, h: 48, art: 'block' }],
-  foes: [{ k: 'ghoul', x: 240 }, { k: 'ghoul', x: 560, twin: true }, { k: 'caller', x: 780 }],
+  id: 'cellar', w: 834, indoor: true, name: 'The old cellars', tint: [168, 160, 190],
+  doors: [{ id: 'ce-up', x: 38, to: 'cf-down', t: 'Café' }, { id: 'ce-out', x: 803, to: 'l-cellar', t: 'Unbolt the door', sets: 'cellarbolt' }],
+  ledges: [{ x: 392, y: 266, w: 202 }, { x: 585, y: 304, w: 198 }], climbs: [{ x: 487, y: 266, y1: G, k: 'ladder' }, { x: 708, y: 304, y1: G, k: 'ladder' }],
+  foes: [{ k: 'ghoul', x: 250 }, { k: 'ghoul', x: 560, twin: true }, { k: 'caller', x: 650, y: 304 }],
+  glow: [[374, 300, 80], [255, 300, 90], [138, 300, 90], [590, 215, 110], [678, 215, 110]],
 });
 const shop = room({
-  id: 'shop', w: 420, indoor: true, tone: '#6b4a2c', name: 'Idder\'s spice shop',
-  doors: [{ id: 'sh-out', x: 60, to: 'sp-shop', t: 'Spice street' }], folk: [{ id: 'idder', x: 270, look: 'hassan' }],
+  id: 'shop', w: 436, indoor: true, tint: LIT, name: 'Idder\'s spice shop',
+  doors: [{ id: 'sh-out', x: 26, to: 'sp-shop', t: 'Spice street' }], folk: [{ id: 'idder', x: 250 }], animals: [{ k: 'calico', x: 360, w: 30 }], glow: [[135, 242, 110], [216, 238, 100], [160, 252, 90], [340, 300, 120]],
 });
 const riad = room({
-  id: 'riad', w: 620, indoor: true, tone: '#41685f', name: 'Riad Batoul',
-  doors: [{ id: 'rd-front', x: 60, to: 'l-riad', t: 'Old Medina' }, { id: 'rd-back', x: 560, to: 'bk-riad', t: 'Back lane' }, { id: 'rd-sixth', x: 530, y: 250, to: 'sx-door', t: 'Behind the carpet', lock: 'sixth', deny: 'A carpet, with a cold draught behind it. Something holds it shut from the other side.' }],
-  climbs: [{ x: 420, y: 250, y1: G, k: 'ladder' }], ledges: [{ x: 380, y: 250, w: 220 }],
-  folk: [{ id: 'batoul', x: 240, look: 'rahma' }], cats: [[150, G, 0]],
+  id: 'riad', w: 486, indoor: true, tint: LIT, name: 'Riad Batoul',
+  doors: [{ id: 'rd-front', x: 30, to: 'l-riad', t: 'Old Medina' }, { id: 'rd-back', x: 460, to: 'bk-riad', t: 'Back lane' }, { id: 'rd-sixth', x: 354, y: 275, to: 'sx-door', t: 'Behind the carpet', lock: 'sixth', deny: 'A carpet, with a cold draught behind it. Something holds it shut from the other side.' }],
+  climbs: [{ x: 383, y: 275, y1: G, k: 'stairs' }], ledges: [{ x: 78, y: 275, w: 318 }],
+  hints: [{ x0: 366, x1: 400, t: 'Hold {up} to take the stairs' }],
+  folk: [{ id: 'batoul', x: 160 }], animals: [{ k: 'calico', x: 320, w: 24 }], glow: [[242, 237, 130], [66, 281, 90], [420, 281, 90], [120, 310, 70], [180, 310, 70], [305, 310, 70]],
 });
 const sixth = room({
-  id: 'sixth', w: 380, indoor: true, tone: '#574a63', name: 'The sixth room', secret: true,
-  doors: [{ id: 'sx-window', x: 60, to: 'tr-sixth', t: 'Terraces' }, { id: 'sx-door', x: 320, to: 'rd-sixth', t: 'Unhook the carpet', sets: 'sixth' }],
-  finds: [{ id: 'letter', x: 190, y: G }],
+  id: 'sixth', w: 450, indoor: true, tint: [176, 168, 196], name: 'The sixth room', secret: true,
+  doors: [{ id: 'sx-window', x: 205, to: 'tr-sixth', t: 'Terraces' }, { id: 'sx-door', x: 424, to: 'rd-sixth', t: 'Unhook the carpet', sets: 'sixth' }],
+  climbs: [{ x: 368, y: 289, y1: G, k: 'stairs' }], ledges: [{ x: 246, y: 289, w: 134 }],
+  hints: [{ x0: 350, x1: 384, t: 'Hold {up} to take the stairs' }],
+  finds: [{ id: 'letter', x: 335, y: G }], animals: [{ k: 'calico', x: 310, y: 289, w: 30 }], glow: [[307, 231, 100], [338, 354, 90]],
 });
 const flat = room({
-  id: 'flat', w: 380, indoor: true, tone: '#5a5548', name: 'Ba Jilali\'s rooms',
-  doors: [{ id: 'fl-out', x: 60, to: 'l-flat', t: 'Old Medina' }], folk: [{ id: 'jilali', x: 250, look: 'allal' }],
+  id: 'flat', w: 305, indoor: true, tint: [196, 184, 200], name: 'Ba Jilali\'s rooms',
+  doors: [{ id: 'fl-out', x: 28, to: 'l-flat', t: 'Old Medina' }], folk: [{ id: 'jilali', x: 190 }], glow: [[120, 320, 150]],
 });
 const canteen = room({
-  id: 'canteen', w: 420, indoor: true, tone: '#4a5560', name: 'The night canteen',
-  doors: [{ id: 'cn-out', x: 60, to: 'l-canteen', t: 'Trench Road' }], folk: [{ id: 'samira', x: 260, look: 'zahra' }],
+  id: 'canteen', w: 393, indoor: true, tint: LIT, name: 'The night canteen',
+  doors: [{ id: 'cn-out', x: 26, to: 'l-canteen', t: 'Trench Road' }], folk: [{ id: 'samira', x: 262 }], glow: [[109, 285, 110], [219, 273, 110], [324, 275, 110]],
 });
 
 // The street of the first build. Its doors were already painted on the houses. The bar cuts it in two.
@@ -78,6 +91,7 @@ Object.assign(MAPS[0], {
     { id: 'l-cellar', x: 2111, to: 'ce-out', t: 'Cellar', lock: 'cellarbolt', deny: 'Bolted from the inside.' }, { id: 'l-canteen', x: 2366, to: 'cn-out', t: 'Canteen' }],
   gates: [{ id: 'bar', x: 1246, y: -400, w: 12, h: 800, from: 1276, t: 'Lift the bar' }],
   finds: [{ id: 'mark3', x: 1996, y: G }],
+  animals: [{ k: 'dog', x: 380, w: 60 }, { k: 'pigeon', x: 930, w: 30 }, { k: 'pigeon', x: 960, w: 24 }],
 });
 for (const m of MAPS) for (const k of ['doors', 'climbs', 'gates', 'finds', 'animals']) m[k] ||= [];
 

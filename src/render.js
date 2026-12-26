@@ -5,7 +5,9 @@ import { bakeHero, HOX, HOY } from './hero.js';
 import { bakeFoes, bakeKeeper, medinaGhoul, drawArms, SOX, SOY, BOX, BOY, GOX, GOY, AOX, AOY } from './demons.js';
 import { bakeFolk, POX, POY } from './folk.js';
 import { bakeProps, bolt } from './props.js';
-import { blockout, ROOM_ART } from './blockout.js';
+import { paintRoom, sitter, pics } from './quarter.js';
+import { titanSheet, callerSheet } from './enemies.js';
+import { herd, graze } from './animals.js';
 import { G, MAP, LAND, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
 import { MOVES, MAX_HP, maxHp, SHOCK_COST } from './sim.js';
 import { clamp, hash } from './pix.js';
@@ -23,12 +25,12 @@ export function createRenderer(canvas, cfg) {
       const land = LANDS[LAND.id], skin = land.skin || {};
       Object.assign(art, { id: null, level: null, bg: null, foes: null, folk: null, titan: null, rooms: {} });
       Object.assign(art, { bg: land.back(), foes: bakeFoes(skin), bolt: bolt(skin.bolt || ['#fff6d8', '#ffb347', '#a8402a']), id: LAND.id });
-      if (LAND.boss.k === 'keeper') Object.assign(art.foes, bakeKeeper(), { ghoul: medinaGhoul() }); else art.titan = bakeTitan(LAND.boss.k);
+      if (LAND.boss.k === 'keeper') Object.assign(art.foes, bakeKeeper(), { ghoul: medinaGhoul() }); else art.titan = { ...bakeTitan(LAND.boss.k), ...titanSheet(LAND.boss.k) };
+      art.foes.caller = callerSheet();
     }
     // a room is painted the first time it is entered and kept until the region changes
-    const made = (art.rooms[MAP.id] ||= { level: MAP.region ? blockout() : LANDS[MAP.id].level(), folk: Object.fromEntries(FOLK.map((q) => [q.id, bakeFolk([q.look || q.id])[q.look || q.id]])) });
-    if (ROOM_ART[MAP.id] && !made.wait) { made.wait = new Image(); made.wait.onload = () => { made.level = { ...made.level, img: made.wait }; if (art.folk === made.folk) art.level = made.level; }; made.wait.src = ROOM_ART[MAP.id]; }
-    art.level = made.level; art.folk = made.folk;
+    const made = (art.rooms[MAP.id] ||= { level: MAP.region ? paintRoom() : LANDS[MAP.id].level(), folk: Object.fromEntries(FOLK.map((q) => [q.id, sitter(q.id) || bakeFolk([q.look || q.id])[q.look || q.id]])), herd: herd(MAP.animals) });
+    art.level = made.level; art.folk = made.folk; art.herd = made.herd;
   };
   load();
   const warm = glowSprite(128, [206, 128, 42]), cold = glowSprite(128, [92, 128, 150]), jade = glowSprite(128, [50, 150, 140]), rose = glowSprite(128, [180, 50, 62]);
@@ -107,7 +109,7 @@ export function createRenderer(canvas, cfg) {
       case 'fall': return A.fall[(t >> 3) & 1];
       case 'land': return pick('land', t >> 2);
       case 'parry': return pick('parry', p.parried ? (t < 14 ? 1 : 3) : t < 3 ? 0 : t < 20 ? 1 : 3);
-      case 'climb': return A.climb[Math.floor(p.y / 13) & 1];
+      case 'climb': return MAP.climbs.some((c) => c.k === 'stairs' && Math.abs(c.x - p.x) < 10) ? A.run[Math.floor(p.y / 9) % 6] : A.climb[Math.floor(p.y / 13) & 1];
       case 'guard': return A.guard[(s.tick >> 3) & 1];
       case 'dodge': return pick('dodge', Math.floor(t / 3.6));
       case 'hurt': return pick('hurt', t >> 3);
@@ -151,15 +153,15 @@ export function createRenderer(canvas, cfg) {
 
     // fixtures
     const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x - cx), Math.round(y - cy), w, h); };
-    // plain markers for what the painted street does not show yet
-    for (const d of MAP.doors) if (d.mark) { box(d.x - 15, d.y - 58, 30, 58, '#c9b48c'); box(d.x - 12, d.y - 55, 24, 55, '#120d24'); }
+    for (const d of MAP.doors) if (d.mark) put(pics['kit-door'], d.x, d.y - 84, false, 25);
     for (const q of MAP.gates) if (!s.save.flags.includes(q.id)) { box(q.x, G - 96, q.w, 96, '#6b4526'); for (const y of [80, 48, 16]) box(q.x - 5, G - y, q.w + 10, 7, '#a8783f'); }
     for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
     if (NPC) both(props.seller[(T >> 5) & 1], NPC, G - 54, false, 37);
     // the musician keeps the same beat everything else does
-    FOLK.forEach((q) => { const A = art.folk[q.id]; both(A[q.id === 'maalem' ? (beatF < 0.18 || (beatF > 0.33 && beatF < 0.5) || (beatF > 0.66 && beatF < 0.82) ? 1 : 0) : (T >> 5) % A.length], q.x, G - POY, q.x > p.x, POX); });
+    FOLK.forEach((q) => { const A = art.folk[q.id]; both(A[q.id === 'maalem' ? (beatF < 0.18 || (beatF > 0.33 && beatF < 0.5) || (beatF > 0.66 && beatF < 0.82) ? 1 : 0) : A[2] && Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - POY, q.x > p.x, POX); });
     MAP.cats.forEach(([x, y, c], i) => put(props.cat[c][(T + i * 70) % 260 < 200 ? 0 : 1].img, x, y - 17, i % 2 === 1, 12));
+    graze(art.herd, p, T, put);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const im = props[{ burgundy: 'chest', resonance: 'ring' }[q.id] || 'charm']; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
 
     // boss

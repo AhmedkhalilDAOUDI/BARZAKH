@@ -1,0 +1,346 @@
+[
+  {
+    "file": "assets/Gemini_Generated_Image_14f4ae62.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 1018773,
+    "sha256": "5c49b468e88edb48a76018b13844a5a358d8ebc6502492af2fadaf4852cc3c19"
+  },
+  {
+    "file": "assets/Gemini_Generated_Image_1998dd7d.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 646749,
+    "sha256": "1efbc3d2f5174a1d8a96ebac91a85dcdd8e6a14a99d5b9e4a855b414137297a7"
+  },
+  {
+    "file": "assets/Gemini_Generated_Image_6a848e25.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 1078442,
+    "sha256": "e6cb0938fceefca3e81ce0692f36e6c95edb73306df9c68a076f915dccc74e08"
+  },
+  {
+    "file": "assets/Gemini_Generated_Image_85cc5f63.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 686803,
+    "sha256": "670dff35a8f823b81e9eb2c773f890285f9abac71d2f49379badcc2a64c55767"
+  },
+  {
+    "file": "assets/gemini-antaeus.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6713071,
+    "sha256": "1b70f32facc40c0d285a625033284fd15ca3f0f739438e5bde1ed99dd23d5caa"
+  },
+  {
+    "file": "assets/gemini-atlas-background.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2685434,
+    "sha256": "1a47f4697f1b41fd05655b2444ec70b43728b0faa58d03f6b23c84877a985c7f"
+  },
+  {
+    "file": "assets/gemini-atlas-expanded-paths.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 991724,
+    "sha256": "72b2a503cde851808ef0e432da1f00761aef60d911afe196f8c5977f8276d689"
+  },
+  {
+    "file": "assets/gemini-atlas-interiors.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 882256,
+    "sha256": "d8f33db424842cb8af6f1796d4fb56d25a64c85813e180dad90bd2c9ccd2c0fb"
+  },
+  {
+    "file": "assets/gemini-attack-cast-vfx.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 582176,
+    "sha256": "1eca1acb081cb8f0c284c7e641c5a24c1897d88f483028a51fd131472a15176b"
+  },
+  {
+    "file": "assets/gemini-boughattat.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6401800,
+    "sha256": "690612b4f124a6d267e68ef83e7c5992833569ad2b5347a1791b2e4b396bff0e"
+  },
+  {
+    "file": "assets/gemini-casablanca-background.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2464832,
+    "sha256": "1afeb92a78cc409d3f137ca8e592e1dbe71af33f18936e9e6a18375e45464666"
+  },
+  {
+    "file": "assets/gemini-chefchaouen-background.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 793733,
+    "sha256": "9a702fb7b5b5ade8c6deec31d0b108a820784f5290d01c2d8f5afc23e8d0923d"
+  },
+  {
+    "file": "assets/gemini-chefchaouen-expanded-streets.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 1163010,
+    "sha256": "cb5590f8917c1f4b91a52020ff619e09df365f3867121b8960c6924289033a18"
+  },
+  {
+    "file": "assets/gemini-chefchaouen-interiors.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 954443,
+    "sha256": "7e42f6c420344252b2d312a3ba9d989941c1f7a312ae4d5449d5071918764b38"
+  },
+  {
+    "file": "assets/gemini-doorkeeper.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 7134003,
+    "sha256": "f688c4f99e9ad91ceaa47819107f463e9d5a06f89bee9739c0c3e2428cf3c726"
+  },
+  {
+    "file": "assets/gemini-ember-caller.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5849315,
+    "sha256": "087c6c05303e519567a52b0d591863001fe108f188548068cc9019af72450289"
+  },
+  {
+    "file": "assets/gemini-environmental-props.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 778027,
+    "sha256": "352beb3660630677906bc4a8e209679e1367dbcda1b3cc2e966533847112a786"
+  },
+  {
+    "file": "assets/gemini-erg-chebbi-background.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 724751,
+    "sha256": "3f3ec4266a6b50a8fd7ae0c1f98a8fce6227e55b5337b7c7726936c54c5ae2b8"
+  },
+  {
+    "file": "assets/gemini-erg-chebbi-expanded-paths.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 922226,
+    "sha256": "3133387c7582459be0d1915a26c6c7b58ae486291dae49c6b07ba3c2c97c8db1"
+  },
+  {
+    "file": "assets/gemini-erg-chebbi-interiors.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 904070,
+    "sha256": "19d0cd32d04f23c877a7fd7df99bb2d9468f33a82cd51a817c20e776c098135a"
+  },
+  {
+    "file": "assets/gemini-fes-background.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 768034,
+    "sha256": "a68e129d08c662d4296fcbcfd72f4e4d786d68547746656a1d4647d9b5b94e3b"
+  },
+  {
+    "file": "assets/gemini-fes-expanded-streets.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 1232676,
+    "sha256": "91e334f637f12bb916fb9b72f6af9a48b83c3861393fe73d5be0efed29a47041"
+  },
+  {
+    "file": "assets/gemini-fes-interiors.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 1088302,
+    "sha256": "404c99f10c039bc5c43faa313634fc8952b796b8a3fda7dc042f43b17828265d"
+  },
+  {
+    "file": "assets/gemini-ghoula.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6866177,
+    "sha256": "7f364865eaa7107a7d60137ff4c7b29059a183edc955cf1084701df38f8b11e7"
+  },
+  {
+    "file": "assets/gemini-keepsake-icons.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 455059,
+    "sha256": "62cf37638786ceeb7588ec05184b55a02b62066e377c98ed045f3e60460a496b"
+  },
+  {
+    "file": "assets/gemini-lalla-aisha.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6750342,
+    "sha256": "1b08f5453997e4ff2bed82b5a525830fd9cb37956705d08b87d6f5e4658f174a"
+  },
+  {
+    "file": "assets/gemini-modular-terrain-atlas.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 830330,
+    "sha256": "f1a46bcbd763da71905cb7913602e23af05469e143409960ca8efab545e354aa"
+  },
+  {
+    "file": "assets/gemini-morocco-world-map.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 1142416,
+    "sha256": "b97d69d907ae70e0e86b7ff6ce8a65c062fe01725bc60318dc365ef19aede635"
+  },
+  {
+    "file": "assets/gemini-mule-of-graves.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 7264296,
+    "sha256": "c984c4332dda66031265ce63e190a34235c51f141cd930b2c003c75663fd363d"
+  },
+  {
+    "file": "assets/gemini-old-medina-npc-portraits.png",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGBA",
+    "bytes": 5634481,
+    "sha256": "11f1faf4f9ec643a740f5823dd86c4da1d4c178c004149ebc9142c50b2bac33a"
+  },
+  {
+    "file": "assets/gemini-quest-npc-sprites.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 673359,
+    "sha256": "74a60676c64154c7ebd0ea5e1f7446deb38273bd6e1d24ed311ac1ae966698da"
+  },
+  {
+    "file": "assets/gemini-rabat-background.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 746607,
+    "sha256": "0ce6e346ee5ee583aa5fdcdcfc93095fbfd8e3d9c5d3c60a91ecd59d5ae3fb01"
+  },
+  {
+    "file": "assets/gemini-rabat-expanded-streets.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 1052241,
+    "sha256": "24f0dded9f0c2e38abadab54eae3a7e7c6e3e054b76749bb493569d8334a277a"
+  },
+  {
+    "file": "assets/gemini-rabat-interiors.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 1096915,
+    "sha256": "0f5bfafe15cad4d18e5fc4d05468c46127312428c9541a79c990074fdf150c85"
+  },
+  {
+    "file": "assets/gemini-regional-npc-portraits.png",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGBA",
+    "bytes": 6117233,
+    "sha256": "90537d057bbb0ce92d3b6c405ea323282b3d173c84c0b1b1c24fb5c2861ec046"
+  },
+  {
+    "file": "assets/gemini-restaurant-bar-interiors.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 1045950,
+    "sha256": "f01648c2d1ab12e7b732758d1abd0b9d2a6edb08fd7154e882b285f099964c43"
+  },
+  {
+    "file": "assets/gemini-riad-shop-interiors.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 1149798,
+    "sha256": "b87f122a3b5ede1f4e6ab3230609daf914637dcaa8994acb38f8a11cf516c0a5"
+  },
+  {
+    "file": "assets/gemini-rural-wildlife.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 774245,
+    "sha256": "e891305fafe5db44e00731a4378c62f6b9baf0f39aca750a92d5dd059d9b8745"
+  },
+  {
+    "file": "assets/gemini-tangier-background.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 715199,
+    "sha256": "85256d46672ef2ab60289db9fb84485ff196dac07f935541dc838798ce610b30"
+  },
+  {
+    "file": "assets/gemini-tangier-expanded-streets.jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 1126593,
+    "sha256": "8c0cf3be3db4547b28b0266bef1b94d7f5f025ec92e72c4fc57676caee9a82e9"
+  },
+  {
+    "file": "assets/gemini-tangier-interiors.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 3253828,
+    "sha256": "2f24737c012e8db12b87e234cba5c31d9a0119081958a33d5c8c14818e82df4c"
+  },
+  {
+    "file": "assets/gemini-warden-of-the-hoard.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 6908155,
+    "sha256": "1b9db8538988f81f8480495c43d0fa376c723ebf25ec41c2dd9ab7543711556d"
+  },
+  {
+    "file": "assets/old-medina-ghoul-gemini.png",
+    "width": 2048,
+    "height": 2048,
+    "mode": "RGBA",
+    "bytes": 5409462,
+    "sha256": "98b1465a8b1a7a6f93257c90d4fb9b05201f1f5823c240ec57436f20d29d8698"
+  }
+]

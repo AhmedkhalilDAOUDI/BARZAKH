@@ -194,9 +194,9 @@ test('quarter: no place is a trap, whatever has or has not been done', () => {
 });
 test('quarter: a plain walk through the rules: ladder, door, rope, bolt', () => {
   const s = rig(); const to = (id) => { const [m] = doorAt(id); assert.ok(useDoor(s, m.doors.find((d) => d.id === id)), id); s.foes = []; };
-  to('l-spice'); assert.equal(s.p.x, 60); s.p.x = 420; s.run(90, { x: 0, up: true }); assert.equal(s.p.y, 290); assert.equal(s.p.st, 'idle');
+  to('l-spice'); assert.equal(s.p.x, doorAt('sp-lane')[1].x); s.p.x = 202; s.run(90, { x: 0, up: true }); assert.equal(s.p.y, 288); assert.equal(s.p.st, 'idle');
   s.run(4, { x: 0, down: true }); assert.equal(s.p.st, 'climb'); s.run(1, { x: 1, jumpP: 1 }); assert.notEqual(s.p.st, 'climb'); s.run(90); assert.ok(s.p.ground);
-  s.p.x = 420; s.p.y = G; s.run(30, { x: 0, up: true }); const y = s.p.y; s.run(30); assert.equal(s.p.y, y, 'hangs still');
+  s.p.x = 202; s.p.y = G; s.run(30, { x: 0, up: true }); const y = s.p.y; s.run(30); assert.equal(s.p.y, y, 'hangs still');
   const c = doorAt('cf-down')[1]; assert.equal(useDoor(s, c), false); const bolt = doorAt('l-cellar')[1]; assert.equal(useDoor(s, bolt), false); to('ce-out'); assert.ok(s.p.x > 2036); to('l-cellar');
 });
 test('quarter: the rough wall holds only the hooks', () => {
