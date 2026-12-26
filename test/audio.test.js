@@ -27,7 +27,9 @@ test('beat keeps running muted and without audio, freezes on hold', async () => 
   assert.ok(Math.abs(a.beat - b - 1 / SPB) < 0.05); a.hold(true); const h = a.beat; a.tick(1, 1); assert.equal(a.beat, h);
 });
 test('every music loop is a whole number of beats, and combat adds iron and skin under the guembri', () => {
-  for (const [k, { file, beats }] of Object.entries(TRACKS)) if (beats) { const b = readFileSync(new URL('../audio/' + file, import.meta.url)), sec = (b.length - 44) / 2 / b.readUInt32LE(24); assert.ok(Math.abs(sec - beats * SPB) < 1e-4, `${k} ${sec}`); }
-  assert.ok(mix('walk', 0) && !mix('iron', 0) && !mix('cafe', 0));
+  for (const [k, { file, beats }] of Object.entries(TRACKS)) if (beats) { const b = readFileSync(new URL('../audio/' + file, import.meta.url)), sec = file.endsWith('.ogg') ? Number(b.readBigInt64LE(b.lastIndexOf('OggS') + 6)) / b.readUInt32LE(b.indexOf('vorbis') + 11) : (b.length - 44) / 2 / b.readUInt32LE(24); assert.ok(Math.abs(sec - beats * SPB) < 1e-4, `${k} ${sec}`); }
+  // the streets have one tune by day and one by night, never two at once, and the guembri steps in if a file is missing
+  for (const day of [true, false]) { const on = Object.keys(TRACKS).filter((k) => mix(k, 0, day)); assert.deepEqual(on, [day ? 'sunlit' : 'woven']); assert.deepEqual(Object.keys(TRACKS).filter((k) => mix(k, 0, day, () => false)), ['walk']); for (const L of [-1, 1, 2]) assert.ok(!mix('sunlit', L, day) && !mix('woven', L, day) && !mix('walk', L, day)); }
+  assert.ok(!mix('iron', 0) && !mix('cafe', 0));
   for (const L of [1, 2]) assert.ok(mix('fight', L) > mix('iron', L) && mix('iron', L) && mix('skin', L) && !mix('cafe', L));
 });

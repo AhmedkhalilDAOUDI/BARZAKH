@@ -64,13 +64,13 @@ export function createAudio(cfg) {
     // The clock never depends on sound being audible: muting only closes the master gain.
     hold(on) { held = on; if (!ctx) return; if (on) ctx.suspend(); else ctx.resume().then(sync).catch(() => {}); },
     duck(on) { if (ducked !== on) { ducked = on; A.apply(); } },
-    tick(dt, intensity) {
+    tick(dt, intensity, day = false) {
       if (held) return beat;
       level = intensity; beat += dt / SPB;
       if (A.running) {
         const real = (ctx.currentTime - (ctx.outputLatency || 0) - t0) / SPB, e = real - beat;
         if (Math.abs(e) > 0.35) { sync(); } else beat += e * 0.08;
-        for (const k in tape) { const g = mix(k, level); if (tape[k].on !== g) { tape[k].on = g; tape[k].v.gain.setTargetAtTime(g, ctx.currentTime, 0.25); } }
+        for (const k in tape) { const g = mix(k, level, day, (n) => !!tape[n].buf); if (tape[k].on !== g) { tape[k].on = g; tape[k].v.gain.setTargetAtTime(g, ctx.currentTime, 0.25); } }
       }
       return beat;
     },
@@ -84,9 +84,9 @@ export function createAudio(cfg) {
   }
   // Start a loop at the place in it that matches the beat clock, so the music and the blows never part.
   function roll(k) {
-    const q = tape[k], { beats } = TRACKS[k]; if (!q.buf) return; q.src?.stop();
+    const q = tape[k], { beats, lead = LEAD } = TRACKS[k]; if (!q.buf) return; q.src?.stop();
     const s = (q.src = ctx.createBufferSource()), at = ctx.currentTime + 0.02, b = (at - t0) / SPB; s.buffer = q.buf; s.loop = true; s.connect(q.v);
-    s.start(at, beats ? ((((b % beats) + beats) % beats) * SPB + LEAD) % q.buf.duration : 0);
+    s.start(at, beats ? ((((b % beats) + beats) % beats) * SPB + lead) % q.buf.duration : 0);
   }
   function shot(k, g, rate, at, to, pan) {
     const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = buf[k]; s.playbackRate.value = rate; v.gain.value = g; s.connect(v);

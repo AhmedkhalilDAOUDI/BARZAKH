@@ -74,6 +74,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 #hint { bottom: 24px; } #toast { top: 21%; color: #ffe08a; } #hint.on, #toast.on { opacity: 1; }
 #bossbar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(560px, 74%); text-align: center; pointer-events: none; }
 .track { height: 12px; background: var(--night); border: 2px solid var(--line); } .track i { display: block; height: 100%; width: 100%; background: var(--clay); } .thin { height: 8px; margin-top: 4px; } .thin i { background: var(--brass); }
+#b-day { position: absolute; right: calc(max(12px, env(safe-area-inset-right)) + 56px); top: 10px; height: 44px; padding: 0 10px; text-align: center; line-height: 1.05; background: #0b092099; border: 2px solid var(--line); } #b-day span { display: block; font-size: 0.72em; color: #ffe08a; }
 #b-pause { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 10px; width: 48px; height: 44px; text-align: center; background: #0b092099; border: 2px solid var(--line); }
 
 #touch { position: fixed; z-index: 3; inset: auto 0 0; height: 0; touch-action: none; }

@@ -27,24 +27,24 @@ const spice = room({
   glow: [[105, 276, 70], [373, 236, 100], [470, 316, 80], [689, 316, 80], [555, 170, 60], [449, 140, 60]],
 });
 const back = room({
-  id: 'back', w: 900, wall: 60, tone: '#4f6a86', name: 'Back lane',
-  doors: [{ id: 'bk-spice', x: 60, to: 'sp-back', t: 'Spice street' }, { id: 'bk-riad', x: 330, to: 'rd-back', t: 'Riad' }, { id: 'bk-lane', x: 830, to: 'l-back', t: 'Old Medina, past the bar' }, { id: 'bk-up', x: 640, y: 120, to: 'tr-back', t: 'Terraces' }],
-  climbs: [{ x: 540, y: 120, y1: G, k: 'rope' }],
-  ledges: [{ x: 510, y: 120, w: 160 }, { x: 590, y: 250, w: 110 }],
-  solids: [{ x: 700, y: 352, w: 60, h: 48, art: 'block' }, { x: 640, y: 304, w: 60, h: 96, art: 'block' }, { x: 580, y: 352, w: 60, h: 48, art: 'block' }],
-  animals: [{ k: 'cat', x: 645, y: 250, w: 30 }, { k: 'dog', x: 190, w: 80 }], foes: [{ k: 'ghoul', x: 440 }, { k: 'ghoul', x: 790, twin: true }],
+  id: 'back', w: 1194, name: 'Back lane',
+  doors: [{ id: 'bk-spice', x: 48, to: 'sp-back', t: 'Spice street' }, { id: 'bk-riad', x: 678, to: 'rd-back', t: 'Riad' }, { id: 'bk-lane', x: 912, to: 'l-back', t: 'Old Medina, past the bar' }, { id: 'bk-up', x: 613, y: 229, to: 'tr-back', t: 'Terraces' }],
+  climbs: [{ x: 557, y: 229, y1: G, k: 'rope' }],
+  ledges: [{ x: 341, y: 376, w: 146 }, { x: 341, y: 333, w: 137 }, { x: 376, y: 294, w: 102 }, { x: 440, y: 258, w: 50 }, { x: 478, y: 229, w: 159 }],
+  animals: [{ k: 'cat', x: 520, y: 229, w: 20 }, { k: 'dog', x: 230, w: 60 }], foes: [{ k: 'ghoul', x: 420 }, { k: 'ghoul', x: 1040, twin: true }],
+  glow: [[119, 278, 80], [314, 278, 120], [603, 141, 90], [872, 176, 80], [973, 286, 110]],
 });
 const terraces = room({
-  id: 'terraces', w: 1240, wall: 372, tone: '#6d5f86', name: 'The terraces',
-  doors: [{ id: 'tr-spice', x: 60, to: 'sp-up', t: 'Spice street' }, { id: 'tr-back', x: 640, to: 'bk-up', t: 'Back lane' }, { id: 'tr-lane', x: 1160, to: 'l-roof', t: 'Roofs over the souk' }, { id: 'tr-sixth', x: 1110, y: 120, to: 'sx-window', t: 'A shuttered window' }],
-  lamps: [{ id: 'rooflamp', x: 200, name: 'The terraces' }],
-  solids: [{ x: 360, y: 352, w: 90, h: 48, art: 'block' }, { x: 450, y: 304, w: 80, h: 96, art: 'block' }, { x: 530, y: 352, w: 60, h: 48, art: 'block' }],
-  ledges: [{ x: 560, y: 256, w: 110 }, { x: 700, y: 210, w: 120 }, { x: 980, y: 120, w: 180 }],
-  climbs: [{ x: 1000, y: 120, y1: G, k: 'rough', need: 'hooks' }],
-  finds: [{ id: 'ledger', x: 780, y: 210 }, { id: 'mark2', x: 900, y: G }], 
+  id: 'terraces', w: 1194, name: 'The terraces',
+  doors: [{ id: 'tr-spice', x: 100, to: 'sp-up', t: 'Spice street' }, { id: 'tr-back', x: 675, to: 'bk-up', t: 'Back lane' }, { id: 'tr-lane', x: 1090, to: 'l-roof', t: 'Roofs over the souk' }, { id: 'tr-sixth', x: 150, y: 270, to: 'sx-window', t: 'A door that nobody opens' }],
+  lamps: [{ id: 'rooflamp', x: 380, name: 'The terraces' }],
+  ledges: [{ x: 52, y: 270, w: 262 }, { x: 434, y: 250, w: 191 }, { x: 478, y: 141, w: 262 }],
+  climbs: [{ x: 253, y: 270, y1: G, k: 'rough', need: 'hooks' }, { x: 470, y: 250, y1: G, k: 'ladder', show: 1 }, { x: 605, y: 141, y1: 250, k: 'ladder' }],
+  finds: [{ id: 'ledger', x: 700, y: 141 }, { id: 'mark2', x: 860, y: G }],
   // no demons up here: the mosque stands in plain view behind the terraces, and nobody fights in front of it
-  hints: [{ x0: 950, x1: 1050, t: 'Rough old brick, all edges. Bare hands will not hold on it', lackflag: 'hooks' }, { x0: 950, x1: 1050, t: 'The hooks bite. Hold {up} to climb', needflag: 'hooks' }],
-  animals: [{ k: 'pigeon', x: 490, y: 304, w: 24 }, { k: 'pigeon', x: 760, y: 210, w: 30 }, { k: 'pigeon', x: 860, w: 40 }, { k: 'stork', x: 1060, y: 120, w: 30 }, { k: 'calico', x: 290, w: 40 }],
+  hints: [{ x0: 205, x1: 300, t: 'Broken brick, with old iron rungs. Bare hands will not hold on it', lackflag: 'hooks' }, { x0: 205, x1: 300, t: 'The hooks bite. Hold {up} to climb', needflag: 'hooks' }],
+  animals: [{ k: 'pigeon', x: 520, y: 250, w: 30 }, { k: 'pigeon', x: 560, y: 141, w: 30 }, { k: 'pigeon', x: 960, w: 40 }, { k: 'stork', x: 90, y: 270, w: 14 }, { k: 'calico', x: 760, w: 40 }],
+  glow: [[139, 336, 110], [182, 205, 90], [240, 116, 80], [545, 186, 90], [623, 312, 110], [726, 312, 110], [911, 225, 90], [1057, 338, 100]],
 });
 const cafe = room({
   id: 'cafe', w: 480, indoor: true, tint: LIT, name: 'Fatna\'s café',

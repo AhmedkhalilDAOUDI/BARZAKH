@@ -2,7 +2,8 @@
 import { G, MAP, LAND, WORLD_W, ARENA, SOLIDS, LEDGES, VEILS, LAMPS, PICKUPS, SPAWNS, useMap } from './level.js';
 import { mapOf, doorAt, nodeAt } from './rooms.js';
 import { act, bossY } from './bosses.js';
-import { crewIn } from './story.js';
+import { crewIn, hiddenIn } from './story.js';
+import { isDay, onward, turned } from './clock.js';
 
 export const BPM = 90, SPB = 60 / BPM, FPB = 60 * SPB;
 export const maxHp = (s) => MAX_HP + ['flame', 'flame2'].filter((k) => s.save.flags.includes(k)).length;
@@ -48,7 +49,7 @@ export const movesOf = (s) => (WEAPONS[s.save.outfit] || WEAPONS.alim).moves;
 export const PW = 7, PH = 46, clampv = (v, a, b) => Math.max(a, Math.min(b, v));
 export const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
 
-export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'alim', outfits: ['alim', 'medersa'], met: [], rooms: [], flags: [], intro: false, time: 0, falls: 0 });
+export const freshSave = () => ({ lamp: 'gatestop', lit: ['gatestop'], broken: [], picks: [], beaten: [], outfit: 'alim', outfits: ['alim', 'medersa'], met: [], rooms: [], flags: [], intro: false, time: 0, falls: 0, clock: 21 * 60 });
 
 export function createSim(save, opts = {}) {
   const s = { save, opts: { window: 'standard', assist: false, ...opts }, tick: 0, beat: 0, stop: 0, ev: [], foes: [], shots: [], boss: null, locked: false, over: false };
@@ -62,10 +63,10 @@ export function spawn(s) {
   Object.assign(p, { x: l.x + 22, y: G, vx: 0, vy: 0, face: 1, st: 'idle', t: 0, hp: maxHp(s), en: Math.max(p.en, 40), inv: 60, buf: null, hold: 0, ground: true });
   wake(s);
 }
-function wake(s) { resetFoes(s); s.locked = false; s.stop = 0; stir(s); }
+function wake(s) { s.day = isDay(s.save.clock); resetFoes(s); s.locked = false; s.stop = 0; stir(s); }
 // The Doorkeeper stands up once more when Lalla Zhor has told the last of it.
 const again = (s) => MAP.id === 'casa' && s.save.flags.includes('last') && !s.save.flags.includes('lastwon');
-export function stir(s) { s.boss = !MAP.boss || (s.save.beaten.includes(MAP.id) && !again(s)) ? null : makeBoss(again(s) ? { ...MAP.boss, hp: Math.round(MAP.boss.hp * 1.25) } : MAP.boss); }
+export function stir(s) { s.boss = !MAP.boss || s.day || (s.save.beaten.includes(MAP.id) && !again(s)) ? null : makeBoss(again(s) ? { ...MAP.boss, hp: Math.round(MAP.boss.hp * 1.25) } : MAP.boss); }
 const doubles = (s) => crewIn(MAP.id, (k) => s.save.flags.includes(k), s.save.beaten).filter((q) => q.double && q.fight);
 // Through a door and out of its partner. Answers false when it is locked.
 export function useDoor(s, d) {
@@ -78,17 +79,24 @@ export function useDoor(s, d) {
 }
 export function resetFoes(s) {
   s.shots = [];
-  s.foes = SPAWNS.map((q, i) => ({ id: i, k: q.k, sp: q.sp || 1, twin: q.twin, x: q.x, y: q.y || G, hx: q.x, hy: q.y || G, vx: 0, vy: 0, face: -1, hp: q.hp || (q.k === 'caller' ? 3 : 6), st: q.k === 'caller' ? 'stand' : 'heap', t: 0, flash: 0, due: 0, n: 0, cd: 60 }));
-  for (const q of doubles(s)) s.foes.push({ id: SPAWNS.length + q.row, k: 'ghoul', man: q.id, row: q.row, sp: 1, x: q.x, y: G, hx: q.x, hy: G, vx: 0, vy: 0, face: -1, hp: 6, st: 'calm', t: 0, flash: 0, due: 0, n: 0, cd: 60 });
+  s.foes = (s.day ? [] : SPAWNS).map((q, i) => ({ id: i, k: q.k, sp: q.sp || 1, twin: q.twin, x: q.x, y: q.y || G, hx: q.x, hy: q.y || G, vx: 0, vy: 0, face: -1, hp: q.hp || (q.k === 'caller' ? 3 : 6), max: q.hp || 0, st: q.k === 'caller' ? 'stand' : 'heap', t: 0, flash: 0, due: 0, n: 0, cd: 60 }));
+  for (const q of [...doubles(s), ...(s.day ? [] : hiddenIn(MAP.id))]) s.foes.push({ id: SPAWNS.length + q.row, k: 'ghoul', man: q.id, row: q.row, wild: q.wild, sp: 1, x: q.x, y: G, hx: q.x, hy: G, vx: 0, vy: 0, face: -1, hp: 6, st: 'calm', t: 0, flash: 0, due: 0, n: 0, cd: 60 });
 }
 // A double fights only if somebody means it: two separate blows, with no demon about that they could have been meant for.
 function provoke(s, f) {
   if (s.foes.some((o) => o.hp > 0 && o.st !== 'calm' && o.st !== 'heap' && Math.abs(o.x - f.x) < 220)) return;
   const since = f.struckAt === undefined ? Infinity : s.tick - f.struckAt; if (since < 40) return;
-  if (since > 300) { f.struckAt = s.tick; emit(s, 'flinch', { x: f.x, y: f.y - 26 }); return; }
-  const k = 'hit-' + f.man; if (!s.save.flags.includes(k)) s.save.flags.push(k);
+  if (since > 300 || s.day) { f.struckAt = s.tick; emit(s, 'flinch', { x: f.x, y: f.y - 26 }); return; }
+  const k = 'hit-' + f.man; if (!f.wild && !s.save.flags.includes(k)) s.save.flags.push(k);
   f.st = 'rouse'; f.t = 0; f.cd = 40; emit(s, 'provoked', { x: f.x, y: f.y });
 }
+// Day or night falls on the room: demons go with the dark and come back with it, but never within reach of whoever is standing there.
+function turn(s) {
+  s.day = isDay(s.save.clock); const gone = s.foes.filter((f) => f.st !== 'calm' && f.st !== 'heap'); resetFoes(s); s.foes = s.foes.filter((f) => f.st === 'calm' || Math.abs(f.x - s.p.x) > 170); stir(s);
+  for (const f of gone) emit(s, 'fade', { x: f.x, y: f.y - 26 }); emit(s, s.day ? 'dawn' : 'dusk', { x: s.p.x, y: s.p.y });
+}
+// The switch. A guardian's fight has to be finished in the dark it began in.
+export function turnClock(s) { if (s.locked || s.p.hp <= 0) return false; s.save.clock = turned(s.save.clock); turn(s); return true; }
 const makeBoss = (o) => ({ k: o.k, o, x: o.x, y: 0, vy: 0, hide: 0, blows: [], waves: [], st: 'sleep', t: 0, hp: o.hp, max: o.hp, phase: 1, posture: 0, face: -1, flash: 0, i: 0, due: 0, hits: 0, cols: [], walk: 0, plate: !!o.plate, wave: { x: 0, live: false }, hands: o.k !== 'keeper' ? [] : [0, 1].map((n) => ({ n, x: o.x + (n ? 60 : -60), y: G - 40, kind: 'palm', hot: 0, down: 0, live: false })) });
 
 export const emit = (s, t, o = {}) => s.ev.push({ t, ...o });
@@ -281,7 +289,7 @@ export function wear(s, k) {
 }
 function hurtFoe(s, f, dmg, heavy, dir, thrown) {
   f.hp -= dmg; f.flash = 6; emit(s, 'hit', { x: f.x - dir * 6, y: f.y - (f.k === 'caller' ? 36 : 26), heavy, dir });
-  if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - 26, k: f.k }); gain(s, 8); if (f.man) { s.save.flags.push('dead-' + f.man); emit(s, 'mandown', { x: f.x, y: f.y, id: f.man }); } return; }
+  if (f.hp <= 0) { emit(s, 'banish', { x: f.x, y: f.y - 26, k: f.k, f }); gain(s, 8); if (f.man && !f.wild) { s.save.flags.push('dead-' + f.man); emit(s, 'mandown', { x: f.x, y: f.y, id: f.man }); } return; }
   if (f.st === 'heap') { f.st = 'stalk'; f.t = 0; }
   if (f.st === 'daze') { f.vx = dir * 1; return; }
   if (thrown) return; // a light throw stings but does not stop it, or it could be held at a distance for ever
@@ -310,7 +318,7 @@ export function claimBeat(s, lead, self) {
 }
 function foes(s) {
   const p = s.p, shut = [...VEILS.filter((v) => !s.save.broken.includes(v.id)), ...MAP.gates.filter((g) => !s.save.flags.includes(g.id))];
-  if (s.foes.some((f) => f.st === 'calm')) { const here = doubles(s); s.foes = s.foes.filter((f) => f.st !== 'calm' || here.some((q) => q.id === f.man && q.x === f.x)); }
+  if (s.foes.some((f) => f.st === 'calm')) { const here = doubles(s); s.foes = s.foes.filter((f) => f.st !== 'calm' || f.wild || here.some((q) => q.id === f.man && q.x === f.x)); }
   for (const f of s.foes) {
     if (f.hp <= 0 || f.st === 'calm') continue;
     f.t++; if (f.flash) f.flash--;
@@ -479,6 +487,6 @@ export function step(s, inp, beat) {
   // presses are remembered even through hitstop, so nothing the player does is swallowed
   for (const [k, on] of [['jump', inp.jumpP], ['atk', inp.atkP], ['parry', inp.parryP], ['dodge', inp.dodgeP]]) if (on) { p.buf = k; p.bufT = 9; p.pressErr = beatError(beat); }
   if (s.stop > 0) { s.stop--; return; }
-  s.save.time++;
+  s.save.time++; if (!s.locked) { s.save.clock = onward(s.save.clock); if (isDay(s.save.clock) !== s.day) turn(s); }
   player(s, inp); foes(s); shots(s); boss(s); places(s);
 }

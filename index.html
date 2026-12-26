@@ -46,6 +46,7 @@
       <button data-go="resume">Resume</button>
       <button data-go="journal">Journal</button>
       <button data-go="map">Map</button>
+      <button data-go="day">Change day and night</button>
       <button data-go="outfit">Outfits</button>
       <button data-go="controls">Controls</button>
       <button data-go="settings">Settings</button>
@@ -100,6 +101,7 @@
         <tr><th>Drop down</th><td>↓ + jump</td><td>Down + A</td><td>↓ + Jump</td></tr>
         <tr><th>Climb</th><td>Hold ↑ or E, ↓</td><td>Up, Down</td><td>Hold Climb, ↓</td></tr>
         <tr><th>Talk, doors, rest</th><td>↑ or E</td><td>Up</td><td>On-screen prompt</td></tr>
+        <tr><th>Day or night</th><td>T</td><td>From the pause menu</td><td>The clock button</td></tr>
         <tr><th>Pause, map, journal</th><td>Esc, M, N</td><td>Start, Back</td><td>Pause</td></tr>
       </tbody>
     </table>
@@ -121,7 +123,7 @@
 
   <section id="rest" class="panel" role="dialog" aria-label="Lamp" hidden>
     <h2 id="lampname">Lamp</h2>
-    <p>Rested. The street has filled again behind you.</p>
+    <p>Rested. Whatever walks here at night will be back on its feet.</p>
     <nav class="menu">
       <button data-go="resume">Walk on</button>
       <button data-go="map">Map and tram</button>
@@ -140,6 +142,7 @@
     </nav>
   </section>
 
+  <button id="b-day" hidden><span id="hour"></span><b id="turn"></b></button>
   <button id="b-pause" aria-label="Pause" hidden>II</button>
   <p id="loading">Lighting the lamps…</p>
 </main>

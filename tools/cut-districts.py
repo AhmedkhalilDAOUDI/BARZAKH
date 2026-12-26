@@ -1,11 +1,11 @@
-"""Cuts the seven Casablanca districts in assets/gemini-2026-12-26 down to game size, for src/districts.js.
+"""Cuts the seven Casablanca districts, the back lane and the terraces in assets/gemini-2026-12-26 down to game size, for src/districts.js.
 Originals are never changed. Run from the project folder: python3 tools/cut-districts.py (needs Pillow)."""
 from PIL import Image
 
 SRC, W, H = 'assets/gemini-2026-12-26/', 1194, 512
 # room: file, the line people walk on in the shrunken picture (the same numbers as FLOOR in src/districts.js)
 ROOMS = {'bab': ('bab-marrakech', 456), 'marche': ('marche-central', 424), 'ville': ('centre-ville', 462), 'twin': ('twin-center', 458),
-         'cathedrale': ('cathedrale', 452), 'corniche': ('hassan-ii-waterfront', 400), 'cfc': ('cfc', 474)}
+         'cathedrale': ('cathedrale', 452), 'corniche': ('hassan-ii-waterfront', 400), 'cfc': ('cfc', 474), 'back': ('back-lane', 432), 'terraces': ('terraces', 432)}
 # Where tram rails cross the road, the road below this row is stretched; elsewhere the paving is mirrored.
 ROAD = {'ville': 484, 'cfc': 494}
 # Towers behind places where people fight: left, right, top, bottom. The sky on both sides closes over them.

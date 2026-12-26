@@ -203,7 +203,7 @@ test('quarter: a plain walk through the rules: ladder, door, rope, bolt', () => 
   const c = doorAt('cf-down')[1]; assert.equal(useDoor(s, c), false); const bolt = doorAt('l-cellar')[1]; assert.equal(useDoor(s, bolt), false); to('ce-out'); assert.ok(s.p.x > 2388); to('l-cellar');
 });
 test('quarter: the rough wall holds only the hooks', () => {
-  const go = (flags) => { const s = rig({ save: { lamp: 'rooflamp', flags } }); s.p.x = 1000; s.run(200, { x: 0, up: true }); return s.p.y; }; assert.equal(go([]), G); assert.equal(go(['hooks']), 120);
+  const go = (flags) => { const s = rig({ save: { lamp: 'rooflamp', flags } }); s.p.x = 253; s.run(200, { x: 0, up: true }); return s.p.y; }; assert.equal(go([]), G); assert.equal(go(['hooks']), 270);
 });
 test('quarter: walking into the bar goes nowhere until it is lifted', () => {
   for (const [flags, past] of [[[], false], [['bar'], true]]) { const s = rig({ x: 1230, save: { flags } }); s.run(120, { x: 1 }); assert.equal(s.p.x > 1304, past); }

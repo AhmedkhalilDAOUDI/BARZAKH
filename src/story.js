@@ -96,8 +96,21 @@ export function crewIn(room, h, beaten) {
   return out;
 }
 
-export const title = (who, h) => (!who.double ? by[who.id].name : who.id === 'karim' && !h('k-seen') ? 'A lost man' : h('n-' + who.id) ? 'The other ' + by[who.id].name : by[who.id].name);
+// Jinn who pass the night as somebody from the town. They have the face, the clothes and the manners, and goat feet. They fight only if struck.
+const HIDDEN = [
+  { id: 'fatna', room: 'spice', x: 420, says: ['The café is shut. I should know. I am standing here, am I not?', 'Do not look down. It is rude.'] },
+  { id: 'batoul', room: 'back', x: 760, says: ['Good evening, my son. Mind the step. I always tell people to mind the step.', n('There is no step. She taps the stones with her cane, and something under her hem taps back.')] },
+  { id: 'hassan', room: 'rabat', x: 420, says: ['Bread? It is from this morning. I do not know which morning.', n('He holds the tray quite still. There are two hooves under the hem, set neatly together.')] },
+  { id: 'zahra', room: 'rabat', x: 1222, says: ['I only came out for the air. They never open a window in that house.', 'She sleeps very well, the one upstairs. I would not wake her.'] },
+  { id: 'rachid', room: 'tangier', x: 1212, says: ['The boat is late.', f('There is no boat tonight.'), 'Then it is very late.'] },
+  { id: 'driss', room: 'fes', x: 1226, says: ['I have his hands. They know how to do things. I only let them.', 'By day I am nobody at all. It is restful.'] },
+];
+export const hiddenIn = (room) => HIDDEN.filter((q) => q.room === room).map((q) => ({ ...q, row: 20 + HIDDEN.indexOf(q), wild: true, double: true }));
+const like = (q) => 'Somebody like ' + q.id[0].toUpperCase() + q.id.slice(1);
+
+export const title = (who, h) => (who.wild ? like(who) : !who.double ? by[who.id].name : who.id === 'karim' && !h('k-seen') ? 'A lost man' : h('n-' + who.id) ? 'The other ' + by[who.id].name : by[who.id].name);
 export function crewTalk(who, h, set) {
+  if (who.wild) return who.says;
   const q = by[who.id];
   if (who.double && h('hit-' + q.id) && !h('sorry-' + q.id)) { set('sorry-' + q.id); return [n('He keeps one hand up between you.'), 'You struck me. I would rather that you did not do it again.', ...crewTalk(who, h, set)]; }
   if (!who.double) return h('dead-' + q.id) ? ['Something went out while I was in there. Like a lamp in the next room.', 'I cannot taste anything. My wife says to give it time. How much time?'].map((t) => (q.id === 'karim' ? t.replace('wife', 'aunt') : t)) : h('stay-' + q.id) && over(h) ? [q.back[0], 'And the other one is all right, you know. We play cards. He cheats exactly the way I do.'] : q.back;
