@@ -156,7 +156,7 @@ function buildPlan() {
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), mid = ([x, y, w]) => [x + w / 2, y + 0.5]; svg.setAttribute('viewBox', '0 0 5 4'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
   for (const [a, b, bar] of LINKS) if (known(a) && known(b) && (seen(a) || seen(b) || sketch)) { const l = document.createElementNS(NS, 'line'), [x1, y1] = mid(plan[a]), [x2, y2] = mid(plan[b]); for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) l.setAttribute(k, v); if (bar && !has(bar) && !save.broken.includes(bar)) l.setAttribute('class', 'shut'); svg.append(l); }
   const boxes = Object.keys(plan).filter(known).map((k) => { const d = document.createElement('div'), [x, y, w] = plan[k]; d.style.gridArea = `${y + 1} / ${x + 1} / auto / span ${w}`; d.className = (seen(k) ? 'seen' : '') + (k === here ? ' here' : ''); d.textContent = seen(k) ? nodeName(k) : sketch ? nodeName(k) + ' ?' : '?'; if (k === here) d.setAttribute('aria-current', 'location'); return d; });
-  $('plan').replaceChildren(svg, ...boxes); $('notes').replaceChildren(...NOTES(has).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  $('plan').replaceChildren(svg, ...boxes); $('notes').replaceChildren(...[...NOTES(has), ...(LAND.id === 'casa' && plan.terraces ? ['The stair arch by the first lamp leads out to Bab Marrakech and the rest of the city.'] : [])].map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
 }
 const drawRest = () => { $('lampname').textContent = LAMPS.find((l) => l.id === save.lamp).name; };
 
