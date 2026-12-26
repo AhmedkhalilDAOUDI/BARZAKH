@@ -110,13 +110,17 @@ export const beatError = (beat) => Math.abs(beat - Math.round(beat)) * SPB;
 const win = (s) => WINDOWS[s.opts.window];
 const gain = (s, n) => { s.p.en = clampv(s.p.en + n, 0, 100); };
 
+const STEP = 5; // how high a painted step may be and still be walked up
 function move(s, b, w, h) {
   const sol = solids(s);
-  b.x += b.vx;
-  for (const r of sol) if (b.x + w > r.x && b.x - w < r.x + r.w && b.y > r.y && b.y - h < r.y + r.h) { b.x = b.vx > 0 || (b.vx === 0 && b.x < r.x + r.w / 2) ? r.x - w : r.x + r.w + w; b.vx = 0; }
+  b.x += b.vx; const over = (r) => b.x + w > r.x && b.x - w < r.x + r.w;
+  if (b.vy >= 0) for (const r of sol) if (r.step && over(r) && b.y > r.y && b.y - r.y <= STEP) b.y = r.y;
+  for (const r of sol) if (over(r) && b.y > r.y && b.y - h < r.y + r.h) { b.x = b.vx > 0 || (b.vx === 0 && b.x < r.x + r.w / 2) ? r.x - w : r.x + r.w + w; b.vx = 0; }
   const py = b.y; b.y += b.vy; let g = false;
   for (const r of sol) if (b.x + w > r.x && b.x - w < r.x + r.w && b.y > r.y && b.y - h < r.y + r.h) { if (py <= r.y + 0.01) { b.y = r.y; b.vy = 0; g = true; } else if (b.vy < 0) { b.y = r.y + r.h + h; b.vy = 0; } }
   if (b.vy >= 0 && !b.drop) for (const l of LEDGES) if (b.x + w > l.x && b.x - w < l.x + l.w && py <= l.y + 0.01 && b.y >= l.y) { b.y = l.y; b.vy = 0; g = true; }
+  // walking down painted steps keeps the feet on them
+  if (!g && b.ground && b.vy >= 0) { const y = Math.min(...sol.filter((r) => over(r) && r.y > b.y && r.y - b.y <= STEP).map((r) => r.y)); if (y < Infinity) { b.y = y; b.vy = 0; g = true; } }
   return g;
 }
 

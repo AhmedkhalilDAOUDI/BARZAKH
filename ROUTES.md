@@ -38,7 +38,7 @@ Written by `node tools/routes.mjs`, which plays each room with the game's own ru
 | The captain's house (`tangier-home`) | 1 | 0 | 1 | 0 | 2 | 0 | 0 | 0 | all reached, none a trap |
 | The harbour store (`tangier-depot`) | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | all reached, none a trap |
 | The old lighthouse (`tangier-lighthouse`) | 4 | 0 | 0 | 0 | 2 | 5 | 1 | 7 | all reached, none a trap |
-| The blue stairs (`chaouen-street`) | 20 | 2 | 0 | 0 | 8 | 31 | 22 | 52 | all reached, none a trap |
+| The blue stairs (`chaouen-street`) | 18 | 2 | 0 | 0 | 8 | 30 | 21 | 58 | all reached, none a trap |
 | The house on three levels (`chaouen-house`) | 1 | 0 | 1 | 0 | 3 | 0 | 0 | 0 | all reached, none a trap |
 | The weaver's room (`chaouen-weaver`) | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | all reached, none a trap |
 | The room at the top (`chaouen-loft`) | 2 | 0 | 0 | 0 | 1 | 2 | 0 | 3 | all reached, none a trap |

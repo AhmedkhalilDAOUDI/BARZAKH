@@ -12,7 +12,7 @@ import { CREW, hiddenIn } from '../src/story.js';
 const taken = (m) => [...m.doors.map((q) => [q.id, q.x, q.y, 15]), ...m.lamps.map((q) => [q.id, q.x, G, 20]), ...m.folk.map((q) => [q.id, q.x, q.y, 24]), ...hiddenIn(m.id).map((q) => ['hidden ' + q.id, q.x, G, 24]), ...m.finds.map((q) => [q.id, q.x, q.y, 18]), ...(m.npc ? [['zhor', m.npc, G, 40]] : []), ...CREW.flatMap((q) => [...(q.room === m.id ? [[q.id, q.x, G, 24]] : []), ...(q.man[0] === m.id ? [[q.id + ' himself', q.man[1], G, 24]] : [])])];
 
 const FLAGS = [...new Set(ROOMS.flatMap((m) => [...m.doors.flatMap((d) => [d.lock, d.sets]), ...m.climbs.map((c) => c.need), ...m.gates.map((g) => g.id)]).filter(Boolean))];
-export const surfaces = (m) => [{ x: 0, y: G, w: m.w - 16 }, ...m.solids.slice(3).filter((q) => q.y > -400), ...m.ledges];
+export const surfaces = (m) => [{ x: 0, y: G, w: m.w - 16 }, ...m.solids.slice(3).filter((q) => q.y > -400 && !(q.step && q.w < 20)), ...m.ledges];
 const under = (S, x, y) => S.findIndex((q) => Math.abs(q.y - y) < 1 && x + 7 > q.x && x - 7 < q.x + q.w);
 // One attempt: stand at (x, y), follow the plan, say where he comes to rest.
 function attempt(m, S, flags, x, y, plan, ticks = 150) {

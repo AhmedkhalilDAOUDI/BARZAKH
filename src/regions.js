@@ -13,6 +13,8 @@ const sheet = (k, left, right, floor) => {
     door: (id, x, to, t, y, more) => ({ id, x: X(x), y: Y(y), to, t, ...more }), glow: (...q) => q.map(([x, y, r]) => [X(x), Y(y), r]), at: (o, x, y) => ({ ...o, x: X(x), y: Y(y) || G }),
   };
 };
+// Painted steps as ground, each low enough to be walked: from (x0, y0) to (x1, y1), left to right.
+const ramp = (x0, y0, x1, y1) => { const n = Math.ceil(Math.abs(y1 - y0) / 4), w = (x1 - x0) / n, d = (y1 - y0) / n; return Array.from({ length: n }, (_, i) => { const y = y0 + d * (y1 > y0 ? i + 1 : i); return { x: x0 + i * w, y, w, h: G - y, step: true }; }).filter((q) => q.h > 0); };
 const LIT = [212, 202, 208], shut = (lock, deny) => ({ lock, deny }), bolt = (sets) => ({ sets });
 
 export const REGIONS = (room) => {
@@ -77,15 +79,16 @@ export const REGIONS = (room) => {
 
   // ---- Chefchaouen: two bridges, stairs on both sides, and a spring behind an iron grille ----
   main('chaouen', 85, 'cs-main', 'The blue stairs', [616, G], 'cv-far', 'A low iron door', shut('chaouen-bolt', 'Bolted from the inside.'));
+  // The street lies lower than the landings at its two ends, and the painted steps between them can be walked.
   street('chaouen', 'The blue stairs', 1020, (s) => ({
-    tint: [130, 142, 186],
+    tint: [130, 142, 186], solids: [{ x: 0, y: 368, w: 120, h: 32, step: true }, ...ramp(120, 368, 175, G), ...ramp(832, G, 884, 376), { x: 884, y: 376, w: 136, h: 24, step: true }, ...ramp(1020, 376, 1060, 362), { x: 1060, y: 362, w: 134, h: 38, step: true }],
     doors: [s.door('cs-main', 690, 'chaouen-in', 'The blue gate'), s.door('cs-house', 210, 'ch-in', 'A blue house', 705), s.door('cs-window', 825, 'ch-up', 'A small blue door', 548), s.door('cs-side', 1600, 'ch-out', 'A brown door'), s.door('cs-weaver', 1865, 'cw-in', 'Weaver', 645), s.door('cs-loft', 205, 'cl-in', 'The highest door', 350), s.door('cs-roof', 1597, 'cw-up', 'A door over the bridge', 380), s.door('cs-spring', 1265, 'cv-in', 'The iron grille', undefined, shut('chaouen-key2', 'An iron grille. Behind it, water, a long way in.'))],
     lamps: [{ id: 'bluestairs', x: s.X(890), name: 'The blue stairs' }],
     climbs: [s.climb(789, 548, 680, 'ladder', 770), s.climb(1598, 380, 480, 'ladder', 1632)],
-    ledges: [...s.steps([60, 260, 930], [120, 330, 840], [170, 370, 760]), s.ledge(170, 430, 705), ...s.steps([360, 560, 640], [440, 620, 590]), s.ledge(490, 848, 548), s.ledge(570, 850, 680), ...s.steps([440, 590, 500], [400, 530, 450], [340, 480, 400]), s.ledge(100, 345, 350),
-      s.ledge(850, 1080, 500), s.ledge(945, 1640, 380), s.ledge(1390, 1745, 480), s.ledge(1050, 1450, 765), ...s.steps([2150, 2400, 940], [1850, 2140, 850], [1750, 1960, 760]), s.ledge(1745, 2000, 645)],
-    foes: [s.at({ k: 'ghoul' }, 1380), s.at({ k: 'ghoul', twin: true }, 2250), s.at({ k: 'caller' }, 1250, 765)],
-    animals: [{ ...s.at({ k: 'cat' }, 1100, 380), w: 40 }, { ...s.at({ k: 'calico' }, 700, 548), w: 30 }, { ...s.at({ k: 'pigeon' }, 1500, 480), w: 24 }, { ...s.at({ k: 'cat' }, 2480), w: 30 }], glow: s.glow([320, 170, 70], [290, 530, 80], [890, 270, 80], [997, 615, 80], [1497, 605, 80], [1987, 470, 70]),
+    ledges: [...s.steps([120, 330, 840], [170, 370, 760]), s.ledge(170, 430, 705), ...s.steps([360, 560, 640], [440, 620, 590]), s.ledge(490, 848, 548), s.ledge(570, 850, 680), ...s.steps([440, 590, 500], [400, 530, 450], [340, 480, 400]), s.ledge(100, 345, 350),
+      s.ledge(850, 1080, 500), s.ledge(945, 1640, 380), s.ledge(1390, 1745, 480), s.ledge(1050, 1450, 765), ...s.steps([1850, 2140, 850], [1750, 1960, 760]), s.ledge(1745, 2000, 645)],
+    foes: [s.at({ k: 'ghoul' }, 1380), { k: 'ghoul', twin: true, x: 960, y: 376 }, s.at({ k: 'caller' }, 1250, 765)],
+    animals: [{ ...s.at({ k: 'cat' }, 1100, 380), w: 40 }, { ...s.at({ k: 'calico' }, 700, 548), w: 30 }, { ...s.at({ k: 'pigeon' }, 1500, 480), w: 24 }, { k: 'cat', x: 1120, y: 362, w: 30 }], glow: s.glow([320, 170, 70], [290, 530, 80], [890, 270, 80], [997, 615, 80], [1497, 605, 80], [1987, 470, 70]),
   }));
   house('chaouen', 'house', 'The house on three levels', [82, 1246, 645], (s) => ({
     doors: [s.door('ch-in', 145, 'cs-house', 'The stairs'), s.door('ch-out', 1190, 'cs-side', 'The lower lane'), s.door('ch-up', 770, 'cs-window', 'The upper lane', 415)], climbs: [s.climb(964, 415, undefined, 'stairs', 1047)], ledges: [s.ledge(715, 1060, 415)],

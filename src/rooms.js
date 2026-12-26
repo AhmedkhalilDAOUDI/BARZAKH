@@ -28,12 +28,12 @@ const spice = room({
 });
 const back = room({
   id: 'back', w: 1194, name: 'Back lane',
-  doors: [{ id: 'bk-spice', x: 48, to: 'sp-back', t: 'Spice street' }, { id: 'bk-riad', x: 678, to: 'rd-back', t: 'Riad' }, { id: 'bk-lane', x: 912, to: 'l-back', t: 'Old Medina, past the bar' }, { id: 'bk-up', x: 613, y: 229, to: 'tr-back', t: 'Terraces' }],
-  climbs: [{ x: 557, y: 229, y1: G, k: 'rope' }, { x: 785, y: 294, x1: 807, y1: G, k: 'stairs' }, { x: 893, y: 118, x1: 905, y1: 224, k: 'ladder' }, { x: 1048, y: 146, x1: 1030, y1: 243, k: 'ladder' }],
-  ledges: [{ x: 341, y: 376, w: 146 }, { x: 341, y: 333, w: 137 }, { x: 376, y: 294, w: 102 }, { x: 440, y: 258, w: 50 }, { x: 478, y: 229, w: 159 }, { x: 637, y: 242, w: 135 },
-    { x: 768, y: 294, w: 30 }, { x: 796, y: 238, w: 50 }, { x: 846, y: 224, w: 139 }, { x: 780, y: 118, w: 150 }, { x: 983, y: 243, w: 101 }, { x: 1016, y: 146, w: 46 }, { x: 1060, y: 128, w: 42 }, { x: 1100, y: 118, w: 78 }],
-  animals: [{ k: 'cat', x: 520, y: 229, w: 20 }, { k: 'dog', x: 230, w: 60 }], foes: [{ k: 'ghoul', x: 420 }, { k: 'ghoul', x: 1040, twin: true }],
-  glow: [[119, 278, 80], [314, 278, 120], [603, 141, 90], [872, 176, 80], [973, 286, 110]],
+  doors: [{ id: 'bk-spice', x: 48, to: 'sp-back', t: 'Spice street' }, { id: 'bk-riad', x: 678, to: 'rd-back', t: 'Riad' }, { id: 'bk-lane', x: 912, to: 'l-back', t: 'Old Medina, past the bar' }, { id: 'bk-up', x: 613, y: 215, to: 'tr-back', t: 'Terraces' }],
+  climbs: [{ x: 557, y: 215, y1: G, k: 'rope' }, { x: 785, y: 280, x1: 807, y1: G, k: 'stairs', base: 389 }, { x: 893, y: 104, x1: 905, y1: 210, k: 'ladder' }, { x: 1048, y: 132, x1: 1030, y1: 229, k: 'ladder' }],
+  ledges: [{ x: 341, y: 362, w: 146 }, { x: 341, y: 319, w: 137 }, { x: 376, y: 280, w: 102 }, { x: 440, y: 244, w: 50 }, { x: 478, y: 215, w: 159 }, { x: 637, y: 228, w: 135 },
+    { x: 768, y: 280, w: 30 }, { x: 796, y: 224, w: 50 }, { x: 846, y: 210, w: 139 }, { x: 780, y: 104, w: 150 }, { x: 983, y: 229, w: 101 }, { x: 1016, y: 132, w: 46 }, { x: 1060, y: 114, w: 42 }, { x: 1100, y: 104, w: 78 }],
+  animals: [{ k: 'cat', x: 520, y: 215, w: 20 }, { k: 'dog', x: 230, w: 60 }], foes: [{ k: 'ghoul', x: 420 }, { k: 'ghoul', x: 1040, twin: true }],
+  glow: [[119, 264, 80], [314, 264, 120], [603, 127, 90], [872, 162, 80], [973, 272, 110]],
 });
 const terraces = room({
   id: 'terraces', w: 1194, name: 'The terraces',
