@@ -12,6 +12,7 @@
 <body>
 <main id="stage">
   <canvas id="game" role="img" aria-label="Side view of the street"></canvas>
+  <img id="city" src="assets/title-city.jpg" alt="Casablanca at night" hidden>
   <div id="bars" aria-hidden="true"></div>
 
   <div id="bossbar" hidden><span id="bossname">The Doorkeeper</span><div class="track"><i id="bosshp"></i></div><div class="track thin"><i id="bossposture"></i></div></div>
@@ -19,7 +20,7 @@
   <p id="toast" role="status"></p>
 
   <section id="title" class="screen" hidden>
-    <h1>BARZAKH</h1>
+    <h1><img src="assets/sigil.png" width="960" height="191" alt="BARZAKH"></h1>
     <nav class="menu">
       <button data-go="continue" id="b-continue">Continue</button>
       <button data-go="new" id="b-new">New game</button>

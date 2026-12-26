@@ -147,12 +147,12 @@ const tops = (m) => {
 const explore = (start, open = [], cut = []) => {
   const flags = new Set(open), has = (k) => flags.has(k), seen = new Set(), plats = {}, things = new Set();
   for (const m of ROOMS) {
-    const stops = m.id === 'casa' ? [1246, 2036].filter((x) => !(x === 1246 ? has('bar') : has('gate'))) : [];
+    const stops = m.id === 'casa' ? [1290, 2388].filter((x) => !(x === 1290 ? has('bar') : has('gate'))) : [];
     plats[m.id] = tops(m); plats[m.id].stops = stops;
   }
   const side = (m, x) => (m.id === 'casa' ? nodeAt(m, x) : ''), key = (m, i, z) => `${m.id}/${i}/${z}`;
   const crossing = (m) => (a, b) => m.id !== 'casa' || a === b || ([a, b].sort().join() === 'casa-m,casa-w' && has('bar') && !cut.includes('bar')) || ([a, b].sort().join() === 'casa-e,casa-m' && has('gate') && !cut.includes('gate'));
-  const zones = (m, q) => (m.id === 'casa' ? [...new Set([q.x + 1, q.x + q.w - 1, 1240, 1260, 2030, 2040].filter((x) => x > q.x && x < q.x + q.w).map((x) => side(m, x)))] : ['']);
+  const zones = (m, q) => (m.id === 'casa' ? [...new Set([q.x + 1, q.x + q.w - 1, 1284, 1304, 2376, 2396].filter((x) => x > q.x && x < q.x + q.w).map((x) => side(m, x)))] : ['']);
   const go = [start];
   for (let more = true; more;) {
     more = false; seen.clear(); const todo = go.slice(); const n0 = flags.size + things.size;
@@ -190,7 +190,7 @@ test('quarter: Trench Road has two separate routes, and needs one of them', () =
 });
 test('quarter: no place is a trap, whatever has or has not been done', () => {
   for (const m of QUARTER) for (const d of m.doors) for (const open of [[], ['cellarkey'], ['hooks'], ['cellarbolt', 'gate'], ['sixth']]) {
-    if ((m.id === 'canteen' || (m.id === 'casa' && d.x > 2036)) && !open.includes('gate')) continue; // nobody gets there with both ways still shut
+    if ((m.id === 'canteen' || (m.id === 'casa' && d.x > 2388)) && !open.includes('gate')) continue; // nobody gets there with both ways still shut
     const j = tops(m).findIndex((q) => q.y === (d.y || G) && d.x >= q.x && d.x <= q.x + q.w); assert.ok(explore([m, j, m.id === 'casa' ? nodeAt(m, d.x) : ''], open).nodes.has('casa-w'), `stuck at ${d.id} with ${open}`);
   }
 });
@@ -199,13 +199,13 @@ test('quarter: a plain walk through the rules: ladder, door, rope, bolt', () => 
   to('l-spice'); assert.equal(s.p.x, doorAt('sp-lane')[1].x); s.p.x = 202; s.run(90, { x: 0, up: true }); assert.equal(s.p.y, 288); assert.equal(s.p.st, 'idle');
   s.run(4, { x: 0, down: true }); assert.equal(s.p.st, 'climb'); s.run(1, { x: 1, jumpP: 1 }); assert.notEqual(s.p.st, 'climb'); s.run(90); assert.ok(s.p.ground);
   s.p.x = 202; s.p.y = G; s.run(30, { x: 0, up: true }); const y = s.p.y; s.run(30); assert.equal(s.p.y, y, 'hangs still');
-  const c = doorAt('cf-down')[1]; assert.equal(useDoor(s, c), false); const bolt = doorAt('l-cellar')[1]; assert.equal(useDoor(s, bolt), false); to('ce-out'); assert.ok(s.p.x > 2036); to('l-cellar');
+  const c = doorAt('cf-down')[1]; assert.equal(useDoor(s, c), false); const bolt = doorAt('l-cellar')[1]; assert.equal(useDoor(s, bolt), false); to('ce-out'); assert.ok(s.p.x > 2388); to('l-cellar');
 });
 test('quarter: the rough wall holds only the hooks', () => {
   const go = (flags) => { const s = rig({ save: { lamp: 'rooflamp', flags } }); s.p.x = 1000; s.run(200, { x: 0, up: true }); return s.p.y; }; assert.equal(go([]), G); assert.equal(go(['hooks']), 120);
 });
 test('quarter: walking into the bar goes nowhere until it is lifted', () => {
-  for (const [flags, past] of [[[], false], [['bar'], true]]) { const s = rig({ x: 1180, save: { flags } }); s.run(120, { x: 1 }); assert.equal(s.p.x > 1260, past); }
+  for (const [flags, past] of [[[], false], [['bar'], true]]) { const s = rig({ x: 1230, save: { flags } }); s.run(120, { x: 1 }); assert.equal(s.p.x > 1304, past); }
 });
 test('quarter: a tall block has a step on both sides', () => {
   for (const m of ROOMS.filter((q) => q.region)) for (const c of m.solids.slice(3)) if (G - c.y > 58) for (const near of [(r) => r.x + r.w === c.x, (r) => r.x === c.x + c.w]) assert.ok(m.solids.slice(3).some((r) => near(r) && G - r.y <= 58), `${m.id} at ${c.x}`);

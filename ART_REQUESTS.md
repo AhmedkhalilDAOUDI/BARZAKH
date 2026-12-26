@@ -1,6 +1,6 @@
 # Art requests for Gemini
 
-Written on 26 December 2026 after opening all 43 delivered files. It lists only what is missing. Anything already delivered is named in section 6, so that it is not drawn twice.
+Written on 26 December 2026 after opening all 43 files of the first delivery, and updated after the seven that followed. It lists only what is missing. Anything already delivered is named in section 6, so that it is not drawn twice.
 
 Until a replacement arrives and has been checked, the older artwork stays in the game. Code draws no new artwork.
 
@@ -39,11 +39,10 @@ Until a replacement arrives and has been checked, the older artwork stays in the
 | 1 | Hero movement he does not have yet, classic alim | 1 | He is on screen all the time. Climbing borrows two jump frames, and stairs borrow the walk |
 | 2 | Four women of the Casablanca quests | 1 | The delivered people include one woman. She stands in for Fatna, and recoloured for Batoul and Samira |
 | 3 | The people of the six regions | 5 | Their portraits exist but their bodies do not. The game still draws their old figures |
-| 4 | Casablanca main street, night, three panoramas | 3 | The first five minutes of the game still use the old drawn street |
 | 5 | Boss walking and arriving | 2 | No boss sheet has steps. They glide in their waiting pose |
 | 6 | Casablanca back lane and terraces | 2 | Their walls are still the old drawn ones, with delivered pieces on top |
 
-That is 14 files. Everything after it is in section 4.
+That is 11 files. Number 4, the main street, has been delivered. Everything after it is in section 4.
 
 ## 3. Exact contents of the batch
 
@@ -85,15 +84,7 @@ Match each face and costume to `gemini-regional-npc-portraits.png`. That sheet h
 
 ### 3.4 Casablanca main street, night
 
-Three panoramas that join edge to edge: the last 40 px of one repeat as the first 40 px of the next. The arena in the third must be 1130 px of clear level ground.
-
-| File | What it shows |
-|---|---|
-| `casa-street-1-night.jpeg` | Old Medina: riad door at x 1240, arch to the spice street at x 2170, washing lines, a tea stand |
-| `casa-street-2-night.jpeg` | The covered souk: closed stalls, a lane door at x 290, a flat door at x 1210, roofs that can be walked at 365 px above the line |
-| `casa-street-3-night.jpeg` | Trench Road: tram works, cellar hatch, canteen door, then the broken brick arch of the Doorkeeper |
-
-The Hassan II mosque and the twin towers stay in `gemini-casablanca-background.jpeg`, far behind. They must not appear on these three.
+Delivered on 26 December 2026 and in the game.
 
 ### 3.5 Boss steps
 
@@ -119,7 +110,7 @@ The six regional backgrounds are now the long streets themselves, boss arena inc
 
 | Region | In the game now | Still missing |
 |---|---|---|
-| Casablanca | Spice street, 8 rooms | Sections 3.4 and 3.6 |
+| Casablanca | Long street, Spice street, 8 rooms | Section 3.6 |
 | Rabat | Long street, kasbah street, 4 rooms | Eels in a pool, 4 frames. Night version of the kasbah street |
 | Tangier | Long street, port stairs, 4 rooms | Night version of the port stairs. Breaking wave, 4 frames |
 | Chefchaouen | Long street, blue stairs, 4 rooms | Falling water, 4 frames that loop |
@@ -163,6 +154,19 @@ One 2688 × 1512 sheet, 4 × 3 cells, transparent: green account book, mason's k
 
 One sheet: panel frame that can be stretched from 32 px corners, prayer-free geometric border, health flame (full, half, empty), counter ring, door marker, speech marker, quest marker, map pin, region seals (7).
 
+## 4b. Already being made: what the game needs from them
+
+Do not order these again. These are the conditions for using them.
+
+| Coming | Needed so that it fits |
+|---|---|
+| Seven Casablanca districts | The rules for places in section 1. Hassan II waterfront: no fights will be put there, because the mosque is in plain view. The same for any view close to the cathedral |
+| Goat-footed women (5) and goat-headed men (3) | The rules for figures in section 1. For each: waiting (2), walking (4), its own wind-up (2), blow (2), hurt (2), fallen (2), noticing (2). The wind-up must read clearly at 60 px high. Anything thrown goes on a separate sheet |
+| Disguised jinn, matching the townspeople | The same poses, face and clothes as the person each one copies, with hooves that can still be seen when the figure is 62 px high. Then for each: turning hostile (2), wind-up (2), blow (2), hurt (2), fallen (2). Nothing else may give them away |
+| Townspeople, back lane, terraces | Sections 3.2, 3.3 and 3.6 |
+
+The bar across the lane, two veils, the lamps and the brass ring are also still drawn by code: see the objects sheet in section 4.
+
 ## 5. Weapons
 
 The game now has two melee and two ranged weapons. It uses the four attack poses on the outfit sheet and the water and sound rows of `gemini-attack-cast-vfx.jpeg`. These are the poses it still lacks.
@@ -191,6 +195,6 @@ Decided on 26 December 2026: the medersa student keeps the beads from the outfit
 
 ## 6. Already delivered: do not draw again
 
-Seven boss sheets, the ember caller and the Old Medina ghoul. Seven backgrounds, one street for each region, 24 regional interiors and 9 more for riads, shops, cafés and bars. City and rural animals. Regional and Old Medina portraits. Six keepsakes, the map of Morocco, props, terrain pieces and climbing pieces.
+The title sigil, the citywide title picture and three Casablanca night streets. Seven boss sheets, the ember caller and the Old Medina ghoul. Seven backgrounds, one street for each region, 24 regional interiors and 9 more for riads, shops, cafés and bars. City and rural animals. Regional and Old Medina portraits. Six keepsakes, the map of Morocco, props, terrain pieces and climbing pieces.
 
 `gemini-quest-npc-sprites.jpeg` has ten people in eight poses each: a mason, a spice seller, one woman, and others that can stand in for unnamed townspeople.

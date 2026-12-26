@@ -1,0 +1,137 @@
+[
+  {
+    "file": "assets/gemini-2026-12-26/barzakh-sigil-logo.png",
+    "original": "Gemini_Generated_Image_5849e416d2e94555.png",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGBA",
+    "bytes": 5168118,
+    "sha256": "a209efebf9ef44a36a2a737102be2e8402a0a068bd3a051d0ac19a5150da5f29"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-title-background.jpeg",
+    "original": "Gemini_Generated_Image_1124636b6dd0d277.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 2252672,
+    "sha256": "321b65aa0dbc04874070037f897b50f1ec18afe3881b65038eb24736714cd7f5"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-title-logo.png",
+    "original": "Gemini_Generated_Image_1124636b6dd0d277.png",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGBA",
+    "bytes": 6992072,
+    "sha256": "e6b7ef4e1e9a4f6ebf3b6b633a2677f8ecbc4449056b8453d960d933f65e3b47"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-street-1-night.jpeg",
+    "original": "Gemini_Generated_Image_1124636b6dd0d277 (1).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2463247,
+    "sha256": "bd73754e4d449309b42028f3584c067acf08c9d558a98e4107a257f5ca08e5ce"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-street-2-night.jpeg",
+    "original": "Gemini_Generated_Image_1124636b6dd0d277 (2).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2411598,
+    "sha256": "72a8237811d61a0f6af91074abc98e523a6dac74c92a86a31c7379d0b5439c5e"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-street-3-night.jpeg",
+    "original": "Gemini_Generated_Image_1124636b6dd0d277 (3).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2554849,
+    "sha256": "49174832318805319a1b49de467a829e73e527d045557f28d8a06d9808043b1c"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-title-citywide.jpeg",
+    "original": "Gemini_Generated_Image_93bca90f1fb608a9.jpeg",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGB",
+    "bytes": 2883829,
+    "sha256": "1fc9a64a2030c2ae16509170303f11960b594f3f34d0d82aac9d481e1bc70fd0"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-cfc-night.jpeg",
+    "original": "Gemini_Generated_Image_93bca90f1fb608a9 (1).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2736971,
+    "sha256": "9d360512364ccbf152d9b74dac261508b729feb6165ba7acd95b962d533f0ec5"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-bab-marrakech-night.jpeg",
+    "original": "Gemini_Generated_Image_93bca90f1fb608a9 (2).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2525633,
+    "sha256": "d1e8488e851318cc5043245ec0b7c553f3f40d5e18e100ea1500cb25af843779"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-hassan-ii-waterfront-night.jpeg",
+    "original": "Gemini_Generated_Image_93bca90f1fb608a9 (3).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2561619,
+    "sha256": "bfcba424d50150779386b57012890d6e4f1393ab5cb0e56708c352782af8ad54"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-centre-ville-night.jpeg",
+    "original": "Gemini_Generated_Image_93bca90f1fb608a9 (4).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2726156,
+    "sha256": "6ef51040a17a6ccb0507bad00ad471edf7c958563799d158761d68be387b4ec3"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-marche-central-night.jpeg",
+    "original": "Gemini_Generated_Image_93bca90f1fb608a9 (5).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2558436,
+    "sha256": "f3664d23c80004929a5c6f570e8f251ab4246a59a841049cf6d3c3274f5c46b8"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-twin-center-night.jpeg",
+    "original": "Gemini_Generated_Image_93bca90f1fb608a9 (6).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2647304,
+    "sha256": "ec413f1e3460265896621d8b4965766e9946766ef831513c724d04d368aad5a5"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/casa-cathedrale-night.jpeg",
+    "original": "Gemini_Generated_Image_93bca90f1fb608a9 (7).jpeg",
+    "width": 2986,
+    "height": 1280,
+    "mode": "RGB",
+    "bytes": 2529655,
+    "sha256": "1875cadad9bda7fb559551244cba2f083d47f414fd47e690325fc745c5ac8c5d"
+  },
+  {
+    "file": "assets/gemini-2026-12-26/barzakh-readable-title-logo.png",
+    "original": "Gemini_Generated_Image_3709c41b13da947a.png",
+    "width": 2688,
+    "height": 1512,
+    "mode": "RGBA",
+    "bytes": 4615637,
+    "sha256": "3f536c8d0cff31883b2d2c5af12f2bae01aedd20d5f2559b1d1c71a31bb13177"
+  }
+]

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore, and the Gemini artwork in place. The first seven-place build is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
+Last updated 26 December 2026. Version 0.6.0: the name BARZAKH, a weapon for each outfit, and the first seven replacement pictures. The version before it is tagged `baseline-0.5.0`. The first seven-place build is tagged `baseline-0.3.0`. Local only: nothing published or pushed.
 
 ## Implemented
 
@@ -10,7 +10,7 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 - **Side stories**: Fatna's account book, Ba Jilali's three marks, Lalla Batoul's sixth room. They give the cellar key, the hooks and a seventh flame of health, and each holds a clue to who laid the bricks. Progress is saved.
 - **Exploration map**: every place shows the rooms you have visited, ways out as "?", barred ways in red, and open errands. Idder's drawing names the rest of Casablanca.
 - **Rooms in the other six places** (new): 30 rooms, six to a place counting the long street. Each place has an errand, a locked room with a story, and a door that opens from inside. Layout in LEVEL_GRAPH.md.
-- **Artwork** (new): 41 of the first 43 Gemini sheets are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
+- **Artwork** (new): 41 of the first 43 Gemini sheets and 5 of the 7 newer ones are in use: streets, interiors, bosses, the ember-caller, portraits, side-story people, animals, keepsakes and the map. ASSETS.md lists each one.
 
 - **Seven places**: Casablanca, Rabat, Tangier, Chefchaouen, Fes, the High Atlas and Erg Chebbi, each with its own light, weather and ground plan.
 - **Story**: skippable intro, an arrival scene and three townspeople in each new place, an ending for each door, and a last scene with Lalla Zhor once all seven are closed. Sources are in LEGENDS.md.
@@ -18,6 +18,7 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 - **Bosses**: the Doorkeeper; the Warden of the Hoard (coin armour halves damage until he is on his knees); Antaeus (heals while standing on the ground if left alone); Lalla Aisha (vanishes into water); Boughattat (his blows drain energy); the Mule of the Graves (charges); the Ghoula (goes under the sand). The six new ones share a pool of seven moves.
 - **Demons**: the ghoul and the ember-caller. The ghoul outside Casablanca is still the older drawing, with different horns, skin and clothes in each place. They fight the same way everywhere, with small changes to speed and toughness.
 - **Protagonist**: four outfits from Khalil's sprite sheet: alim, medersa student, guerab, Gnawa musician. 26 frames each, Old saves carry their outfits over.
+- **Casablanca's long street** (new): the three painted night streets, joined. Doors, stairs, ladders, roofs, the cellar hatch, the canteen and the arena follow the painting. Lamps keep their names, so older saves still open at the right lamp.
 - **Weapons** (new): each outfit has its own. Measured to the middle of a demon, a strike reaches 86 px with the censer, 72 with the beads, 137 with water and 155 with sound. Damage per second on a target standing still: 4.5, 5.25, 3.25 and 2.6. Throws are real moving objects that solids stop, the light ones do not interrupt demons, and none can outreach the 160 px at which a caller notices you. No upward aim: jump to throw higher.
 - **Combat**: three-hit combo, sweep, air strike, parry, barrier, dodge, charged shockwave, on a 90 BPM beat clock that also drives the enemies and the music loops.
 - **Keepsakes**: one small object to find in each new place.
@@ -27,6 +28,8 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 ## Tests
 
 **Weapons**, run on 26 December 2026: 17 rule tests cover all four outfits near, at the edge of their reach, beyond it, facing both ways, against veils, on all seven bosses, and changing outfit in mid blow or mid flight. In the browser, both thrown weapons were checked by touch at five distances. With real keys, the scripted player beat Rabat and the High Atlas as the guerab, Fes and the Doorkeeper as the Gnawa musician, Erg Chebbi as the medersa student, and the Doorkeeper as the alim. Rabat as the guerab was much the hardest: 2 minutes 19 and one fall, because the Warden's coin armour halves blows that are already light.
+
+**The new long street**, same day: 103 checks of errands, doors, climbs, reloads and falls passed with the keyboard and again by touch. One balcony jump on Spice street sometimes fails in the touch script. The version before this one fails at the same step in the same way, and both jump equally high at the same frame rate, so the cause is the script's timing. The way round the bar, the cellar route and the roof route were each played through, the last two up to the closed door. 60 frames per second in the arena.
 
 **Everything else** was run on 26 December 2026. After the last changes to demons and doors, these were repeated: the rules, the errands in Rabat, Tangier, Chefchaouen and Fes, their four bosses, and one Casablanca route.
 
@@ -49,9 +52,10 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 
 ## Known limits
 
-- **Two art styles meet.** The Casablanca long street, the walls of its back lane and terraces, and the street people are still drawn by code. ART_REQUESTS.md asks for replacements.
+- **Two art styles meet.** The walls of Casablanca's back lane and terraces, the street people, the ghouls outside Casablanca, lamps, veils, the lane bar and the melee light trails are still drawn by code. ART_REQUESTS.md asks for replacements.
 - Bosses have no walking frames, so they glide in a waiting pose.
 - Lalla Batoul and Samira are recoloured copies of Fatna, because the sheets hold one woman.
+- In Casablanca four groups of distant minarets are painted over with sky, and no fight has one in the frame at the same four screen sizes.
 - Demons keep to street level in Rabat, Tangier, Chefchaouen and Fes, because minarets are visible from the roofs. A script stood by every demon and in every arena of those four, at four screen sizes, and no minaret was in the frame.
 - In Tangier and the High Atlas the door that opens from inside is a second entrance, not a shorter way to the boss.
 - The six errands follow the same steps. The layouts and stories differ.
@@ -63,7 +67,7 @@ Last updated 26 December 2026. Version 0.5.0: seven places with rooms to explore
 - The sheet has no seated, dodging or landing poses, so those reuse and tilt other frames.
 - There is no audio delay calibration. The wider timing windows are the workaround.
 - The eleven people with side stories have no portrait.
-- The game was renamed BARZAKH on 26 December 2026. The folder, the git history and the save key `casa-unseen-v1` keep the old name, so nothing saved is lost. The title is plain text until the new logo file arrives.
+- The game was renamed BARZAKH on 26 December 2026. The folder, the git history and the save key `casa-unseen-v1` keep the old name, so nothing saved is lost. The title screen shows the supplied sigil over the city; the name itself is read out to screen readers and shown in the browser tab.
 
 ## Next
 

@@ -87,7 +87,7 @@ const items = () => [...$(top())?.querySelectorAll('button:not(:disabled), input
 const focusMove = (d) => { const a = items(); if (!a.length) return; const i = a.indexOf(document.activeElement); a[i < 0 ? 0 : (i + d + a.length) % a.length].focus(); audio.play('tick'); };
 function show() {
   for (const p of PANELS) $(p).hidden = p !== top();
-  const menu = stack.length > 0; body.classList.toggle('busy', menu || mode !== 'play'); $('b-pause').hidden = mode !== 'play'; layout();
+  const menu = stack.length > 0; body.classList.toggle('busy', menu || mode !== 'play'); $('city').hidden = stack[0] !== 'title'; $('b-pause').hidden = mode !== 'play'; layout();
   if (menu) items()[0]?.focus({ preventScroll: true }); else document.activeElement?.blur?.();
 }
 function openMenu(name) {
@@ -97,7 +97,7 @@ function openMenu(name) {
 function back() { if (stack.length > 1) { stack.pop(); if (top() === 'rest') drawRest(); show(); } else if (top() !== 'title') resume(); }
 const escape = () => { if (mode === 'play') openMenu('pause'); else if (mode === 'menu') back(); };
 function resume() { stack = []; mode = 'play'; sit = false; audio.hold(false); show(); persist(); }
-function toTitle() { persist(); stack = []; look = [1610, 172]; sit = true; newSim({ ...structuredClone(save || freshSave()), lamp: 'gatestop' }); sim.boss = null; sim.save.outfit = (save || pending).outfit; sim.foes = []; sim.p.x = 1712; sim.p.y = 254; R.load(); R.clear(); fade = 1; fadeTo = 0; $('b-continue').hidden = !save?.intro; $('b-new').textContent = 'New game'; mode = 'menu'; stack = ['title']; audio.hold(false); R.cam.set = false; show(); }
+function toTitle() { persist(); stack = []; look = [1610, 172]; sit = true; newSim({ ...structuredClone(save || freshSave()), lamp: 'gatestop' }); sim.boss = null; sim.save.outfit = (save || pending).outfit; sim.foes = []; sim.p.x = 1712; sim.p.y = 222; R.load(); R.clear(); fade = 1; fadeTo = 0; $('b-continue').hidden = !save?.intro; $('b-new').textContent = 'New game'; mode = 'menu'; stack = ['title']; audio.hold(false); R.cam.set = false; show(); }
 const pending = { outfit: save?.outfit || 'alim' };
 
 const GO = {
@@ -195,13 +195,13 @@ function talkFolk(q) {
   say(ls.map((t) => ({ who: w.name, t, face: q.id })), resume);
 }
 function intro() {
-  mode = 'intro'; body.classList.add('intro'); look = [2330, 130]; R.cam.set = false; fade = 1; audio.hold(false); $('skip').hidden = false;
+  mode = 'intro'; body.classList.add('intro'); look = [2800, 130]; R.cam.set = false; fade = 1; audio.hold(false); $('skip').hidden = false;
   say([
-    { t: 'Casablanca, 2026. The last tram of the night runs empty.', look: [2420, 165] },
-    { t: 'Three weeks ago, crews widening Trench Road opened a wall that was on no plan.', look: [2700, 270] },
-    { t: 'Behind it stood a doorway, bricked shut. The bricks had been laid from this side.', look: [2896, 320] },
-    { t: 'They packed up and went home. That night, something began to knock.', look: [2880, 330] },
-    { t: 'Since then the Old Medina has not kept its shape after dark. Walls wander, and horned things walk the alleys.', look: [1500, 250] },
+    { t: 'Casablanca, 2026. The last tram of the night runs empty.', look: [2900, 165] },
+    { t: 'Three weeks ago, crews widening Trench Road opened a wall that was on no plan.', look: [2960, 270] },
+    { t: 'Behind it stood a doorway, bricked shut. The bricks had been laid from this side.', look: [3140, 300] },
+    { t: 'They packed up and went home. That night, something began to knock.', look: [3150, 330] },
+    { t: 'Since then the Old Medina has not kept its shape after dark. Walls wander, and horned things walk the alleys.', look: [1700, 250] },
     { t: 'A travelling faqih heard of it, and stayed on past the last stop.', look: [330, 320] },
   ], endIntro);
 }
@@ -212,8 +212,8 @@ function talkZhor() {
   if (save.beaten.length === MAPS.length && !m.includes('finale')) { m.push('finale'); sim.p.face = NPC > sim.p.x ? 1 : -1; say(FINALE, () => closing('Seven doors', ['The tea lasts until morning. She corrects him twice.', 'All seven doors are closed, and somebody knows why.'])); return; }
   const ls = save.beaten.includes('casa') ? [{ who: Z, t: 'Listen. Do you hear that?' }, { who: Z, t: 'No. Neither do I. Sit, the tea is still hot.' }]
     : res && !m.includes('ring') ? [{ who: Z, t: 'So that was the humming. An old brass ring.' }, { who: Z, t: 'Let it ring at the veil by the wall. And at the one near the tram, if you are curious.' }]
-    : m.includes('zhor') ? [{ who: Z, t: res ? 'Three knocks. Answer all three. It is only good manners.' : 'The roofs, past the red awning. Mind my laundry.' }, ...(has('bar') ? [] : [{ who: Z, t: 'They barred the lane behind me. Go round: the spice street, or through Batoul\'s riad.' }])]
-    : [{ who: Z, t: 'You came off the last tram. Nobody gets off here at night. Not this month.' }, { who: F, t: 'I was told the street knocks.' }, { who: Z, t: 'It does. Three times, then it waits. As if it had been taught.' }, { who: Z, t: 'They opened that wall, and now there are things in the alleys with horns on their heads and our washing on their backs.' }, { who: F, t: 'Then something is asking to be let in.' }, { who: Z, t: 'Or to be shut out, properly this time. The way there is veiled, past the souk wall.' }, { who: Z, t: 'Something hums up on the roofs, though. By my laundry. Take the red awning.' }, { who: Z, t: 'You will have to go round to reach it. They have barred the lane behind me. Try the spice street, or ask Batoul if you may walk through her riad.' }, { who: Z, t: 'And when it knocks, answer. Three answers, and any door must open. It is only good manners.' }];
+    : m.includes('zhor') ? [{ who: Z, t: res ? 'Three knocks. Answer all three. It is only good manners.' : 'The roofs, up the stairs of the blue house. Mind my laundry.' }, ...(has('bar') ? [] : [{ who: Z, t: 'They barred the lane behind me. Go round: the spice street, or through Batoul\'s riad.' }])]
+    : [{ who: Z, t: 'You came off the last tram. Nobody gets off here at night. Not this month.' }, { who: F, t: 'I was told the street knocks.' }, { who: Z, t: 'It does. Three times, then it waits. As if it had been taught.' }, { who: Z, t: 'They opened that wall, and now there are things in the alleys with horns on their heads and our washing on their backs.' }, { who: F, t: 'Then something is asking to be let in.' }, { who: Z, t: 'Or to be shut out, properly this time. The way there is veiled, past the souk wall.' }, { who: Z, t: 'Something hums up on the roofs, though. By my laundry. Take the stairs of the blue house.' }, { who: Z, t: 'You will have to go round to reach it. They have barred the lane behind me. Try the spice street, or ask Batoul if you may walk through her riad.' }, { who: Z, t: 'And when it knocks, answer. Three answers, and any door must open. It is only good manners.' }];
   if (!m.includes('zhor')) m.push('zhor'); else if (res && !m.includes('ring')) m.push('ring');
   sim.p.face = NPC > sim.p.x ? 1 : -1; say(ls, resume);
 }

@@ -86,12 +86,12 @@ const canteen = room({
   doors: [{ id: 'cn-out', x: 26, to: 'l-canteen', t: 'Trench Road' }], folk: [{ id: 'samira', x: 262 }], glow: [[109, 285, 110], [219, 273, 110], [324, 275, 110]],
 });
 
-// The street of the first build. Its doors were already painted on the houses. The bar cuts it in two.
+// The street of the first build. Its doors are the ones painted on the three night streets. The bar cuts it in two.
 Object.assign(MAPS[0], {
-  doors: [{ id: 'l-riad', x: 495, to: 'rd-front', t: 'Riad' }, { id: 'l-spice', x: 868, to: 'sp-lane', t: 'Spice street' }, { id: 'l-back', x: 1308, to: 'bk-lane', t: 'Back lane' }, { id: 'l-flat', x: 1679, to: 'fl-out', t: 'Ba Jilali' }, { id: 'l-roof', x: 1846, y: 254, to: 'tr-lane', t: 'Terraces', mark: true },
-    { id: 'l-cellar', x: 2111, to: 'ce-out', t: 'Cellar', lock: 'cellarbolt', deny: 'Bolted from the inside.' }, { id: 'l-canteen', x: 2366, to: 'cn-out', t: 'Canteen' }],
-  gates: [{ id: 'bar', x: 1246, y: -400, w: 12, h: 800, from: 1276, t: 'Lift the bar' }],
-  finds: [{ id: 'mark3', x: 1996, y: G }],
+  doors: [{ id: 'l-riad', x: 513, to: 'rd-front', t: 'Riad' }, { id: 'l-spice', x: 886, to: 'sp-lane', t: 'Spice street' }, { id: 'l-back', x: 1428, to: 'bk-lane', t: 'Back lane' }, { id: 'l-flat', x: 1916, to: 'fl-out', t: 'Ba Jilali' }, { id: 'l-roof', x: 1954, y: 202, to: 'tr-lane', t: 'Terraces' },
+    { id: 'l-cellar', x: 2590, to: 'ce-out', t: 'Cellar', lock: 'cellarbolt', deny: 'Bolted from the inside.' }, { id: 'l-canteen', x: 2696, to: 'cn-out', t: 'Canteen' }],
+  gates: [{ id: 'bar', x: 1290, y: -400, w: 12, h: 800, from: 1316, t: 'Lift the bar' }],
+  finds: [{ id: 'mark3', x: 2350, y: G }],
   animals: [{ k: 'dog', x: 380, w: 60 }, { k: 'pigeon', x: 930, w: 30 }, { k: 'pigeon', x: 960, w: 24 }],
 });
 const regional = REGIONS(room);
@@ -113,7 +113,7 @@ export const PLAN = {
   'desert-house': [0, 0, 1], 'desert-inn': [1, 0, 2], 'desert-hall': [3, 0, 2], 'desert-street': [0, 1, 4], 'desert-tent': [3, 2, 2], desert: [0, 3, 5],
 };
 const STREET = { 'casa-w': 'Old Medina', 'casa-m': 'The souk', 'casa-e': 'Trench Road' };
-export const nodeAt = (m, x) => (m.id !== 'casa' ? m.id : x < 1246 ? 'casa-w' : x < 2036 ? 'casa-m' : 'casa-e');
+export const nodeAt = (m, x) => (m.id !== 'casa' ? m.id : x < 1290 ? 'casa-w' : x < 2388 ? 'casa-m' : 'casa-e');
 const LONG = { rabat: 'Under the ramparts', tangier: 'The kasbah road', chaouen: 'The wet lanes', fes: 'The upper lane', atlas: 'The high pass', desert: 'The uncovered street' };
 export const nodeName = (id) => STREET[id] || LONG[id] || ROOMS.find((m) => m.id === id).name;
 // the region a place on the map belongs to

@@ -30,13 +30,13 @@ export function createRenderer(canvas, cfg) {
       art.foes.caller = callerSheet();
     }
     // a room is painted the first time it is entered and kept until the region changes
-    const made = (art.rooms[MAP.id] ||= { level: MAP.id === 'casa' ? LANDS.casa.level() : paintRoom(), folk: Object.fromEntries(FOLK.map((q) => [q.id, sitter(q.id) || bakeFolk([q.look || q.id])[q.look || q.id]])), herd: herd(MAP.animals) });
+    const made = (art.rooms[MAP.id] ||= { level: paintRoom(), folk: Object.fromEntries(FOLK.map((q) => [q.id, sitter(q.id) || bakeFolk([q.look || q.id])[q.look || q.id]])), herd: herd(MAP.animals) });
     art.level = made.level; art.folk = made.folk; art.herd = made.herd;
   };
   load();
   const warm = glowSprite(128, [206, 128, 42]), cold = glowSprite(128, [92, 128, 150]), jade = glowSprite(128, [50, 150, 140]), rose = glowSprite(128, [180, 50, 62]);
   const cam = { x: 0, y: 130, sh: 0, set: false }, parts = [], bursts = [], waves = [], ghosts = []; let splashes = [];
-  let armC, runD = 0, flash = 0, flashC = '#fff', T = 0, near = 0.94;
+  let armC, runD = 0, flash = 0, flashC = '#fff', T = 0;
 
   const part = (o) => { if (parts.length < 340) parts.push({ vx: 0, vy: 0, g: 0, life: 30, z: 1, c: '#fff', ...o, max: o.life || 30 }); };
   const spray = (n, x, y, c, o = {}) => { for (let i = 0; i < n; i++) { const a = (o.a ?? 0) + (Math.random() - 0.5) * (o.w ?? 6.28), v = (o.v || 2) * (0.35 + Math.random() * 0.8); part({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: o.g ?? 0.1, life: (o.l || 26) * (0.6 + Math.random() * 0.7), c: c[Math.floor(Math.random() * c.length)], z: Math.random() < 0.35 ? (o.z || 2) : 1, glow: o.glow }); } };
@@ -262,8 +262,6 @@ export function createRenderer(canvas, cfg) {
     g.globalCompositeOperation = 'source-over';
     if (B) for (const c of B.cols) { const u = c.due - s.beat; if (!c.hit && u < 0.5) { const y = hz - 16 - u * 460; g.drawImage(art.titan?.drop || props.slab, Math.round(c.x - cx - 17), Math.round(y - 22)); } }
 
-    // near silhouettes
-    if (bg && !s.locked && !o.look && H <= 330 && !MAP.indoor && !MAP.region) { const w = bg.near.width, x = -Math.round((cx * 1.32 + 260) % w), y = Math.round(Math.min(0, H - 330 + Math.max(0, (G - H * bot - cy) * 1.3))); near += ((o.fight ? 0.16 : 0.94) - near) * 0.08; g.globalAlpha = near; for (let q = x; q < W; q += w) g.drawImage(bg.near, q, y); g.globalAlpha = 1; }
     if (flash > 0) { g.globalAlpha = 0.04 * flash; g.fillStyle = flashC; g.fillRect(0, 0, W, H); g.globalAlpha = 1; flash--; }
     if (o.hud) hud(s, pulse);
     if (o.fade) { g.globalAlpha = o.fade; g.fillStyle = '#070512'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }

@@ -6,58 +6,49 @@ export const shell = (w) => [{ x: -40, y: -400, w: 48, h: 900 }, { x: 0, y: G, w
 // Roofs, stairs and walls you can stand on, read off the painting: [left, right, top].
 const tops = (...q) => q.map(([x, x1, y, art]) => ({ x, y, w: x1 - x, ...(art && { art }) }));
 
+// The three night streets of tools/cut-barzakh.py, side by side: they begin at x 0, 1194 and 2388.
 const casa = {
-  id: 'casa', w: 3140, arena: { x0: 2670, x1: 3120 }, boss: { k: 'keeper', x: 2930, hp: 100 },
-  tint: [122, 120, 172], rage: [118, 96, 150], npc: 1130, cats: [[762, 352, 0], [1520, 302, 1], [2110, 400, 1], [1962, 214, 0]],
-  solids: [...shell(3140),
-    { x: 716, y: 376, w: 34, h: 24, art: 'crates' },
-    { x: 750, y: 352, w: 34, h: 48, art: 'crates2' },
-    { x: 2010, y: 96, w: 50, h: 232, art: 'wall' },
-    { x: 2250, y: 376, w: 40, h: 24, art: 'crates' },
-  ],
-  // awnings, balconies and roofs: solid only from above
-  ledges: [
-    { x: 836, y: 338, w: 66, art: 'awning', c: 0 },
-    { x: 1392, y: 350, w: 72, art: 'awning', c: 1 },
-    { x: 1488, y: 302, w: 74, art: 'balcony' },
-    { x: 1580, y: 254, w: 176, art: 'roof' },
-    { x: 1806, y: 254, w: 186, art: 'roof' },
-    { x: 2150, y: 344, w: 70, art: 'awning', c: 2 },
-    { x: 2330, y: 338, w: 84, art: 'balcony' },
-  ],
+  id: 'casa', w: 3582, arena: { x0: 3110, x1: 3560 }, boss: { k: 'keeper', x: 3370, hp: 100 },
+  tint: [176, 174, 206], rage: [186, 146, 190], npc: 1130, cats: [[300, 363, 0], [1560, 222, 1], [2560, 400, 1], [2340, 245, 0]],
+  glow: [[108, 88, 70], [212, 212, 90], [234, 288, 90], [310, 330, 90], [513, 244, 130], [843, 280, 70], [886, 270, 100], [1090, 90, 70], [1308, 292, 90], [1375, 212, 80], [1528, 280, 110], [1762, 280, 110], [1858, 300, 90], [1976, 300, 90], [2215, 226, 90],
+    [2474, 262, 100], [2606, 240, 120], [2716, 300, 110], [2816, 222, 100], [3026, 234, 100], [2840, 336, 60], [2974, 384, 80], [3198, 274, 100], [3245, 278, 100], [3504, 278, 100], [3557, 272, 100]],
+  // the side of the tall house on Trench Road; the way on is under it
+  solids: [...shell(3582), { x: 2380, y: -400, w: 16, h: 728 }],
+  ledges: tops([745, 793, 354, 'crates'], [1330, 1386, 270], [1369, 1474, 239], [1474, 1834, 222], [1834, 1990, 202], [1910, 1958, 124], [1956, 2114, 110], [2205, 2264, 299], [2262, 2294, 272], [2290, 2380, 245]),
+  climbs: [{ x: 1345, y: 270, y1: G, k: 'stairs' }, { x: 1924, y: 124, y1: 202, k: 'ladder' }, { x: 2242, y: 299, y1: G, k: 'ladder' }],
   // Veils only break to the resonance shockwave.
   veils: [
     { id: 'niche', x: 84, y: 336, w: 10, h: 64 },
-    { id: 'gate', x: 2030, y: 328, w: 12, h: 72 },
+    { id: 'gate', x: 2382, y: 328, w: 12, h: 72 },
   ],
   lamps: [
     { id: 'gatestop', x: 214, name: 'Old Medina Gate', stop: true },
     { id: 'fountain', x: 1012, name: 'Fountain Court' },
-    { id: 'trench', x: 2560, name: 'Trench Road', stop: true },
+    { id: 'trench', x: 3020, name: 'Trench Road', stop: true },
   ],
   picks: [
-    { id: 'resonance', x: 1930, y: 254 },
+    { id: 'resonance', x: 2050, y: 110 },
     { id: 'burgundy', x: 44, y: G },
   ],
   // People still out after dark. Each has something short to say.
-  folk: [{ id: 'maalem', x: 330 }, { id: 'guerrab', x: 1062 }, { id: 'rahma', x: 1216 }, { id: 'aghali', x: 2618 }],
+  folk: [{ id: 'maalem', x: 400 }, { id: 'guerrab', x: 1062 }, { id: 'rahma', x: 1216 }, { id: 'aghali', x: 3072 }],
   foes: [
-    { k: 'ghoul', x: 610 }, { k: 'ghoul', x: 850 },
-    { k: 'caller', x: 1400 }, { k: 'ghoul', x: 1700 },
-    { k: 'caller', x: 1700, y: 254 }, { k: 'ghoul', x: 1880, y: 254 },
-    { k: 'ghoul', x: 2200, twin: true }, { k: 'caller', x: 2372, y: 338 }, { k: 'ghoul', x: 2400, twin: true },
+    { k: 'ghoul', x: 690 }, { k: 'ghoul', x: 800 },
+    { k: 'caller', x: 1640 }, { k: 'ghoul', x: 1790 },
+    { k: 'caller', x: 1700, y: 222 }, { k: 'ghoul', x: 1860, y: 202 },
+    { k: 'ghoul', x: 2790, twin: true }, { k: 'caller', x: 2850 }, { k: 'ghoul', x: 2910, twin: true },
   ],
   // Hints name actions; the UI swaps in the glyphs for keyboard, gamepad or touch.
   hints: [
     { x0: 230, x1: 420, t: 'Walk: {move}   Climb: {jump}', lack: 'resonance' },
     { x0: 420, x1: 690, t: 'Hit: {strike}   Block as the ring closes: {parry}', lack: 'resonance' },
-    { x0: 690, x1: 840, t: 'Hold {jump} to climb higher', lack: 'resonance' },
-    { x0: 850, x1: 985, t: 'Low sweep: {down} + {strike}   Slip through a blow: {dodge}', lack: 'resonance' },
-    { x0: 1222, x1: 1246, t: 'Barred from the other side. There is a way round behind the houses', lackflag: 'bar' },
-    { x0: 1292, x1: 1390, t: 'Parry a flame to send it back, or close in and strike', lack: 'resonance' },
-    { x0: 1400, x1: 1560, t: 'Awnings and balconies lead to the roofs' },
-    { x0: 1960, x1: 2030, t: 'Hold {strike} until the ring sings, then let go', need: 'resonance', veil: 'gate' },
-    { x0: 1960, x1: 2030, t: 'A veil of cold light. Something on the roofs hums in answer', lack: 'resonance' },
+    { x0: 700, x1: 790, t: 'Hold {jump} to climb higher', lack: 'resonance' },
+    { x0: 800, x1: 985, t: 'Low sweep: {down} + {strike}   Slip through a blow: {dodge}', lack: 'resonance' },
+    { x0: 1262, x1: 1290, t: 'Barred from the other side. There is a way round behind the houses', lackflag: 'bar' },
+    { x0: 1310, x1: 1470, t: 'The stairs of the blue house lead to the roofs' },
+    { x0: 1530, x1: 1640, t: 'Parry a flame to send it back, or strike the one who threw it', lack: 'resonance' },
+    { x0: 2300, x1: 2382, t: 'Hold {strike} until the ring sings, then let go', need: 'resonance', veil: 'gate' },
+    { x0: 2300, x1: 2382, t: 'A veil of cold light. Something on the roofs hums in answer', lack: 'resonance' },
     { x0: 96, x1: 190, t: 'A veil hides this alcove. Nothing you carry has an answer to it yet', lack: 'resonance' },
   ],
 };

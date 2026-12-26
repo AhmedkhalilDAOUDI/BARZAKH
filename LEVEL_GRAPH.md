@@ -24,13 +24,13 @@ The riad joins the back lane to the Old Medina. The terrace door comes out on th
 | Way | Opens with |
 |---|---|
 | Bar across the lane | Lifted from the souk side, for good. This is the shortcut. |
-| Veil by the souk wall | The brass ring from the souk roofs. First route to Trench Road. |
+| Veil under the tall house | The brass ring from the souk roofs. First route to Trench Road. |
 | Café to cellars | Key from Fatna's side story. Second route to Trench Road. |
 | Cellars to Trench Road | Unbolted from inside, for good |
 | Terrace wall | Climbing hooks from Ba Jilali's side story |
 | Riad to the sixth room | Unhooked from inside the sixth room, for good |
 
-Ways up: two ladders on Spice street, a rope in the back lane, awnings to the souk roofs, blocks and ledges on the terraces, and the rough wall.
+Ways up: two ladders on Spice street, a rope in the back lane, the stairs of the blue house and a ladder on the souk roofs, blocks and ledges on the terraces, and the rough wall.
 
 ### Side stories in Casablanca
 
@@ -70,7 +70,7 @@ Positions are in game units. The hero is 62 high and the floor is at y = 400.
 
 | Room | Width | Doors: x, height above the floor, where to | Climbs | Platforms | People | Finds |
 |---|---|---|---|---|---|---|
-| The long street (`casa`) | 3140 | 495 to Riad Batoul; 868 to Spice street; 1308 to Back lane; 1679 to Ba Jilali's rooms; 1846, 146 up to The terraces; 2111 to The old cellars (locked); 2366 to The night canteen | - | 11 | maalem, guerrab, rahma, aghali | resonance, burgundy, mark3 |
+| The long street (`casa`) | 3582 | 513 to Riad Batoul; 886 to Spice street; 1428 to Back lane; 1916 to Ba Jilali's rooms; 1954, 198 up to The terraces; 2590 to The old cellars (locked); 2696 to The night canteen | 3 | 11 | maalem, guerrab, rahma, aghali | resonance, burgundy, mark3 |
 | Spice street (`spice`) | 820 | 49 to The long street; 340 to Fatna's café; 440 to Idder's spice shop; 588 to Back lane; 768, 228 up to The terraces | 2 | 15 | - | mark1 |
 | Back lane (`back`) | 900 | 60 to Spice street; 330 to Riad Batoul; 830 to The long street; 640, 280 up to The terraces | 1 | 5 | - | - |
 | The terraces (`terraces`) | 1240 | 60 to Spice street; 640 to Back lane; 1160 to The long street; 1110, 280 up to The sixth room | 1 | 6 | - | ledger, mark2 |
