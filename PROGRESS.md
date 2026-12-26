@@ -37,7 +37,8 @@ All of this was run on version 0.8.0 on 26 December 2026, in headless Chromium, 
 - **Rules** (`npm test`): 118 of 118 pass. They include: no demon and no guardian by day at any lamp, nothing rising beside you when night falls, the switch both ways, the hour surviving a reload, older saves, and the local server handing over every piece of music, and nobody to strike by the cathedral or on the waterfront.
 - **Day and night**, with real input for every switch, wait and conversation, and with places and the hour before dawn set by script: old save, waiting for morning and for nightfall, the switch both ways, reload, refusal during a guardian's fight, and dawn arriving by itself. Keyboard, phone landscape and phone portrait. No failures.
 - **Music**: the right piece plays at night, by day, in a fight and in the menu, with keyboard and touch.
-- **The campaign, real input**: the opening, all seven doubles, and the last act with each of its three endings, with keyboard and touch. It was run in parts from prepared saves, and the last fight was shortened by script.
+- **The campaign, real input**: the opening, all seven doubles, and the last act with each of its three endings, with keyboard and touch. These checks ran in parts from prepared saves, with the last fight shortened by script.
+- **The whole campaign in one save**: a script played from New game to the ending "Two lamps" in 11 minutes, with keyboard and menu clicks only. It named all seven doubles, beat all seven guardians and won the last fight at full strength, changed day and night on the way, and reloaded once in the middle. No falls and no errors. The other two endings, striking doubles down, side errands and touch were not part of this run.
 - **Errands and doors, real input**: Casablanca in thirteen parts and the six regions, with keyboard and touch. No failures. Demons were removed for these.
 - **People**: every townsperson in the game was spoken to by day, with the hero put beside each one by script.
 - **Screens and devices**: pause, death and restart, menus, tram, saved settings, touch and a simulated gamepad pass. The title fits at five screen sizes.
@@ -47,7 +48,6 @@ All of this was run on version 0.8.0 on 26 December 2026, in headless Chromium, 
 ### Not tested
 
 - **No person has played it.** Difficulty and feel are unproven, and the scripted player's times say nothing about a person's.
-- No one has played the whole campaign in one sitting, by script or by hand.
 - Portrait was looked at in six places in the regions, not played through there.
 - Sound was checked by numbers, not by ear, including the two new pieces. Beat-to-speaker delay is unmeasured.
 - No real phone and no physical gamepad. Both were simulated.
