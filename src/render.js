@@ -159,7 +159,7 @@ export function createRenderer(canvas, cfg) {
 
   function draw(s, o) {
     const p = s.p, g = out, beatF = o.beat - Math.floor(o.beat), pulse = Math.max(0, 1 - beatF * 2.4), calm = cfg.calm;
-    T++; const noon = isDay(s.save.clock) && !o.title ? 1 : 0; sun = cam.set ? clamp(sun + Math.sign(noon - sun) * 0.012, 0, 1) : noon; if (p.st === 'run') runD += Math.abs(p.vx); else runD = 0;
+    T++; const noon = isDay(s.save.clock) && !o.title ? 1 : 0; sun = cam.set ? clamp(sun + Math.sign(noon - sun) * (o.scene ? 0.005 : 0.012), 0, 1) : noon; if (p.st === 'run') runD += Math.abs(p.vx); else runD = 0;
     // camera: leads the player, settles in the arena, eases on height
     let tx = p.x - W / 2 + p.face * Math.min(46, W * 0.1), ty = Math.min(G - H * bot, p.y - H * (p.ground || p.y < G - 90 ? 0.66 : 0.6));
     if (p.y > G - 60) ty = G - H * bot;
@@ -168,7 +168,7 @@ export function createRenderer(canvas, cfg) {
     tx = WORLD_W - W < 12 ? (WORLD_W - W) / 2 : clamp(tx, 0, WORLD_W - W - 12); ty = clamp(ty, -60, WORLD_H - H);
     if (art.level.up) ty = Math.max(ty, -art.level.up);
     if (!cam.set) { cam.x = tx; cam.y = ty; cam.set = true; }
-    const k = o.look ? 0.018 : s.locked ? 0.06 : 0.09; cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * (o.look ? 0.018 : 0.1);
+    const held = o.look && (calm && !o.title ? 1 : o.quick ? 0.07 : 0.018), k = held || (s.locked ? 0.06 : 0.09); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * (held || 0.1); // with less motion asked for, a held view is a cut and not a pan
     cam.sh *= 0.86; if (cam.sh < 0.4) cam.sh = 0;
     const cx = Math.round(cam.x + (cam.sh ? Math.sin(T * 2.3) * cam.sh * 0.6 : 0)), cy = Math.round(cam.y + (cam.sh ? Math.cos(T * 2.9) * cam.sh * 0.6 : 0));
 
@@ -182,15 +182,16 @@ export function createRenderer(canvas, cfg) {
     const glows = [];
     const vfx = (k, i, x, y, flip) => { x = Math.round(x - cx); y = Math.round(y - cy); g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(pics.vfx, i * 56, k === 'sound' ? 56 : 0, 56, 56, -28, -28, 56, 56); g.restore(); };
     const sent = (q) => vfx(q.k, q.strong ? 1 : 0, q.x, q.y, q.vx < 0);
+    const bare = (f, x, y, flip, ox) => put(f.img, x, y, flip, ox); // no glow: for whoever may be half gone
     const both = (f, x, y, flip, ox) => { put(f.img, x, y, flip, ox); glows.push([f.fx, x, y, flip, ox]); };
 
     // fixtures
     const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x - cx), Math.round(y - cy), w, h); };
     const key = MAP.id + s.save.flags.length + cfg.contrast; if (art.key !== key) { art.key = key; art.marks = marksOf(s.save.flags, cfg.contrast); }
-    const seen = o.title ? [] : art.marks.filter(([x, , w]) => x + w > cx && x < cx + W);
+    const seen = o.title || o.plain ? [] : art.marks.filter(([x, , w]) => x + w > cx && x < cx + W);
     if (cfg.contrast) for (const [x, y, w, h] of seen) box(x - 1, y - 1, w + 2, h + 2, '#140c1e');
     for (const q of seen) box(...q);
-    if (!o.title) for (const d of MAP.doors) { // an exit: a brass lozenge over the door, or a barred one while it is shut
+    if (!o.title && !o.plain) for (const d of MAP.doors) { // an exit: a brass lozenge over the door, or a barred one while it is shut
       const shut = d.lock && !s.save.flags.includes(d.lock), y = (d.y || G) - 78, c = shut ? '#c8604a' : BRASS; for (let i = -4; i <= 4; i++) box(d.x + i, y - 5 + Math.abs(i), 1, 11 - 2 * Math.abs(i), Math.abs(i) > 3 ? c : '#1a1030'); for (let i = -4; i <= 4; i++) { box(d.x + i, y - 5 + Math.abs(i), 1, 1, c); box(d.x + i, y + 5 - Math.abs(i), 1, 1, c); }
       if (shut) box(d.x - 2, y, 5, 1, c); else box(d.x, y - 1, 1, 3, CHALK);
     }
@@ -198,9 +199,10 @@ export function createRenderer(canvas, cfg) {
     for (const q of MAP.gates) if (!s.save.flags.includes(q.id)) { box(q.x, G - 96, q.w, 96, '#6b4526'); for (const y of [80, 48, 16]) box(q.x - 5, G - y, q.w + 10, 7, '#a8783f'); }
     for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id.startsWith('crew')) { if (!got) g.drawImage(pics['kit-sacks'], q.x - 17 - cx, y - 27 - cy); } else if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
-    if (lit > 0.5) stroll(art.crowd, T, both, put);
-    folk.forEach((q) => { const A = art.folk[q.id]; if (A) both(A[Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - 88, q.x > p.x, 40); });
-    for (const q of o.men || []) if (!q.wild) both(crewman(q.row + (q.double ? 7 : 0))[Math.abs(q.x - p.x) < 44 ? 5 : ((T >> 5) + q.row) % 2], q.x, G - 88, q.x > p.x, 40);
+    if (lit) stroll(art.crowd, lit, bare, put, (a) => { g.globalAlpha = a; });
+    if (o.scene) g.globalAlpha = lit;
+    folk.forEach((q) => { const A = art.folk[q.id]; if (A) both(A[Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - 88, q.x > p.x, 40); }); g.globalAlpha = 1;
+    for (const q of o.men || []) if (!q.wild) both(crewman(q.row + (q.double ? 7 : 0))[q.walking ? 2 + (T >> 3) % 3 : Math.abs(q.x - p.x) < 44 ? 5 : ((T >> 5) + q.row) % 2], q.x, G - 88, q.x > p.x, 40);
     graze(art.herd, p, T, put);
     for (const q of PICKUPS) if (!s.save.picks.includes(q.id)) { const own = KEEPSAKES.indexOf(q.id); if (own >= 0) { g.drawImage(pics.keepsakes, own * 30, 0, 30, 30, Math.round(q.x - cx) - 15, Math.round(q.y - 42 + Math.sin(T * 0.05) * 3 - cy), 30, 30); continue; } const im = props[{ burgundy: 'chest', resonance: 'ring' }[q.id]]; put(im, q.x, q.y - (q.id === 'burgundy' ? 33 : 44 + Math.sin(T * 0.05) * 3), false, im.width >> 1); }
 
@@ -232,9 +234,9 @@ export function createRenderer(canvas, cfg) {
     const light = (im, x, y, r, a) => { x -= cx; y -= cy; if (x < -r || x > W + r || y < -r || y > H + r) return; lg.globalAlpha = clamp(a * (1 - lit * 0.7), 0, 1); lg.drawImage(im, Math.round(x - r), Math.round(y - r), r * 2, r * 2); };
     for (const l of level.lights) light(l.cold ? cold : warm, l.x, l.y, l.r, l.k * (l.beat ? 0.86 + (calm ? 0.07 : pulse * 0.14) + hash((T / 5) | 0, l.x | 0) * 0.05 : 1));
     // the marks keep their brightness in the dark, and the hero still passes in front of them
-    lg.globalAlpha = 1; lg.fillStyle = '#8c7a5a'; for (const [x, y, w, h] of seen) lg.fillRect(x - cx, y - cy, w, h); if (!o.title) for (const d of MAP.doors) lg.fillRect(d.x - 4 - cx, (d.y || G) - 83 - cy, 9, 11);
+    lg.globalAlpha = 1; lg.fillStyle = '#8c7a5a'; for (const [x, y, w, h] of seen) lg.fillRect(x - cx, y - cy, w, h); if (!o.title && !o.plain) for (const d of MAP.doors) lg.fillRect(d.x - 4 - cx, (d.y || G) - 83 - cy, 9, 11);
     LAMPS.forEach((l) => s.save.lit.includes(l.id) && light(warm, l.x, G - 64, 118, 0.9 + (calm ? 0 : pulse * 0.1)));
-    if (NPC) light(warm, NPC + 18, G - 8, 50, 0.6); for (const q of [...folk, ...(o.men || [])]) light(warm, q.x, G - 34, 46, 0.4);
+    if (NPC) light(warm, NPC + 18, G - 8, 50, 0.6); for (const q of [...(o.scene ? [] : folk), ...(o.men || [])]) light(warm, q.x, G - 34, 46, 0.4);
     if (!o.hideHero) { const tipx = p.x + hf.tip[0] * p.face, tipy = p.y + hf.tip[1]; light(warm, tipx, tipy, p.st === 'charge' ? 70 + p.t : 62, 0.55 + (calm ? 0 : pulse * 0.12) + p.en / 400); light(cold, p.x, p.y - 28, 58, 0.34); }
     for (const q of s.shots) light(q.own === 'hero' ? cold : warm, q.x, q.y, 40, 0.9);
     for (const q of MAP.finds) if (!s.save.flags.includes(q.id)) light(warm, q.x, (q.y || G) - 30, 46, 0.7);
@@ -271,7 +273,7 @@ export function createRenderer(canvas, cfg) {
 
     g.globalCompositeOperation = 'source-over';
     // people whose picture has not arrived: a name to walk up to, never a stand-in body
-    if (!o.title) for (const q of [...folk, ...(NPC ? [{ id: 'zhor', x: NPC }] : [])]) if (UNSEEN.includes(q.id)) {
+    if (!o.title && !o.scene) for (const q of [...folk, ...(NPC ? [{ id: 'zhor', x: NPC }] : [])]) if (UNSEEN.includes(q.id)) {
       const t = nameOf(q.id), x = Math.round(q.x - cx), y = Math.round(G - 80 - cy); g.font = '10px "Medina Pixel"'; g.textAlign = 'center'; const w = Math.ceil(g.measureText(t).width / 2) + 5;
       g.fillStyle = '#0b0920cc'; g.fillRect(x - w, y - 10, w * 2, 14); g.fillStyle = '#e2a53a'; g.fillRect(x - w, y + 4, w * 2, 1); g.fillRect(x - 2, y + 5, 4, 2); g.fillRect(x - 1, y + 7, 2, 1); g.fillStyle = '#f3e3bf'; g.fillText(t, x, y);
     }

@@ -6,8 +6,8 @@ import { G, MAP, LAND, LAMPS, NPC, FOLK, HINTS, SOLIDS, WORLD_W, ARENA } from '.
 import { MAPS } from './maps.js';
 import { mapOf, nodeAt, nodeName, nodeRegion, PLAN, CITY, planOf, spanOf, roomOf, waysOf, LINKS, ROOMS, regionOf } from './rooms.js';
 import { NEIGHBOURS, FINDS, NOTES } from './quests.js';
-import { TALES, KEEPS, FINALE, LAST, F, Z } from './tales.js';
-import { isDay, hour } from './clock.js';
+import { TALES, KNOWN, SIGHTS, KEEPS, FINALE, LAST, F, Z } from './tales.js';
+import { isDay, hour, DUSK } from './clock.js';
 import { loadEnemies } from './enemies.js';
 import { nameOf } from './cast.js';
 import { crewIn, hiddenIn, crewTalk, title, rahma, rule, reveal, lastDoor, later, released, goals, journal, clues, epilogue, allSettled, ENDINGS } from './story.js';
@@ -226,7 +226,7 @@ function putAsks(l) {
   askT = performance.now(); $('asks').hidden = false; $('next').hidden = true; answers()[0].focus({ preventScroll: true });
 }
 function onward() { if (++li < lines.length) return putLine(); $('talk').hidden = true; audio.duck(false); lines = []; const d = onDone; onDone = null; d?.(); }
-function putLine() { const l = lines[li]; $('asks').hidden = true; $('next').hidden = false; shown = 0; lineT = 0; drawFace(l, true); $('who').textContent = l.who || ''; $('who').hidden = !l.who; $('line').textContent = ''; $('liveline').textContent = (l.who ? l.who + ': ' : '') + l.t; if (l.look) look = l.look; }
+function putLine() { const l = lines[li]; $('asks').hidden = true; $('next').hidden = false; shown = 0; lineT = 0; drawFace(l, true); $('who').textContent = l.who || ''; $('who').hidden = !l.who; $('line').textContent = ''; $('liveline').textContent = (l.who ? l.who + ': ' : '') + l.t; if (l.look) look = l.look; l.act?.(); }
 function advance() { const l = lines[li]; if (!l || lineT < 0.18) return; if (shown < l.t.length) { shown = l.t.length; $('line').textContent = l.t; if (l.ask) putAsks(l); return; } if (!l.ask) onward(); }
 $('next').addEventListener('click', advance);
 function tickTalk(dt) {
@@ -245,19 +245,25 @@ function talkFolk(q) {
   const w = TALES[MAP.id].people[q.id], m = save.met, ls = save.beaten.includes(MAP.id) ? w.done : m.includes(q.id) ? w.again : w.first; if (!m.includes(q.id)) m.push(q.id);
   say(ls.map((t) => ({ who: w.name, t, face: q.id })), resume);
 }
+const NIGHT = 21 * 60; let scene = null; // the opening: who is on the street, and nobody else
 function intro() {
-  mode = 'intro'; body.classList.add('intro'); look = [2800, 130]; R.cam.set = false; fade = 1; audio.hold(false); $('skip').hidden = false;
+  mode = 'intro'; body.classList.add('intro'); look = [430, 345]; R.cam.set = false; fade = 1; audio.hold(false); $('skip').hidden = false;
+  // It opens on the market with the light still on it, and lets that go. The man who comes up the street is the one waiting there when play begins.
+  sim.save.clock = DUSK - 60; scene = { men: [] };
+  R.art.crowd.slice(0, 10).forEach((q, i) => { q.a = 60; q.b = 1240; q.x = 250 + i * 44; }); // the whole street's passers-by, gathered where the camera is
   say([
-    { t: 'Casablanca, 2026. The last tram of the night runs empty.', look: [2900, 165] },
+    { t: 'Casablanca, 2026. The last hour of the market, and everybody is on the way home.', look: [430, 345] },
+    { t: 'The light goes. One shutter comes down, and then the next.', act: () => { sim.save.clock = NIGHT; } },
+    { t: 'By nine there is one lamp, and a travelling faqih who stayed on past the last stop.', look: [300, 345] },
+    { t: 'A man comes up the street. The whole quarter knows him. Nobody would look at him twice.', act: () => { scene.men = [{ id: 'karim', row: 0, double: true, x: 560, to: 330 }]; }, look: [380, 345] },
+    { t: 'He stops in the light. It is his face, and his robe. Those are not his feet.', act: () => { if (scene.men[0]) scene.men[0].x = Math.min(scene.men[0].x, 400); }, look: [310, 345] },
+    { who: F, t: 'He does not know that I can see them. I wonder if he can.' },
     { t: 'Three weeks ago, crews widening Trench Road opened a wall that was on no plan.', look: [2960, 270] },
-    { t: 'Behind it stood a doorway, bricked shut. The bricks had been laid from this side.', look: [3140, 300] },
-    { t: 'The seven men of the night crew went home. That night, something began to knock.', look: [3150, 330] },
-    { t: 'They had the right faces and the right names. It was their families who first began to lower their voices.', look: [2790, 300] },
-    { t: 'Since then the Old Medina has not kept its shape after dark. Walls wander, and horned things walk the alleys.', look: [1700, 250] },
-    { t: 'A travelling faqih heard of it, and stayed on past the last stop.', look: [330, 320] },
+    { t: 'Behind it stood a doorway, bricked shut from this side. That night, something began to knock.', look: [3140, 300] },
+    { t: 'The seven men of the night crew went home. They had the right faces and the right names, and one by one their families lowered their voices.', look: [2790, 300] },
   ], endIntro);
 }
-function endIntro() { if (mode !== 'intro') return; lines = []; $('talk').hidden = true; $('skip').hidden = true; body.classList.remove('intro'); look = null; audio.duck(false); save.intro = true; resume(); toast('Old Medina'); }
+function endIntro() { if (mode !== 'intro') return; lines = []; $('talk').hidden = true; $('skip').hidden = true; body.classList.remove('intro'); look = null; scene = null; sim.save.clock = NIGHT; audio.duck(false); save.intro = true; resume(); toast('Old Medina'); }
 $('skip').addEventListener('click', endIntro);
 function talkZhor() {
   const m = save.met, res = save.picks.includes('resonance'), all = save.beaten.length === MAPS.length, over = ['end-open', 'end-owed', 'end-shut'].some(has); sim.p.face = NPC > sim.p.x ? 1 : -1;
@@ -277,6 +283,7 @@ function talkZhor() {
 function talkCrew(q) { sim.p.face = q.x > sim.p.x ? 1 : -1; sayFor(title(q, has), (h, set) => crewTalk(q, h, set)); }
 // Only one ending is kept: opening the door later replaces having shut it.
 const theEnd = (e) => { save.flags = save.flags.filter((k) => !k.startsWith('end-') || k === e); theEnd.close = () => closing(ENDINGS[e][0], [ENDINGS[e][1], ...epilogue(has)]); };
+let card = false; // a guardian is getting up: its name is on screen and the camera is on it, until it is ready or a button is pressed
 let toastT = 0; const toast = (t, s = 3) => { if (toastT > 3 && $('toast').textContent === aimed) aimed = ''; $('toast').textContent = t; $('toast').classList.add('on'); toastT = s; };
 
 function onEvent(e) {
@@ -287,11 +294,11 @@ function onEvent(e) {
     case 'swing': if (sim.save.outfit === 'gnawa') audio.play('tek', { g: 0.7 }); if (e.heavy) audio.play('swing', { r: 0.7 }); break;
     case 'lamp': audio.play('charged', { r: 0.8 }); toast(LAMPS.find((l) => l.id === e.id).name + ' lamp lit'); persist(); break;
     case 'saved': case 'veil': persist(); break;
-    case 'room': persist(); toast(nodeName(e.id)); break;
+    case 'room': persist(); toast(nodeName(e.id)); if (SIGHTS[e.id] && !sim.locked) say(SIGHTS[e.id], () => { look = null; resume(); toast(nodeName(e.id)); }); break;
     case 'respawn': fadeTo = 1; break;
     case 'dawn': toast('Morning. The shutters go up, and nothing with horns is about', 3.6); persist(); break;
     case 'dusk': toast('Night. People have gone in, and something else is coming out', 3.6); persist(); break;
-    case 'bosswake': $('bossname').textContent = TALES[MAP.id].boss; toast(TALES[MAP.id].boss, 3.4); break;
+    case 'bosswake': $('bossname').textContent = $('cardname').textContent = TALES[MAP.id].boss; $('cardline').textContent = KNOWN[MAP.id]; toastT = 0; $('toast').classList.remove('on'); card = true; break;
     case 'daze': toast(MAP.boss.k === 'antaeus' ? 'He has left the ground. Strike!' : 'It is on its knees. Strike!', 2.4); break;
     case 'pickup': persist(); audio.play('charged'); if (e.id === 'resonance') say([{ t: 'A brass ring, still humming. It fits his finger as if it had been cast for it.' }, { t: words('Resonance: hold {strike} until the ring sings, then let go. The shockwave spends stored light and breaks veils.') }], resume); else if (KEEPS[e.id]) say([{ t: KEEPS[e.id][0] + '.' }, { t: KEEPS[e.id][1] }], resume); else toast('A water seller\'s costume. Change in Outfits', 4); break;
     case 'flinch': audio.play('tap'); toast('A step back, and not a hand raised.'); break;
@@ -333,11 +340,13 @@ function frame(now) {
   pollPad();
   const p = sim.p, B = sim.boss, day = isDay(sim.save.clock), out = MAP.indoor || day ? FOLK : FOLK.filter((q) => q.id === 'rahma'), fighting = !!(B && B.st !== 'sleep') || sim.foes.some((f) => f.st !== 'heap' && f.st !== 'calm' && Math.abs(f.x - p.x) < 260 && Math.abs(f.y - p.y) < 120);
   const beat = audio.tick(dt, mode === 'menu' && ['title', 'end'].includes(stack[0]) ? -1 : mode === 'play' && B && B.st !== 'sleep' && B.st !== 'dying' ? 2 : mode === 'play' && fighting ? 1 : 0, day);
-  if (stack[0] === 'title') men = []; else if (mode !== 'talk' || men.at !== MAP.id) { men = [...crewIn(MAP.id, has, save.beaten), ...(day ? [] : hiddenIn(MAP.id))].filter((q) => q.wild ? sim.foes.some((f) => f.man === q.id && f.st === 'calm') : !q.double || !sim.foes.some((f) => f.man === q.id && f.st !== 'calm')); men.at = MAP.id; }
+  if (scene) { men = scene.men; for (const q of men) { q.walking = Math.abs(q.x - q.to) > 1; if (q.walking) q.x += Math.sign(q.to - q.x) * Math.min(1, 55 * dt); } men.at = ''; }
+  else if (stack[0] === 'title') men = []; else if (mode !== 'talk' || men.at !== MAP.id) { men = [...crewIn(MAP.id, has, save.beaten), ...(day ? [] : hiddenIn(MAP.id))].filter((q) => q.wild ? sim.foes.some((f) => f.man === q.id && f.st === 'calm') : !q.double || !sim.foes.some((f) => f.man === q.id && f.st !== 'calm')); men.at = MAP.id; }
   if (mode === 'play' && toastT <= 0 && !falling && !fighting && !sim.locked) { const [t] = goals(has, save)[0]; if (t !== aimed) { aimed = t; toast(t, 5); } }
   if (mode === 'play') {
     acc += dt; const n = Math.min(6, Math.floor(acc * 60 + 1e-6)); acc = n === 6 ? 0 : acc - n / 60;
     for (let i = 0; i < n && mode === 'play'; i++) {
+      if (card && (edges.jump || edges.atk)) card = false;
       if (edges.up && near) { edges = {}; near.go(); break; }
       step(sim, { x: (held.right ? 1 : 0) - (held.left ? 1 : 0), up: held.up, down: held.down, jump: held.jump, jumpP: edges.jump, atk: held.atk, atkP: edges.atk, parry: held.parry, parryP: edges.parry, dodgeP: edges.dodge }, lastBeat + ((beat - lastBeat) * (i + 1)) / n);
       edges = {}; const ev = sim.ev.splice(0); for (const e of ev) onEvent(e);
@@ -352,14 +361,15 @@ function frame(now) {
     $('hint').classList.toggle('on', !!h); if (h) boxed($('hint'), 'textContent', h); const act = $('t-act'); if (!act.classList.contains('on')) { boxed(act, 'hidden', !near && !rise && !down); if (near || rise || down) { boxed(act, 'textContent', near ? near.t : rise ? WAY[rise.k] : 'Go down'); boxed(act.dataset, 'k', down ? 'down' : 'up'); } }
   } else { acc = 0; edges = {}; near = null; $('hint').classList.remove('on'); if (mode === 'talk' || mode === 'intro') tickTalk(dt); sim.beat = beat; if (mode !== 'menu' || stack[0] === 'title') sim.tick++; }
   lastBeat = beat;
-  const bar = mode === 'play' && B && !['sleep', 'dying'].includes(B.st); boxed($('bossbar'), 'hidden', !bar); if (bar) { $('bosshp').style.width = (B.hp / B.max) * 100 + '%'; $('bossposture').style.width = (B.st === 'daze' ? 1 - B.t / 210 : B.posture / 3) * 100 + '%'; }
+  if (card && B?.st !== 'intro') card = false; const shown = card && mode === 'play'; boxed($('card'), 'hidden', !shown); body.classList.toggle('framed', shown);
+  const bar = mode === 'play' && !shown && B && !['sleep', 'dying'].includes(B.st); boxed($('bossbar'), 'hidden', !bar); if (bar) { $('bosshp').style.width = (B.hp / B.max) * 100 + '%'; $('bossposture').style.width = (B.st === 'daze' ? 1 - B.t / 210 : B.posture / 3) * 100 + '%'; }
   if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
   fade += Math.sign(fadeTo - fade) * Math.min(Math.abs(fadeTo - fade), dt * (fadeTo ? 2.2 : 1.3));
   if (fadeTo === 1 && fade >= 1) { spawn(sim); R.load(); R.clear(); R.cam.set = false; persist(); fadeTo = 0; }
   if (mode === 'menu' && stack[0] !== 'title' && !fade && frame.still === sig()) return; frame.still = sig();
   // on narrow screens the title camera slides over to keep the seated hero in view
-  const view = stack[0] === 'title' ? [Math.max(look[0], sim.p.x + 34 - R.size[0] / 2), look[1]] : look;
-  R.draw(sim, { beat, men, folk: out, look: view, title: stack[0] === 'title', fade, sit: sit && mode !== 'play', hud: mode === 'play' || mode === 'talk', hideHero: false, fight: mode === 'play' && fighting });
+  const view = stack[0] === 'title' ? [Math.max(look[0], sim.p.x + 34 - R.size[0] / 2), look[1]] : shown && !cfg.calm && B.t < 130 ? [B.x, G - 70] : look;
+  R.draw(sim, { beat, men, scene: !!scene, quick: shown, folk: scene ? FOLK : out, look: view, title: stack[0] === 'title', fade, sit: sit && mode !== 'play', hud: (mode === 'play' && !shown) || (mode === 'talk' && !look), plain: !!scene || (mode === 'talk' && !!look), hideHero: false, fight: mode === 'play' && fighting });
 }
 // a paused picture only needs repainting when the outfit or the window changes
 const sig = () => layout.sig + sim.save.outfit + stack.length;

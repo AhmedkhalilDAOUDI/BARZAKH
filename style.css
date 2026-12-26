@@ -105,3 +105,9 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; fon
 @media (max-height: 520px) { #face { width: 126px; height: 132px; } #title { top: 8px; } #title h1 { margin: 0 0 4px; } #title h1 img { width: min(330px, 80vh); } #title h1 img + img { width: min(230px, 56vh); margin-top: 6px; } .menu button { min-height: 40px; padding-block: 4px; } #talk { min-height: 96px; padding-block: 8px; bottom: 6px; } .intro #bars::after { height: 116px; } #fits canvas { width: 84px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 480px) { #plan { column-gap: 8px; } #plan button { padding: 4px 1px; } }
+
+/* a guardian gets up: two bars and its name */
+#stage::before, #stage::after { content: ""; position: absolute; left: 0; right: 0; height: 9%; background: var(--night); z-index: 1; transition: transform 0.35s; pointer-events: none; }
+#stage::before { top: 0; transform: translateY(-100%); } #stage::after { bottom: 0; transform: translateY(100%); } .framed #stage::before, .framed #stage::after { transform: none; }
+#card { position: absolute; left: 0; right: 0; top: 13%; text-align: center; pointer-events: none; text-shadow: 0 2px 0 #0b0920, 0 0 14px #0b0920; } #card strong { display: block; font-weight: normal; font-size: clamp(32px, 5.4vw, 52px); line-height: 1.1; color: #ffe08a; } #card span { font-size: 22px; } .framed #toast { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #stage::before, #stage::after { transition: none; } }

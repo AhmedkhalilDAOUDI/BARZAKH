@@ -85,3 +85,20 @@ export const KEEPS = {
 };
 export const LAST = 'Every bell on the line rings at once. In the Old Medina, somebody has put the kettle on.';
 export const FINALE = [z('Seven. I counted the bells.'), f('Those bricks on Trench Road were laid from this side. Sixty years ago.'), z('My grandmother laid them. I was nine. I held the lamp, and I told the stories. She said a door stays shut for as long as somebody can say what is behind it.'), z('Then I grew up. There was television. Nobody asked me.'), f('So the doors forgot what they were.'), z('We forgot. The doors were only waiting to be told.'), f('I have seven of them for you. It will take all night.'), z('Then sit down. The tea is hot.')];
+
+// What the seven are called for, under their names, while they get up.
+export const KNOWN = {
+  casa: 'Who wears the arch that held him', rabat: 'Who counts what is not his', tangier: 'Who is only strong lying down', chaouen: 'Who waits where the water turns',
+  fes: 'Who sits on the sleeping', atlas: 'Who runs until first light', desert: 'Who kept the village company',
+};
+// The first look at each district of the city, once in a save, at whatever hour. [words, where the camera rests]
+const seen = (...a) => a.map(([t, look, who]) => ({ t, look, ...(who && { who }) }));
+export const SIGHTS = {
+  bab: seen(['Bab Marrakech. The wall has a gate in it, and the gate has a market in it.', [330, 260]], ['Everything is sold here but salt. The salt went first, three weeks ago.', [840, 290]]),
+  marche: seen(['Marché Central. Fish, flowers, and forty people who all know one another.', [300, 270]], ['Lately they have begun to count each other.', [900, 260]]),
+  ville: seen(['Centre-ville. White fronts, iron balconies, and the tram down the middle.', [420, 220]], ['Too many windows. Somebody is always looking down at the street, and at the feet in it.', [880, 230], F]),
+  twin: seen(['The Twin Center. Two towers, and at their foot the same terraces as ever.', [300, 250]], ['From up there the Old Medina is a dark patch the size of a hand.', [820, 190]]),
+  cathedrale: seen(['The white church has been a hall for exhibitions for longer than most people remember.', [330, 220]], ['Nothing follows me into this garden. I would like to know why.', [700, 260], F]),
+  corniche: seen(['The waterfront. The minaret on one side, the Atlantic on the other, and families in between.', [300, 210]], ['It is quiet here, day and night. I will sit for a while.', [800, 270], F]),
+  cfc: seen(['Finance City. Glass, clean stone, and nobody who was told the old stories.', [380, 220]], ['A thing with hooves could cross this square at noon. Everyone would be looking at a screen.', [900, 260], F]),
+};
