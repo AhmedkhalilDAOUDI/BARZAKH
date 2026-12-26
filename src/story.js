@@ -104,11 +104,15 @@ const HIDDEN = [
   { id: 'zahra', room: 'rabat', x: 1222, says: ['I only came out for the air. They never open a window in that house.', 'She sleeps very well, the one upstairs. I would not wake her.'] },
   { id: 'rachid', room: 'tangier', x: 1212, says: ['The boat is late.', f('There is no boat tonight.'), 'Then it is very late.'] },
   { id: 'driss', room: 'fes', x: 1226, says: ['I have his hands. They know how to do things. I only let them.', 'By day I am nobody at all. It is restful.'] },
+  { id: 'suit', as: 'Somebody from an office', room: 'cfc', x: 620, says: ['I have a meeting at nine. I have had it since the spring.', n('He looks at his wrist. There is no watch on it. Under the pressed trousers are two hooves, as clean as shoes.')] },
+  { id: 'blazer', as: 'Somebody out shopping', room: 'twin', x: 460, says: ['I like the windows best when nobody is buying.', n('She moves along to the next one. Her heels do not click. They knock.')] },
+  { id: 'coat', as: 'Somebody at the tram stop', room: 'ville', x: 800, says: ['Is this the last tram, or the first?', f('There is none at this hour.'), 'Good. Then I have not missed it.'] },
+  { id: 'hoodie', as: 'Somebody by the stalls', room: 'marche', x: 720, says: ['I come for the oranges that they leave behind. You would not believe oranges.', n('He shifts his bag and stands on one foot. It is not a foot.')] },
 ];
 export const hiddenIn = (room) => HIDDEN.filter((q) => q.room === room).map((q) => ({ ...q, row: 20 + HIDDEN.indexOf(q), wild: true, double: true }));
 const like = (q) => 'Somebody like ' + q.id[0].toUpperCase() + q.id.slice(1);
 
-export const title = (who, h) => (who.wild ? like(who) : !who.double ? by[who.id].name : who.id === 'karim' && !h('k-seen') ? 'A lost man' : h('n-' + who.id) ? 'The other ' + by[who.id].name : by[who.id].name);
+export const title = (who, h) => (who.wild ? who.as || like(who) : !who.double ? by[who.id].name : who.id === 'karim' && !h('k-seen') ? 'A lost man' : h('n-' + who.id) ? 'The other ' + by[who.id].name : by[who.id].name);
 export function crewTalk(who, h, set) {
   if (who.wild) return who.says;
   const q = by[who.id];

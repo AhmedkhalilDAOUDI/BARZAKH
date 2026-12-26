@@ -76,13 +76,13 @@ test('a quick combo or a shockwave does not provoke one, nor a blow meant for a 
 });
 test('striking one down is kept in the save, and he is gone from the street', () => {
   const s = inRoom('marche', ['k-seen']), [f] = s.foes; near(s, f); s.go(60, { atk: 1, atkP: 1 }); near(s, f); s.go(60, { atk: 1, atkP: 1 }); f.hp = 1; for (let i = 0; i < 8 && f.hp > 0; i++) { s.p.x = f.x - 30; s.p.face = 1; s.go(40, { atk: 1, atkP: 1 }); }
-  assert.ok(s.log.includes('mandown')); assert.ok(s.save.flags.includes('dead-bouchaib')); useDoor(s, { to: 'mc-bab' }); assert.ok(!s.foes.some((q) => q.man)); assert.ok(!crewIn('marche', (k) => s.save.flags.includes(k), []).length);
+  assert.ok(s.log.includes('mandown')); assert.ok(s.save.flags.includes('dead-bouchaib')); useDoor(s, { to: 'mc-bab' }); assert.ok(!s.foes.some((q) => q.man && !q.wild)); assert.ok(!crewIn('marche', (k) => s.save.flags.includes(k), []).length);
 });
 test('nobody can be struck in the calm places or in the Old Medina street', () => {
   for (const id of CALM) assert.ok(!inRoom(id, ['k-seen']).foes.length, id); assert.ok(!createSim(freshSave()).foes.some((f) => f.man));
 });
 test('Nabil goes on ahead, and is not left behind as somebody to hit', () => {
-  const s = inRoom('ville', ['k-seen']); assert.equal(s.foes.length, 1); s.save.flags.push('nabil1'); s.go(1); assert.equal(s.foes.length, 0); assert.ok(inRoom('cfc', ['k-seen', 'nabil1']).foes.some((f) => f.man === 'nabil'));
+  const s = inRoom('ville', ['k-seen']), crew = () => s.foes.filter((f) => !f.wild).length; assert.equal(crew(), 1); s.save.flags.push('nabil1'); s.go(1); assert.equal(crew(), 0); assert.ok(inRoom('cfc', ['k-seen', 'nabil1']).foes.some((f) => f.man === 'nabil'));
 });
 test('the Doorkeeper stands up once more, falls once more, and the count of doors stays seven', () => {
   const s = createSim({ ...freshSave(), beaten: [...REGIONS], flags: ['bar'], broken: ['gate'], lamp: 'trench', lit: ['trench'] }); assert.equal(s.boss, null);

@@ -4,7 +4,16 @@ Written on 26 December 2026 after opening all 43 files of the first delivery, an
 
 Until a replacement arrives and has been checked, the older artwork stays in the game. Code draws no new artwork.
 
-**Newest needs first: sections 7 to 9 at the end** (people for the modern districts, climbing tiles, and paintings that promise a way up that is not there).
+**What is still missing, checked after the ten sheets of 26 December (`gemini-playtest-20261226`):**
+
+1. **Guerab, sheet B** (blows, parry, dodge, hurt, fallen, seated), to match the delivered `10-guerab-hero-a.png`: beige turban, dark blue tunic, red water skin, brass cups. In sheet A, cells 14 and 15 (climbing) are cut off at the lower edge and need redoing. Until then the guerab keeps his old pictures.
+2. **Medersa student A and B, Gnawa musician A and B.**
+3. **The alim, one head for both sheets.** Sheet A is bareheaded in slippers; sheet B has a white headscarf and sandals. The game explains it by letting him cover his head to fight. Two more running frames and a jump with the staff would help: sheet B has two strides.
+4. **Two opposite steps** for the sixteen modern people and the four of the old quarter. All their strides lead with the same leg, so the game steps between a stride and the standing pose.
+5. **Daytime paintings** of the Casablanca streets.
+6. **Ba Hmad as a water seller and Maalem Barka with cowrie cap and guembri**, if they should look like their first portraits. The bodies that arrived are an elder in a white djellaba and a craftsman in an apron. The game now takes their portraits from those bodies.
+
+Sections 7 and 8 were delivered and are in the game. Section 9 is still open.
 
 ## 1. Rules for every sheet
 
@@ -208,7 +217,7 @@ The title sigil, the citywide title picture, three Casablanca night streets and 
 
 `gemini-quest-npc-sprites.jpeg` has ten people in eight poses each: a mason, a spice seller, one woman, and others that can stand in for unnamed townspeople.
 
-## 7. People for the modern districts
+## 7. People for the modern districts (delivered)
 
 Until these arrive, Finance City, Centre-ville, Twin Center and Marché Central keep the same townspeople as the Old Medina. The game already has a place for them: they walk the streets by day.
 
@@ -228,7 +237,7 @@ Rules of section 1, with these changes: 2048 × 2048, 4 columns × 4 rows, **one
 
 Plain clothes with no logos, no lettering and no uniform of a real company. Different ages, builds and skin tones. No caricature.
 
-## 8. Tiles for climbing
+## 8. Tiles for climbing (delivered)
 
 The game now marks what can be climbed with thin lines drawn by code from its own collision data. Painted pieces would look better. `climb-kit.png`, 2048 × 2048, transparent, 4 × 4 cells of 512 px, seen straight from the side, each piece centred in its cell. Edges marked * must join with a copy of themselves.
 

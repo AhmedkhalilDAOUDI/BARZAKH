@@ -1,12 +1,12 @@
 import { glowSprite } from './world.js';
 import { bakeHero, HOX, HOY } from './hero.js';
-import { UNSEEN, nameOf } from './cast.js';
+import { marksOf, CHALK, BRASS } from './marks.js';
 import { stroll, walkers } from './crowd.js';
 import { bakeProps, bolt } from './props.js';
 import { paintRoom, dayOf, sitter, crewman, pics } from './quarter.js';
 import { bodyOf, guardian, lookOf, poseOf, chain } from './enemies.js';
 import { herd, graze } from './animals.js';
-import { G, MAP, LEDGES, LAND, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
+import { G, MAP, LAND, WORLD_W, WORLD_H, ARENA, LAMPS, VEILS, PICKUPS, NPC, FOLK } from './level.js';
 import { movesOf, MAX_HP, maxHp, SHOCK_COST, climbX } from './sim.js';
 import { isDay } from './clock.js';
 import { clamp, hash } from './pix.js';
@@ -16,22 +16,6 @@ const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w;
 // what a caster throws, region by region
 const BOLT = { rabat: ['#fffce0', '#ffe070', '#c48c20'], tangier: ['#f6ffe8', '#a4f0d0', '#2a8c84'], chaouen: ['#ffffff', '#a8f0ff', '#3478d4'], fes: ['#fffce0', '#f4e060', '#8c9c24'], atlas: ['#ffffff', '#a8d8ff', '#4a78d0'], desert: ['#fffbe0', '#ffd878', '#b8682a'] };
 const KEEPSAKES = ['feather', 'clay', 'khamsa', 'bowl', 'fibula', 'bone']; // in the order of the picture
-// What can be stood on and climbed, said in one language everywhere and read off the colliders themselves, so a mark can never be wrong:
-// a worn brass lip with a stop at each end for a surface, brass at the sides of a ladder or rope, a bright nosing on a stair. No mark: only a picture.
-// Rectangles in the room's own units, made once for each room and again when a new climb opens.
-const CHALK = '#fff0c0', BRASS = '#ffc85a';
-const marksOf = (flags, strong) => {
-  const out = [], add = (x, y, w, h, c) => out.push([Math.round(x), Math.round(y), w, h, c]);
-  for (const l of LEDGES) {
-    const n = strong ? 40 : 11; for (let x = l.x; x < l.x + l.w; x += n) { const w = Math.min(n, l.x + l.w - x), worn = !strong && hash(x, l.y) < 0.22; if (!worn) add(x, l.y, w, strong ? 2 : 1, CHALK); add(x, l.y + (strong ? 2 : 1), w, 1, strong ? BRASS : '#c07f2c'); add(x, l.y + (strong ? 3 : 2), w, 1, '#3a1f14'); }
-    for (const x of [l.x, l.x + l.w - 2]) add(x, l.y, 2, strong ? 7 : 5, BRASS);
-  }
-  for (const c of MAP.climbs) if (!c.need || flags.includes(c.need)) {
-    const flat = c.k === 'stairs', half = c.k === 'rope' ? 3 : 8;
-    for (let y = c.y + (flat ? 7 : 9); y < (c.base ?? c.y1) - 3; y += flat ? 9 : 12) { const x = climbX(c, y); if (flat) { add(x - 9, y, 18, strong ? 2 : 1, CHALK); add(x - 9, y + (strong ? 2 : 1), 18, 1, '#3a1f14'); add(x - 9, y + 1, 3, 2, BRASS); add(x + 6, y + 1, 3, 2, BRASS); } else for (const d of [-half - 1, half - 1]) { add(x + d, y, strong ? 3 : 2, strong ? 7 : 5, BRASS); add(x + d, y, strong ? 3 : 2, 1, CHALK); } }
-  }
-  return out;
-};
 export function createRenderer(canvas, cfg) {
   const out = canvas.getContext('2d', { alpha: false });
   let W = 480, H = 270, lc, lg, bot = 0.76;
@@ -42,7 +26,7 @@ export function createRenderer(canvas, cfg) {
   const load = () => {
     if (art.id !== LAND.id) Object.assign(art, { level: null, folk: null, rooms: {}, titan: guardian(LAND.boss.k), bolt: bolt(BOLT[LAND.id] || ['#fff6d8', '#ffb347', '#a8402a']), id: LAND.id });
     // a room is painted the first time it is entered and kept until the region changes
-    const made = (art.rooms[MAP.id] ||= { level: paintRoom(), folk: Object.fromEntries(FOLK.map((q) => [q.id, sitter(q.id)])), herd: herd([...MAP.animals, ...MAP.cats.map(([x, y, c]) => ({ k: c ? 'cat' : 'calico', x, y, w: 0 }))]), crowd: walkers(MAP) });
+    const made = (art.rooms[MAP.id] ||= { level: paintRoom(), folk: Object.fromEntries([...FOLK, ...(NPC ? [{ id: 'zhor' }] : [])].map((q) => [q.id, sitter(q.id)])), herd: herd([...MAP.animals, ...MAP.cats.map(([x, y, c]) => ({ k: c ? 'cat' : 'calico', x, y, w: 0 }))]), crowd: walkers(MAP) });
     art.level = made.level; art.folk = made.folk; art.herd = made.herd; art.crowd = made.crowd; fallen.length = 0;
   };
   load();
@@ -133,16 +117,19 @@ export function createRenderer(canvas, cfg) {
     for (const w of B.waves) glows.push([A.wave[(T >> 2) % 3], w.x, G - 37, w.dir < 0, 32]);
     if (B.st === 'burst' && B.hide > 0.4 && T % 2) dust(B.tx, G, 2);
   }
+  // The alim covers his head and takes up his staff when something is awake near him or he has just fought, and puts it away to climb.
+  const BUSY = ['atk1', 'atk2', 'atk3', 'sweep', 'air', 'parry', 'guard', 'dodge', 'hurt', 'charge', 'shock']; let armed = 0;
   const heroFrame = (s) => {
-    const p = s.p, A = hero(s.save.outfit), t = p.t, m = movesOf(s)[p.st];
-    const pick = (k, i) => A[k][clamp(i, 0, A[k].length - 1)];
+    const p = s.p, B = s.boss, A = hero(s.save.outfit), t = p.t, m = movesOf(s)[p.st];
+    if (p.st === 'climb') armed = 0; else if (BUSY.includes(p.st) || (B && !['sleep', 'dying'].includes(B.st)) || s.foes.some((f) => f.st !== 'calm' && f.st !== 'heap' && Math.abs(f.x - p.x) < 240 && Math.abs(f.y - p.y) < 130)) armed = 150; else armed--;
+    const as = (k) => (armed > 0 && A[k + '2']) || A[k], pick = (k, i) => { const a = as(k); return a[clamp(i, 0, a.length - 1)]; };
     if (m) { let i = 0; while (i + 1 < m.at.length && t >= m.at[i + 1]) i++; return pick(p.st, i); }
     switch (p.st) {
-      case 'run': return A.run[Math.floor(runD / 9.5) % 6];
+      case 'run': return as('run')[Math.floor(runD / 9.5) % 6];
       case 'rise': return pick('rise', t > 6 ? 1 : 0);
-      case 'fall': return A.fall[(t >> 3) & 1];
+      case 'fall': return as('fall')[(t >> 3) & 1];
       case 'land': return pick('land', t >> 2);
-      case 'parry': return pick('parry', p.parried ? (t < 14 ? 1 : 3) : t < 3 ? 0 : t < 20 ? 1 : 3);
+      case 'parry': return pick('parry', p.parried ? (t < 14 ? 2 : 3) : t < 3 ? 0 : t < 20 ? 1 : 3);
       case 'climb': return p.way?.k === 'stairs' ? A.run[Math.floor(p.y / 9) % 6] : A.climb[Math.floor(p.y / 13) & 1];
       case 'guard': return A.guard[(s.tick >> 3) & 1];
       case 'dodge': return pick('dodge', Math.floor(t / 3.6));
@@ -151,7 +138,7 @@ export function createRenderer(canvas, cfg) {
       case 'shock': return pick('shock', t < 5 ? 0 : t < 9 ? 1 : t < 14 ? 2 : t < 19 ? 3 : t < 25 ? 4 : 5);
       case 'down': return pick('down', t >> 4);
       case 'rest': return A.rest[(s.tick >> 5) & 1];
-      default: return A.idle[Math.floor(s.tick / 11) % 6];
+      default: return as('idle')[Math.floor(s.tick / 11) % 6];
     }
   };
 
@@ -188,10 +175,9 @@ export function createRenderer(canvas, cfg) {
 
     // fixtures
     const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x - cx), Math.round(y - cy), w, h); };
-    const key = MAP.id + s.save.flags.length + cfg.contrast; if (art.key !== key) { art.key = key; art.marks = marksOf(s.save.flags, cfg.contrast); }
-    const seen = o.title || o.plain ? [] : art.marks.filter(([x, , w]) => x + w > cx && x < cx + W);
-    if (cfg.contrast) for (const [x, y, w, h] of seen) box(x - 1, y - 1, w + 2, h + 2, '#140c1e');
-    for (const q of seen) box(...q);
+    const key = MAP.id + s.save.flags.length + cfg.contrast; if (art.key !== key) { art.key = key; art.marks = marksOf(pics.climb, s.save.flags, cfg.contrast, level.up || 0); }
+    const marked = !o.title && !o.plain, over = (to, im) => { const y = cy + (level.up || 0); to.drawImage(im, cx, Math.max(0, y), W, H, 0, Math.max(0, -y), W, H); };
+    if (marked) over(g, art.marks.img);
     if (!o.title && !o.plain) for (const d of MAP.doors) { // an exit: a brass lozenge over the door, or a barred one while it is shut
       const shut = d.lock && !s.save.flags.includes(d.lock), y = (d.y || G) - 78, c = shut ? '#c8604a' : BRASS; for (let i = -4; i <= 4; i++) box(d.x + i, y - 5 + Math.abs(i), 1, 11 - 2 * Math.abs(i), Math.abs(i) > 3 ? c : '#1a1030'); for (let i = -4; i <= 4; i++) { box(d.x + i, y - 5 + Math.abs(i), 1, 1, c); box(d.x + i, y + 5 - Math.abs(i), 1, 1, c); }
       if (shut) box(d.x - 2, y, 5, 1, c); else box(d.x, y - 1, 1, 3, CHALK);
@@ -201,6 +187,8 @@ export function createRenderer(canvas, cfg) {
     for (const q of MAP.finds) { const y = q.y || G, got = s.save.flags.includes(q.id); if (q.id.startsWith('crew')) { if (!got) g.drawImage(pics['kit-sacks'], q.x - 17 - cx, y - 27 - cy); } else if (q.id === 'ledger') { if (!got) { box(q.x - 7, y - 6, 14, 6, '#3f8f63'); box(q.x - 7, y - 3, 14, 1, '#f3e3bf'); } } else for (const [a, b] of [[-5, 0], [0, -5], [5, 0]]) { box(q.x + a - 2, y - 40 + b, 5, 5, got ? '#e2a53a' : '#d8cbb0'); box(q.x + a - 1, y - 39 + b, 3, 3, '#2a2140'); } }
     LAMPS.forEach((l) => both(props.lamp[s.save.lit.includes(l.id) ? 1 : 0], l.x, G - 83, false, 20));
     if (lit) stroll(art.crowd, lit, bare, put, (a) => { g.globalAlpha = a; });
+    if (NPC && !o.title) { // Lalla Zhor sits behind her sacks of tea and mint. Nobody gets to see her feet
+      const f = art.folk.zhor[0].img; g.drawImage(f, 0, 0, 84, 66, Math.round(NPC - cx) - 40, Math.round(G - 77 - cy), 84, 66); const im = pics['kit-sacks']; put(im, NPC, G - im.height, false, im.width >> 1); }
     if (o.scene) g.globalAlpha = lit;
     folk.forEach((q) => { const A = art.folk[q.id]; if (A) both(A[Math.abs(q.x - p.x) < 44 ? 2 : (T >> 5) % 2], q.x, G - 88, q.x > p.x, 40); }); g.globalAlpha = 1;
     for (const q of o.men || []) if (!q.wild) both(crewman(q.row + (q.double ? 7 : 0))[q.walking ? 2 + (T >> 3) % 3 : Math.abs(q.x - p.x) < 44 ? 5 : ((T >> 5) + q.row) % 2], q.x, G - 88, q.x > p.x, 40);
@@ -215,7 +203,7 @@ export function createRenderer(canvas, cfg) {
     while (fallen[0]?.t > 90) fallen.shift();
     for (const f of s.foes) {
       if (f.st === 'calm' && !f.wild) continue; // the men of the crew are drawn with the townspeople until somebody strikes them
-      const A = bodyOf(f.look ||= lookOf(f, LAND.id)), fr = poseOf(f, A, s, T), x = f.x + (f.st === 'daze' ? Math.sin(T * 0.9) : 0), y = f.y - A.oy + 1, back = f.st === 'calm' ? p.x < f.x : f.face < 0;
+      const A = bodyOf(f.look = (!f.man && f.look) || lookOf(f, LAND.id)), fr = poseOf(f, A, s, T), x = f.x + (f.st === 'daze' ? Math.sin(T * 0.9) : 0), y = f.y - A.oy + 1, back = f.st === 'calm' ? p.x < f.x : f.face < 0;
       both(fr, x, y, back, A.ox); if (f.flash) glows.push([fr.img, x, y, back, A.ox]);
     }
     // hero
@@ -235,7 +223,7 @@ export function createRenderer(canvas, cfg) {
     const light = (im, x, y, r, a) => { x -= cx; y -= cy; if (x < -r || x > W + r || y < -r || y > H + r) return; lg.globalAlpha = clamp(a * (1 - lit * 0.7), 0, 1); lg.drawImage(im, Math.round(x - r), Math.round(y - r), r * 2, r * 2); };
     for (const l of level.lights) light(l.cold ? cold : warm, l.x, l.y, l.r, l.k * (l.beat ? 0.86 + (calm ? 0.07 : pulse * 0.14) + hash((T / 5) | 0, l.x | 0) * 0.05 : 1));
     // the marks keep their brightness in the dark, and the hero still passes in front of them
-    lg.globalAlpha = 1; lg.fillStyle = '#8c7a5a'; for (const [x, y, w, h] of seen) lg.fillRect(x - cx, y - cy, w, h); if (!o.title && !o.plain) for (const d of MAP.doors) lg.fillRect(d.x - 4 - cx, (d.y || G) - 83 - cy, 9, 11);
+    lg.globalAlpha = 1; lg.fillStyle = '#8c7a5a'; if (marked) over(lg, art.marks.glow); if (marked) for (const d of MAP.doors) lg.fillRect(d.x - 4 - cx, (d.y || G) - 83 - cy, 9, 11);
     LAMPS.forEach((l) => s.save.lit.includes(l.id) && light(warm, l.x, G - 64, 118, 0.9 + (calm ? 0 : pulse * 0.1)));
     if (NPC) light(warm, NPC + 18, G - 8, 50, 0.6); for (const q of [...(o.scene ? [] : folk), ...(o.men || [])]) light(warm, q.x, G - 34, 46, 0.4);
     if (!o.hideHero) { const tipx = p.x + hf.tip[0] * p.face, tipy = p.y + hf.tip[1]; light(warm, tipx, tipy, p.st === 'charge' ? 70 + p.t : 62, 0.55 + (calm ? 0 : pulse * 0.12) + p.en / 400); light(cold, p.x, p.y - 28, 58, 0.34); }
@@ -273,11 +261,6 @@ export function createRenderer(canvas, cfg) {
     for (let i = waves.length; i--;) if (waves[i].r >= waves[i].max * 0.98) waves.splice(i, 1);
 
     g.globalCompositeOperation = 'source-over';
-    // people whose picture has not arrived: a name to walk up to, never a stand-in body
-    if (!o.title && !o.scene) for (const q of [...folk, ...(NPC ? [{ id: 'zhor', x: NPC }] : [])]) if (UNSEEN.includes(q.id)) {
-      const t = nameOf(q.id), x = Math.round(q.x - cx), y = Math.round(G - 80 - cy); g.font = '10px "Medina Pixel"'; g.textAlign = 'center'; const w = Math.ceil(g.measureText(t).width / 2) + 5;
-      g.fillStyle = '#0b0920cc'; g.fillRect(x - w, y - 10, w * 2, 14); g.fillStyle = '#e2a53a'; g.fillRect(x - w, y + 4, w * 2, 1); g.fillRect(x - 2, y + 5, 4, 2); g.fillRect(x - 1, y + 7, 2, 1); g.fillStyle = '#f3e3bf'; g.fillText(t, x, y);
-    }
     g.globalCompositeOperation = 'lighter';
 
     // which way a climb goes, only while it is in reach

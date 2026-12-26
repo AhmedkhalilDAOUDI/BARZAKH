@@ -18,7 +18,7 @@ export const MOVES = {
   sweep: { dur: 24, at: [0, 3, 6, 9, 13, 19], hit: [6, 10], next: 15, dmg: 1, box: [-22, 62, -22, 2], push: 1.6, heavy: 1, then: 'atk1' },
   air: { dur: 20, at: [0, 4, 8, 13], hit: [4, 10], next: 14, dmg: 1, box: [-12, 58, -78, 12], push: 0, then: 'air' },
 };
-// The beads are lighter and shorter than the censer, and quicker.
+// The beads are lighter and shorter than the staff, and quicker.
 const BEADS = {
   atk1: { ...MOVES.atk1, dur: 17, at: [0, 1, 3, 6, 9, 13], hit: [3, 7], next: 8, box: [-6, 50, -72, -2], push: 2 },
   atk2: { ...MOVES.atk2, dur: 17, at: [0, 1, 3, 6, 9, 13], hit: [3, 7], next: 8, box: [-6, 48, -82, -2], push: 1.8 },
@@ -40,7 +40,7 @@ const thrown = (o) => {
 // What each outfit fights with. Melee reaches as far as its box, and thrown things as far as `range` from the hero.
 // `range` stays under the 160 px at which a caller notices the hero, so nothing can be struck down unaware.
 export const WEAPONS = {
-  alim: { name: 'Censer', use: 'Melee. Long swing', moves: MOVES },
+  alim: { name: 'Staff', use: 'Melee. Long swing', moves: MOVES },
   medersa: { name: 'Beads', use: 'Melee. Short and quick', moves: BEADS },
   guerab: { name: 'Water', use: 'Ranged. Stops at one demon', moves: thrown({ rest: 18, fly: { k: 'water', v: 4.6, vy: -0.9, g: 0.075, r: 7, h: 8, range: 115 } }) },
   gnawa: { name: 'Qraqeb', use: 'Ranged. Passes through', moves: thrown({ rest: 24, fly: { k: 'sound', v: 3.6, vy: 0, g: 0, r: 7, h: 13, range: 135, through: 1 } }) },

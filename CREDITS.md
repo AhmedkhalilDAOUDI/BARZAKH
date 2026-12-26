@@ -17,8 +17,10 @@ The qraqeb recording also contains men chanting. Only the high ring of the iron 
 
 ## Places, people, animals and demons
 
-88 pictures made with Gemini were supplied for this project. They are in `assets/`, and [ASSETS.md](ASSETS.md) lists what each one is used for.
+98 pictures made with Gemini were supplied for this project. They are in `assets/`, and [ASSETS.md](ASSETS.md) lists what each one is used for.
 
 ## Protagonist
 
-The faqih's four outfits come from a sprite sheet supplied by Khalil (`assets/heroes-sheet.webp`). `tools/cut-heroes.py` cuts it into `assets/heroes.png`. The sheet's own author and licence are not recorded, so neither file is uploaded: they stay on Khalil's computer. Screenshots in `evidence/` do show him.
+The alim is cut from two Gemini sheets (`assets/gemini-playtest-20261226/`, numbers 08 and 09) into `assets/hero-alim.png`.
+
+The medersa student, the guerab and the Gnawa musician come from an older sprite sheet supplied by Khalil (`assets/heroes-sheet.webp`). `tools/cut-heroes.py` cuts it into `assets/heroes.png`. That sheet's own author and licence are not recorded, so neither file is uploaded: they stay on Khalil's computer. Screenshots in `evidence/` do show those outfits, and the old alim.

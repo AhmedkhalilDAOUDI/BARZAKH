@@ -39,6 +39,12 @@ test('the hidden jinn are out only at night, do nothing, and leave no mark on th
   const h = s.foes.filter((f) => f.wild); assert.equal(h.length, 2); s.p.x = h[0].x; run(s, 400); assert.equal(h[0].st, 'calm');
   turnClock(s); assert.equal(s.foes.filter((f) => f.wild).length, 0); assert.ok(!s.save.flags.some((k) => /^(hit|dead)-/.test(k)));
 });
+test('each modern district has one disguised jinn by night, clear of doors, and none by day', () => {
+  for (const [id, who] of [['cfc', 'suit'], ['twin', 'blazer'], ['ville', 'coat'], ['marche', 'hoodie']]) {
+    const m = ROOMS.find((q) => q.id === id), s = at(m.lamps[0].id, 23 * 60), wild = () => s.foes.filter((f) => f.wild); useMap(m); spawn(s); assert.deepEqual(wild().map((f) => f.man), [who]);
+    run(s, 300); assert.equal(wild()[0].st, 'calm'); assert.ok(m.doors.every((d) => Math.abs(d.x - wild()[0].x) > 40), id); turnClock(s); assert.equal(wild().length, 0);
+  }
+});
 test('daylight lifts a night picture, turns its sky, and leaves a day picture as it was painted', () => {
   const W = 8, H = 8, px = (f) => Uint8ClampedArray.from({ length: W * H * 4 }, (_, i) => f(Math.floor(i / 4 / W), i % 4));
   const night = px((y, c) => (y < 4 ? [20, 24, 60, 255] : [70, 55, 40, 255])[c]), o = daylight(night, W, H);

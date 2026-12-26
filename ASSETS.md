@@ -1,6 +1,6 @@
 # Where the pictures come from
 
-88 pictures made with Gemini are in `assets/`, unchanged: the first 43, and the rest in `assets/gemini-2026-12-26/`. Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
+98 pictures made with Gemini are in `assets/`, unchanged: the first 43, 45 in `assets/gemini-2026-12-26/`, and ten in `assets/gemini-playtest-20261226/`, whose `manifest.json` gives their checksums. Python scripts cut them down to game size, and the game loads only what they write. To rebuild:
 
 ```bash
 python3 tools/cut-casa.py && python3 tools/cut-regions.py && python3 tools/cut-jinn.py && python3 tools/cut-folk.py && python3 tools/cut-vfx.py && python3 tools/cut-barzakh.py && python3 tools/cut-districts.py
@@ -33,6 +33,11 @@ Keep that order: `cut-folk.py` borrows the goat feet that `cut-jinn.py` cuts. Th
 | `gemini-2026-12-26/jinn-{medina-stalker, rooftop-ambusher, goat-sentinel, goat-charger, heavy-guardian, ash-caster, illusionist}.png`, `jinn-desert-caster.jpeg` | cut-jinn | `enemies/{stalker, ambusher, sentinel, charger, guardian, ash, illusionist, sand}.png` | The demons. `lookOf` in `src/enemies.js` says which stands where |
 | `gemini-2026-12-26/jinn-hidden-*.png` | cut-jinn | `casa/h-*.png` | Six jinn that look like townspeople |
 | `gemini-2026-12-26/folk-*.png`, `casa-women.png` | cut-folk | `casa/folk.png`, `casa/crew.png` | Townspeople, passers-by and the night crew. The crew's doubles are the same figures with the goat feet of `jinn-hidden-hassan.png` |
+| `gemini-playtest-20261226/{01-medina, 02-cfc}-traversal.png` | cut-playtest | `casa/climb.png` | Seven pieces: stone, wooden and steel sills, wooden and steel ladders, rope ladder, iron rung. `src/marks.js` lays them along the collision data |
+| `gemini-playtest-20261226/{03-cfc-office-npcs, 04-urban-commuters, 05-service-workers}.png` | cut-playtest | `casa/modern.png`, rows 0 to 11 | Passers-by in the modern districts. The painted floor shadows are removed |
+| `gemini-playtest-20261226/06-modern-hidden-jinn.png` | cut-playtest | `casa/modern.png`, rows 12 to 15 | Four jinn dressed like the modern city |
+| `gemini-playtest-20261226/07-missing-traditional-npcs.png` | cut-playtest | `casa/modern.png`, rows 16 to 19, `casa/faces-new.png` | Lalla Zhor, Maalem Barka, Ba Hmad, Aghali, and new portraits of the two in the middle |
+| `gemini-playtest-20261226/{08-alim-hero-a, 09-alim-hero-b}.png` | cut-playtest | `hero-alim.png` | The alim. One painted trail of the staff is removed, because it would hang still in the air |
 
 ## Not used
 
@@ -41,6 +46,7 @@ Keep that order: `cut-folk.py` borrows the goat feet that `cut-jinn.py` cuts. Th
 | `gemini-{doorkeeper, warden-of-the-hoard, antaeus, lalla-aisha, boughattat, mule-of-graves, ghoula}.png`, `gemini-ember-caller.png`, `old-medina-ghoul-gemini.png` | The first guardians and demons, replaced by the sheets of 26 December |
 | `gemini-casablanca-background.jpeg` | One picture for a street almost twice as long, with the mosque in plain view above it. The three night streets are used instead |
 | `gemini-2026-12-26/casa-title-logo.png`, `casa-title-background.jpeg` | The sigil and the citywide picture are used instead. Kept as an archive |
+| `gemini-playtest-20261226/10-guerab-hero-a.png` | Movement only. It waits for the sheet with his blows. Its two climbing poses are cut off at the lower edge |
 | `gemini-environmental-props.jpeg` | The painted rooms already contain their furniture. Kept for later rooms |
 
 ## Changes made to the supplied pictures
